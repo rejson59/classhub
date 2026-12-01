@@ -18,6 +18,15 @@ type Card = {
   round?: number;
 };
 
+const QUESTION_WORDS: Card[] = [
+  { key: "q:wo", front: "Wo?", back: "gdzie?", speak: "Wo?" },
+  { key: "q:wie", front: "Wie?", back: "jak?", speak: "Wie?" },
+  { key: "q:was", front: "Was?", back: "co?", speak: "Was?" },
+  { key: "q:woher", front: "Woher?", back: "skąd?", speak: "Woher?" },
+  { key: "q:wer", front: "Wer?", back: "kto?", speak: "Wer?" },
+  { key: "q:wiealt", front: "Wie alt?", back: "ile lat?", speak: "Wie alt?" },
+];
+
 const ABOUT_YOU: Card[] = [
   { key: "o:name", front: "Jak powiedzieć: „Nazywam się…”?", back: "Ich heiße …", speak: "Ich heiße" },
   { key: "o:age", front: "Jak powiedzieć, ile masz lat?", back: "Ich bin … Jahre alt.", speak: "Ich bin Jahre alt" },
@@ -50,6 +59,7 @@ function convertQuestion(question: Q): Card[] {
 }
 
 function makeDeck(skill: SkillId, weak: string[] = []): Card[] {
+  if (skill === "pytania") return shuffle(QUESTION_WORDS);
   if (skill === "opis") return shuffle(ABOUT_YOU);
   return generateFor(skill as SkillQuizId, 20, weak).flatMap(convertQuestion);
 }

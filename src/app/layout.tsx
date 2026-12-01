@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const themeScript = `try{var t=localStorage.getItem('lern-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('lern-theme');if(t!=='ciemny')t='zeszyt';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('lern-theme',t)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

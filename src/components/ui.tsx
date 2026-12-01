@@ -7,11 +7,8 @@ import AccountControl from "@/components/AccountControl";
 import { speak } from "@/lib/client";
 
 export const THEMES = [
-  { id: "zeszyt", name: "Zeszyt", c: "#16a34a", bg: "#f6f8f0", solid: false },
-  { id: "noc", name: "Noc", c: "#22d3ee", bg: "#0d1128", solid: false },
-  { id: "zachod", name: "Zachód", c: "#ff8a3d", bg: "#1e0f2d", solid: false },
-  { id: "mieta", name: "Mięta", c: "#0d9488", bg: "#e4f8f1", solid: false },
-  { id: "ciemny", name: "Ciemne tło", c: "#22d3ee", bg: "#0d1128", solid: true },
+  { id: "zeszyt", name: "Jasny", c: "#16a34a", bg: "#f6f8f0", solid: true },
+  { id: "ciemny", name: "Ciemny", c: "#16a34a", bg: "#111111", solid: true },
 ];
 
 export function ThemeSwitcher() {
