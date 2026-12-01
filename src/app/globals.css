@@ -415,6 +415,16 @@ html[data-theme="ciemny"] body {
 }
 
 /* Fiszki — duża, spokojna karta z czytelnym obrotem. */
+.flashcards-fullscreen-shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.flashcards-fullscreen-shell:fullscreen {
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+}
 .flashcard-stage {
   position: relative;
   display: block;

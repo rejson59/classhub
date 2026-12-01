@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Maximize2, Minimize2, RotateCcw, Sparkles, Volume2 } from "lucide-react";
 import { generateFor, shuffle, type Q, type SkillQuizId } from "@/lib/exercises";
 import { fetchProgress, saveAttempts, speak } from "@/lib/client";
 import type { SkillId } from "@/lib/skills";
@@ -73,6 +73,26 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
   const [loading, setLoading] = useState(true);
   const [round, setRound] = useState(0);
   const [questionDirection, setQuestionDirection] = useState<"de-pl" | "pl-de">("de-pl");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === fullscreenRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === fullscreenRef.current) {
+        await document.exitFullscreen();
+      } else {
+        await fullscreenRef.current?.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen may be unavailable or denied by the browser.
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -119,8 +139,22 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
   }
 
   return (
-    <>
-      <Header back={`/learn/${skill}`} title="Fiszki" />
+    <div ref={fullscreenRef} className="flashcards-fullscreen-shell">
+      <Header
+        back={`/learn/${skill}`}
+        title="Fiszki"
+        right={(
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => void toggleFullscreen()}
+            aria-label={isFullscreen ? "Wyłącz pełny ekran" : "Włącz pełny ekran"}
+            title={isFullscreen ? "Wyłącz pełny ekran" : "Włącz pełny ekran"}
+          >
+            {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+          </button>
+        )}
+      />
       <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
         <div className="mb-5">
           <div className="chip mb-3"><Sparkles size={15} /> spokojna powtórka</div>
@@ -226,6 +260,6 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
 
         {!loading && deck.length === 0 && <div className="card p-8 text-center font-bold">Nie udało się przygotować fiszek. Odśwież stronę i spróbuj ponownie.</div>}
       </main>
-    </>
+    </div>
   );
 }
