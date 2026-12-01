@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, Play } from "lucide-react";
 import Lesson from "@/components/Lesson";
 import { Header } from "@/components/ui";
 import { SKILLS, isSkill } from "@/lib/skills";
@@ -48,8 +48,11 @@ export default async function LearnPage({ params }: { params: Promise<{ skill: s
           ) : (
             <span className="w-[42px]" />
           )}
-          <Link href={`/practice/${s.id}`} className="btn btn-primary flex-1" style={{ background: s.color, color: "#fff" }}>
-            <Play size={18} fill="currentColor" /> Ćwicz
+          <Link href={`/flashcards/${s.id}`} className="btn flex-1 !gap-1.5 !px-2 text-sm sm:!gap-2 sm:!px-4">
+            <Layers size={17} /> Fiszki
+          </Link>
+          <Link href={`/practice/${s.id}`} className="btn btn-primary flex-1 !gap-1.5 !px-2 text-sm sm:!gap-2 sm:!px-4" style={{ background: s.color, color: "#fff" }}>
+            <Play size={17} fill="currentColor" /> <span className="hidden sm:inline">Sprawdź wiedzę</span><span className="sm:hidden">Quiz</span>
           </Link>
           {next ? (
             <Link href={`/learn/${next.id}`} className="icon-btn" aria-label={next.title}>
