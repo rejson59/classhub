@@ -520,3 +520,86 @@ html[data-theme="ciemny"] .opt:hover:not(:disabled) {
   transform: none;
   box-shadow: none;
 }
+
+/* Fiszki — duża, spokojna karta z czytelnym obrotem. */
+.flashcard-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(270px, 42vh, 380px);
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  perspective: 1100px;
+}
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: clamp(20px, 6vw, 44px);
+  border: 2px solid var(--line);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--shadow);
+  backface-visibility: hidden;
+  transition: transform 0.42s ease;
+}
+.flashcard-front {
+  transform: rotateY(0);
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: var(--card2);
+}
+.flashcard-stage.is-revealed .flashcard-front {
+  transform: rotateY(-180deg);
+}
+.flashcard-stage.is-revealed .flashcard-back {
+  transform: rotateY(0);
+}
+.flashcard-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+.flashcard-hint,
+.flashcard-detail {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.flashcard-text {
+  max-width: 38rem;
+  font-size: clamp(1.45rem, 5vw, 2.45rem);
+  font-weight: 900;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.flashcard-back .flashcard-text {
+  color: var(--accent);
+}
+.flashcard-tap {
+  position: absolute;
+  bottom: 18px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+html[data-theme="ciemny"] .flashcard-face {
+  border-width: 1px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-face { transition: none; }
+}

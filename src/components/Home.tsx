@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BookOpen, Brain, Flame, Play, Sparkles, Swords, Target, Trophy } from "lucide-react";
+import { BookOpen, Brain, Flame, Layers, Play, Sparkles, Swords, Target, Trophy } from "lucide-react";
 import { SKILLS, SKILL_MAP, levelOf } from "@/lib/skills";
 import { useProgress } from "@/lib/client";
 import { Header, Ring } from "./ui";
@@ -98,10 +98,18 @@ export default function Home() {
                       <BookOpen size={20} />
                     </Link>
                     <Link
+                      href={`/flashcards/${s.id}`}
+                      className="icon-btn"
+                      aria-label={`Fiszki: ${s.title}`}
+                      title="Fiszki"
+                    >
+                      <Layers size={19} />
+                    </Link>
+                    <Link
                       href={`/practice/${s.id}`}
                       className="icon-btn"
-                      aria-label={`Ćwicz: ${s.title}`}
-                      title="Ćwicz"
+                      aria-label={`Sprawdź wiedzę: ${s.title}`}
+                      title="Sprawdź wiedzę"
                       style={{ background: s.color, color: "#fff" }}
                     >
                       <Play size={20} fill="currentColor" />
