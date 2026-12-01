@@ -23,9 +23,9 @@ export default function Home() {
               <Swords size={15} /> sprawdzian · język niemiecki
             </div>
             <h1 className="hand text-5xl font-black leading-[1.05] md:text-6xl">
-              Deutsch <span style={{ color: "var(--accent)" }}>Sprint</span>
+              Class<span style={{ color: "var(--accent)" }}>Hub</span>
             </h1>
-            <p className="muted mt-3 max-w-md text-lg font-semibold">6 tematów · 1 plan · zero stresu.</p>
+            <p className="muted mt-3 max-w-md text-lg font-semibold">Deutsch Sprint · 6 tematów · lekcje, fiszki i quizy.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Stat icon={<Flame size={18} />} label="seria dni" value={progress?.streak ?? 0} color="var(--c4)" />
               <Stat icon={<Target size={18} />} label="dziś" value={progress?.today ?? 0} color="var(--c2)" />

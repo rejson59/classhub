@@ -1,6 +1,6 @@
-# ClassHub — Deutsch Sprint
+# ClassHub
 
-Statyczna platforma do nauki niemieckiego (lekcje, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
+Statyczna platforma do nauki niemieckiego (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
 
 ## Konta i zapis postępów
 

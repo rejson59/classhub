@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Deutsch Sprint · przygotowanie do sprawdzianu",
-  description: "Szybka i skuteczna nauka niemieckiego na sprawdzian: pytania, liczby, czasowniki, opis siebie.",
+  title: "ClassHub · nauka niemieckiego",
+  description: "ClassHub — lekcje, fiszki i ćwiczenia z niemieckiego w jednym miejscu.",
 };
 
 export const viewport: Viewport = {
