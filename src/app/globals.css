@@ -82,12 +82,33 @@
   --c5: #6d28d9;
   --c6: #0d9488;
 }
+[data-theme="ciemny"] {
+  --bg: #111111;
+  --grid: #111111;
+  --card: #181818;
+  --card2: #202020;
+  --ink: #eeeeee;
+  --muted: #a3a3a3;
+  --line: #353535;
+  --shadow: transparent;
+  --accent: #d4d4d4;
+  --accent-ink: #111111;
+  --good: #86efac;
+  --bad: #fca5a5;
+  --c1: #bdbdbd;
+  --c2: #bdbdbd;
+  --c3: #bdbdbd;
+  --c4: #bdbdbd;
+  --c5: #bdbdbd;
+  --c6: #bdbdbd;
+}
 
 html {
   color-scheme: light;
 }
 html[data-theme="noc"],
-html[data-theme="zachod"] {
+html[data-theme="zachod"],
+html[data-theme="ciemny"] {
   color-scheme: dark;
 }
 
@@ -448,4 +469,54 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+/* Ciemny fokus: gładkie tło i neutralne, spokojne elementy bez kratki i cieni. */
+html[data-theme="ciemny"] body {
+  background-image: none;
+}
+html[data-theme="ciemny"] .card,
+html[data-theme="ciemny"] .card-flat,
+html[data-theme="ciemny"] .btn,
+html[data-theme="ciemny"] .icon-btn,
+html[data-theme="ciemny"] .chip,
+html[data-theme="ciemny"] .tile-ico,
+html[data-theme="ciemny"] .opt,
+html[data-theme="ciemny"] .tok,
+html[data-theme="ciemny"] .slot,
+html[data-theme="ciemny"] .input,
+html[data-theme="ciemny"] .mrow,
+html[data-theme="ciemny"] .nk {
+  border-width: 1px;
+  box-shadow: none !important;
+}
+html[data-theme="ciemny"] .tile-ico {
+  color: var(--ink);
+  background: var(--card2);
+}
+html[data-theme="ciemny"] .tile .hand,
+html[data-theme="ciemny"] main > .mb-6 h1 {
+  color: var(--ink) !important;
+}
+html[data-theme="ciemny"] .bar > i {
+  background: var(--accent) !important;
+}
+html[data-theme="ciemny"] .ring {
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--card2) 0);
+}
+html[data-theme="ciemny"] .hl {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+html[data-theme="ciemny"] .rise,
+html[data-theme="ciemny"] .pop {
+  animation: none;
+}
+html[data-theme="ciemny"] .tile:hover,
+html[data-theme="ciemny"] .btn:hover,
+html[data-theme="ciemny"] .opt:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
 }

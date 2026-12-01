@@ -1,20 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Brain, ChevronLeft, Home, Volume2 } from "lucide-react";
 import AccountControl from "@/components/AccountControl";
 import { speak } from "@/lib/client";
 
 export const THEMES = [
-  { id: "zeszyt", name: "Zeszyt", c: "#16a34a", bg: "#f6f8f0" },
-  { id: "noc", name: "Noc", c: "#22d3ee", bg: "#0d1128" },
-  { id: "zachod", name: "Zachód", c: "#ff8a3d", bg: "#1e0f2d" },
-  { id: "mieta", name: "Mięta", c: "#0d9488", bg: "#e4f8f1" },
+  { id: "zeszyt", name: "Zeszyt", c: "#16a34a", bg: "#f6f8f0", solid: false },
+  { id: "noc", name: "Noc", c: "#22d3ee", bg: "#0d1128", solid: false },
+  { id: "zachod", name: "Zachód", c: "#ff8a3d", bg: "#1e0f2d", solid: false },
+  { id: "mieta", name: "Mięta", c: "#0d9488", bg: "#e4f8f1", solid: false },
+  { id: "ciemny", name: "Ciemny", c: "#d4d4d4", bg: "#111111", solid: true },
 ];
 
 export function ThemeSwitcher() {
   const [theme, setTheme] = useState("zeszyt");
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const saved = document.documentElement.getAttribute("data-theme");
+      if (saved && THEMES.some((item) => item.id === saved)) setTheme(saved);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   const pick = (id: string) => {
     setTheme(id);
     document.documentElement.setAttribute("data-theme", id);
@@ -36,7 +44,7 @@ export function ThemeSwitcher() {
           onClick={() => pick(t.id)}
           className="h-7 w-7 rounded-full border-2 transition-transform"
           style={{
-            background: `linear-gradient(135deg, ${t.bg} 50%, ${t.c} 50%)`,
+            background: t.solid ? t.bg : `linear-gradient(135deg, ${t.bg} 50%, ${t.c} 50%)`,
             borderColor: "var(--line)",
             transform: theme === t.id ? "scale(1.18)" : "scale(1)",
             outline: theme === t.id ? "3px solid var(--accent)" : "none",
