@@ -72,6 +72,7 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
   const [repeated, setRepeated] = useState(0);
   const [loading, setLoading] = useState(true);
   const [round, setRound] = useState(0);
+  const [questionDirection, setQuestionDirection] = useState<"de-pl" | "pl-de">("de-pl");
 
   useEffect(() => {
     let active = true;
@@ -92,6 +93,9 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
   }, [skill, round]);
 
   const current = deck[position];
+  const reverseQuestionCard = skill === "pytania" && questionDirection === "pl-de";
+  const currentFront = current && reverseQuestionCard ? current.back : current?.front;
+  const currentBack = current && reverseQuestionCard ? current.front : current?.back;
   const complete = !loading && deck.length > 0 && position >= deck.length;
   const percent = deck.length ? Math.round((position / deck.length) * 100) : 0;
 
@@ -128,6 +132,27 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
 
         {!loading && current && (
           <>
+            {skill === "pytania" && (
+              <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Kierunek fiszek">
+                <span className="muted mr-1 text-sm font-bold">Kierunek:</span>
+                <button
+                  type="button"
+                  className={`btn !px-3 !py-2 text-sm ${questionDirection === "de-pl" ? "btn-primary" : ""}`}
+                  aria-pressed={questionDirection === "de-pl"}
+                  onClick={() => { setQuestionDirection("de-pl"); setRevealed(false); }}
+                >
+                  Niemiecki → polski
+                </button>
+                <button
+                  type="button"
+                  className={`btn !px-3 !py-2 text-sm ${questionDirection === "pl-de" ? "btn-primary" : ""}`}
+                  aria-pressed={questionDirection === "pl-de"}
+                  onClick={() => { setQuestionDirection("pl-de"); setRevealed(false); }}
+                >
+                  Polski → niemiecki
+                </button>
+              </div>
+            )}
             <div className="mb-3 flex items-center justify-between gap-3">
               <span className="muted text-sm font-black">KARTA {position + 1} / {deck.length}</span>
               <span className="muted text-sm font-bold">Umiem: {known} · Powtórki: {repeated}</span>
@@ -145,12 +170,12 @@ export default function Flashcards({ skill }: { skill: SkillId }) {
               <span className="flashcard-face flashcard-front" aria-hidden={revealed}>
                 <span className="flashcard-label">PRZYPOMNIJ SOBIE</span>
                 {current.hint && <span className="flashcard-hint">{current.hint}</span>}
-                <span className="flashcard-text"><Marked text={current.front} /></span>
+                <span className="flashcard-text"><Marked text={currentFront ?? ""} /></span>
                 <span className="flashcard-tap">Kliknij, aby sprawdzić odpowiedź</span>
               </span>
               <span className="flashcard-face flashcard-back" aria-hidden={!revealed}>
                 <span className="flashcard-label">ODPOWIEDŹ</span>
-                <span className="flashcard-text">{current.back}</span>
+                <span className="flashcard-text">{currentBack}</span>
                 {current.detail && <span className="flashcard-detail">{current.detail}</span>}
                 <span className="flashcard-tap">Kliknij, aby wrócić do hasła</span>
               </span>
