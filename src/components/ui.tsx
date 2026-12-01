@@ -11,7 +11,7 @@ export const THEMES = [
   { id: "noc", name: "Noc", c: "#22d3ee", bg: "#0d1128", solid: false },
   { id: "zachod", name: "Zachód", c: "#ff8a3d", bg: "#1e0f2d", solid: false },
   { id: "mieta", name: "Mięta", c: "#0d9488", bg: "#e4f8f1", solid: false },
-  { id: "ciemny", name: "Ciemny", c: "#d4d4d4", bg: "#111111", solid: true },
+  { id: "ciemny", name: "Ciemne tło", c: "#22d3ee", bg: "#0d1128", solid: true },
 ];
 
 export function ThemeSwitcher() {
@@ -65,8 +65,8 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
             <ChevronLeft size={22} />
           </Link>
         ) : (
-          <Link href="/" className="icon-btn" aria-label="Start" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>
-            <span className="hand text-xl font-black">ä</span>
+          <Link href="/" className="icon-btn" aria-label="ClassHub — strona główna" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>
+            <span className="hand text-xl font-black">C</span>
           </Link>
         )}
         {title && <div className="text-lg font-black">{title}</div>}
