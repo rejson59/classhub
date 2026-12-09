@@ -37,7 +37,13 @@ jobs:
       - name: Test
         run: npm test
       - name: Test mobile PHP experience
-        run: npm run test:e2e
+        run: |
+          if ! npm run test:e2e > e2e-output.txt 2>&1; then
+            cat e2e-output.txt
+            node -e 'const fs = require("fs"); const text = fs.readFileSync("e2e-output.txt", "utf8").replace(/\x1b\[[0-9;]*m/g, "").slice(-30000).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A"); console.log("::error::" + text)'
+            exit 1
+          fi
+          cat e2e-output.txt
       - name: Build static site
         run: npm run build
         env:
