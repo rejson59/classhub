@@ -87,7 +87,7 @@ test("every combination offered by the tracer terminates and has the expected ou
   }
 });
 
-test("every material is mapped to lessons and all workshop sources exist", () => {
+test("every material maps to a lesson and original workshops describe their focus", () => {
   const {
     PHP_MATERIALS,
     PHP_TASK_COUNT,
@@ -114,7 +114,8 @@ test("every material is mapped to lessons and all workshop sources exist", () =>
       .filter((s) => s.code)
       .forEach((s) => assert.ok(s.code.startsWith("<?php")));
     for (const workshop of lesson.workshops ?? []) {
-      assert.ok(lesson.sources.includes(workshop.source));
+      assert.ok(workshop.focus);
+      assert.ok(!("source" in workshop));
       assert.ok(workshop.solution.startsWith("<?php"));
       assert.ok(workshop.title && workshop.hint && workshop.output);
     }
@@ -156,4 +157,29 @@ test("the rewritten curriculum covers the previously missing classroom topics", 
       "elseif ($ilosc > $stanMagazynowy)",
     ),
   );
+});
+
+test("all 24 exercises are self-contained, titled and have ordered requirements", () => {
+  const titles = new Set();
+  for (const lesson of PHP_LESSONS) {
+    for (const exercise of [lesson.task, ...(lesson.workshops ?? [])]) {
+      assert.ok(exercise.title && exercise.prompt && exercise.hint);
+      assert.ok(exercise.steps.length >= 3, exercise.title);
+      assert.equal(new Set(exercise.steps).size, exercise.steps.length);
+      assert.ok(exercise.steps.every((step) => step.trim().length > 20));
+      const instructions = [
+        exercise.title,
+        exercise.prompt,
+        ...exercise.steps,
+        exercise.hint,
+      ].join(" ");
+      assert.doesNotMatch(
+        instructions,
+        /\.(?:docx|pdf|txt)\b|wersj[ai] [BC]\b|wykonaj zadani[ae] \d|z zad(?:ania)?\.? \d|z poprzedniej lekcji|patrz (?:plik|dokument)/i,
+      );
+      assert.ok(!titles.has(exercise.title), exercise.title);
+      titles.add(exercise.title);
+    }
+  }
+  assert.equal(titles.size, 24);
 });

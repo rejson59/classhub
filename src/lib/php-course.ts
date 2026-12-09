@@ -13,12 +13,14 @@ export type PhpQuestion = {
   explanation: string;
 };
 export type PhpTask = {
+  title: string;
+  steps: string[];
   prompt: string;
   hint: string;
   solution: string;
   output: string;
 };
-export type PhpWorkshop = PhpTask & { title: string; source: string };
+export type PhpWorkshop = PhpTask & { focus: string };
 export type PhpLesson = {
   id: string;
   title: string;
@@ -84,6 +86,7 @@ export const PHP_MATERIALS = [
   },
 ];
 
+// Original exercises aligned with classroom skills; every prompt is self-contained.
 export const PHP_LESSONS: PhpLesson[] = [
   {
     id: "pierwszy-program",
@@ -133,13 +136,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       'Nie myl przecinka w echo z kropką łączenia tekstów. print "A", "B" jest błędne; print "A" . "B" jest poprawne.',
     task: {
+      title: "Tablica ogłoszeń biblioteki",
       prompt:
-        "Wykonaj zadania 1, 3, 6 i 8 z „Zadanie 1.docx”: wypisz tekst startowy i nagłówek wizytówki, dodaj komentarz, wypisz PHP jest przydatny jednym echo z kilkoma parametrami i Uczę się programowania przez print. Wyłącz dodatkowy komunikat komentarzem wieloliniowym.",
-      hint: "Użyj <?php i ?>, echo z przecinkami, print oraz /* ... */.",
+        "Tworzysz pierwszy ekran szkolnej biblioteki. Wszystkie teksty są stałe — nie potrzebujesz jeszcze zmiennych.",
+      steps: [
+        "Rozpocznij kod znacznikiem <?php. Jednym echo wyświetl nagłówek <h2>Biblioteka szkolna</h2>.",
+        "Jednym echo z trzema parametrami wypisz „Czytaj, odkrywaj, pytaj!” i dodaj <br>.",
+        "Przez print wypisz „Dzisiaj otwarte do 16:00”. Dodaj komentarz jednoliniowy opisujący kod.",
+        "Dodatkowe echo z tekstem „Biblioteka zamknięta” wyłącz komentarzem /* ... */. Ten tekst nie ma pojawić się w wyniku.",
+      ],
+      hint: "Przecinki w echo rozdzielają parametry. Przecinki widoczne w zdaniu muszą być częścią tekstu.",
       solution:
-        '<?php\n// Pierwszy skrypt\necho "Rozpoczynam naukę PHP!<br>";\necho "<h2>Moja wizytówka PHP</h2>";\necho "PHP", " jest ", "przydatny<br>";\nprint "Uczę się programowania";\n/* echo "Trwają prace nad stroną"; */\n?>',
+        '<?php\n// Ekran informacyjny biblioteki\necho "<h2>Biblioteka szkolna</h2>";\necho "Czytaj, ", "odkrywaj, ", "pytaj!<br>";\nprint "Dzisiaj otwarte do 16:00";\n/* echo "Biblioteka zamknięta"; */',
       output:
-        "Rozpoczynam naukę PHP!\nMoja wizytówka PHP\nPHP jest przydatny\nUczę się programowania",
+        "Biblioteka szkolna\nCzytaj, odkrywaj, pytaj!\nDzisiaj otwarte do 16:00",
     },
     questions: [
       {
@@ -217,13 +227,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Nie poprawiaj string(8) dla „wyścigi” na string(7). To nie błąd PHP. Natomiast $kolor i $Kolor naprawdę oznaczają inne zmienne.",
     task: {
+      title: "Dane ze stacji pogodowej",
       prompt:
-        'Odtwórz profil gracza z wersji C, zad. 2: $poziom = 17, $czasGry = 13.5, $nick = "Zorro_77", $premium = true, $gatunki = ["strategia", "przygodowa", "wyścigi"], $haslo = NULL. Wywołaj var_dump() dla każdej zmiennej. Pokaż zmianę $x ze 100 na "offline". Zachowaj wynik do porównania.',
-      hint: "Otocz diagnostykę znacznikami <pre>. Nie używaj pętli — to sprawdzian z samych podstaw.",
+        'Przygotuj dane pomiarowe: $miasto = "Krakow", $temperatura = 18.5, $wilgotnosc = 62, $czyPada = false, $pomiary = [18, 19, 20], $alarm = NULL.',
+      steps: [
+        "Utwórz wszystkie sześć zmiennych i sprawdź każdą za pomocą osobnego var_dump(). Nie używaj pętli.",
+        'Zachowaj czytelny układ diagnostyki, umieszczając ją pomiędzy echo "<pre>" a echo "</pre>".',
+        'Tej samej zmiennej $status przypisz najpierw 1, a następnie "gotowe". Po każdym przypisaniu wywołaj var_dump().',
+        "Nazwij typy danych w komentarzach. Wskaż, która zmienna zmieniła typ.",
+      ],
+      hint: "false i NULL zapisujemy bez cudzysłowów. var_dump() pokazuje zarówno typ, jak i wartość.",
       solution:
-        '<?php\n$poziom = 17;\n$czasGry = 13.5;\n$nick = "Zorro_77";\n$premium = true;\n$gatunki = ["strategia", "przygodowa", "wyścigi"];\n$haslo = NULL;\necho "<pre>";\nvar_dump($poziom);\nvar_dump($czasGry);\nvar_dump($nick);\nvar_dump($premium);\nvar_dump($gatunki);\nvar_dump($haslo);\n$x = 100;\nvar_dump($x);\n$x = "offline";\nvar_dump($x);\necho "</pre>";',
+        '<?php\n$miasto = "Krakow"; // string\n$temperatura = 18.5; // float\n$wilgotnosc = 62; // int\n$czyPada = false; // bool\n$pomiary = [18, 19, 20]; // array\n$alarm = NULL; // null\necho "<pre>";\nvar_dump($miasto);\nvar_dump($temperatura);\nvar_dump($wilgotnosc);\nvar_dump($czyPada);\nvar_dump($pomiary);\nvar_dump($alarm);\n$status = 1;\nvar_dump($status);\n$status = "gotowe";\nvar_dump($status); // $status zmienił typ z int na string.\necho "</pre>";',
       output:
-        'int(17)\nfloat(13.5)\nstring(8) "Zorro_77"\nbool(true)\narray(3) {\n  [0]=>\n  string(9) "strategia"\n  [1]=>\n  string(10) "przygodowa"\n  [2]=>\n  string(8) "wyścigi"\n}\nNULL\nint(100)\nstring(7) "offline"',
+        'string(6) "Krakow"\nfloat(18.5)\nint(62)\nbool(false)\narray(3) {\n  [0]=>\n  int(18)\n  [1]=>\n  int(19)\n  [2]=>\n  int(20)\n}\nNULL\nint(1)\nstring(6) "gotowe"',
     },
     questions: [
       {
@@ -248,15 +265,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Panel robota",
         prompt:
-          'Wersja B, zad. 2: utwórz $numer = 48, $srednia = 4.75, $login = "mkowalski", $aktywny = false, $uprawnienia = ["HTML", "CSS", "PHP"], $komentarz = NULL. Sprawdź wszystkie typy i zmień $x z 12 na "biuro".',
-        hint: "Każda zmienna wymaga osobnego var_dump().",
+          'Robot ma dane: $model = "R2", $bateria = 87, $predkosc = 2.5, $aktywny = true, $czujniki = ["laser", "kamera"], $usterka = NULL.',
+        steps: [
+          "Utwórz zmienne i wyświetl pełną diagnostykę każdej przez var_dump(), bez pętli.",
+          "Pierwszy czujnik odczytaj indeksem 0 i wyświetl przed diagnostyką jako „Czujnik: laser”.",
+          'Zmień $usterka z NULL na "brak sygnalu" i ponownie wywołaj var_dump($usterka).',
+        ],
+        hint: "Tablica ma typ array. Zmiana wartości $usterka zmieni jej typ z null na string.",
         solution:
-          '<?php\n$numer = 48;\n$srednia = 4.75;\n$login = "mkowalski";\n$aktywny = false;\n$uprawnienia = ["HTML", "CSS", "PHP"];\n$komentarz = NULL;\necho "<pre>";\nvar_dump($numer);\nvar_dump($srednia);\nvar_dump($login);\nvar_dump($aktywny);\nvar_dump($uprawnienia);\nvar_dump($komentarz);\n$x = 12;\nvar_dump($x);\n$x = "biuro";\nvar_dump($x);\necho "</pre>";',
+          '<?php\n$model = "R2";\n$bateria = 87;\n$predkosc = 2.5;\n$aktywny = true;\n$czujniki = ["laser", "kamera"];\n$usterka = NULL;\necho "Czujnik: " . $czujniki[0] . "<br>";\necho "<pre>";\nvar_dump($model);\nvar_dump($bateria);\nvar_dump($predkosc);\nvar_dump($aktywny);\nvar_dump($czujniki);\nvar_dump($usterka);\n$usterka = "brak sygnalu";\nvar_dump($usterka);\necho "</pre>";',
         output:
-          'int(48)\nfloat(4.75)\nstring(9) "mkowalski"\nbool(false)\narray(3) {\n  [0]=>\n  string(4) "HTML"\n  [1]=>\n  string(3) "CSS"\n  [2]=>\n  string(3) "PHP"\n}\nNULL\nint(12)\nstring(5) "biuro"',
-        title: "Konto pracownika — wersja B",
-        source: "php-sprawdzian-wersja-b.pdf",
+          'Czujnik: laser\nstring(2) "R2"\nint(87)\nfloat(2.5)\nbool(true)\narray(2) {\n  [0]=>\n  string(5) "laser"\n  [1]=>\n  string(6) "kamera"\n}\nNULL\nstring(12) "brak sygnalu"',
+        focus: "tablice, null i zmiana typu",
       },
     ],
   },
@@ -305,13 +327,21 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Nie wklejaj danych użytkownika do prawdziwej strony bez zabezpieczeń. Tutaj ćwiczymy wyłącznie stałe dane z arkuszy; obsługa formularzy i bezpieczeństwo są poza tym zakresem.",
     task: {
+      title: "Zaproszenie na warsztaty robotyki",
       prompt:
-        "Wykonaj mini-projekt wizytowka.php z „Zadanie 1.docx”, zad. 12: komentarz wieloliniowy, $imie, $zawod, $jezyk, $rokNauki, $aktywny, nagłówek h2, osobne wiersze, echo i print oraz var_dump() dla dwóch ostatnich zmiennych.",
-      hint: "Dane możesz przyjąć jak we wzorze: Anna, technik programista, PHP, 3, true.",
+        'Organizujesz wydarzenie. Dane: $imie = "Lena", $temat = "Robotyka", $sala = 12, $kod = "robot26".',
+      steps: [
+        "Wyświetl nagłówek h2 „Zaproszenie na warsztaty”.",
+        "Podwójnymi cudzysłowami i interpolacją wypisz „Uczestnik: Lena”.",
+        "Jednym echo z kilkoma parametrami wypisz „Temat: Robotyka, sala: 12”.",
+        "Przez print z apostrofami i kropką wypisz „Do zobaczenia, Lena!”. Każdy komunikat umieść w nowym wierszu.",
+        "Użyj strtoupper(), aby wyświetlić „Kod: ROBOT26”, oraz strlen(), aby wyświetlić „Długość kodu: 7”.",
+      ],
+      hint: "Przy print doklej imię kropką. Kod zawiera wyłącznie litery ASCII i cyfry, więc strlen() odpowiada tutaj liczbie znaków.",
       solution:
-        '<?php\n/* Wizytówka programisty — Anna */\n$imie = "Anna";\n$zawod = "technik programista";\n$jezyk = "PHP";\n$rokNauki = 3;\n$aktywny = true;\necho "<h2>Wizytówka programisty</h2>";\necho "Imię: $imie<br>";\nprint \'Zawód: \' . $zawod . \'<br>\';\necho "Język: $jezyk<br>";\necho "Rok nauki: $rokNauki<br>";\nvar_dump($rokNauki);\necho "<br>";\nvar_dump($aktywny);',
+        '<?php\n$imie = "Lena";\n$temat = "Robotyka";\n$sala = 12;\n$kod = "robot26";\necho "<h2>Zaproszenie na warsztaty</h2>";\necho "Uczestnik: $imie<br>";\necho "Temat: ", $temat, ", sala: ", $sala, "<br>";\nprint \'Do zobaczenia, \' . $imie . \'!<br>\';\necho "Kod: " . strtoupper($kod) . "<br>";\necho "Długość kodu: " . strlen($kod);',
       output:
-        "Wizytówka programisty\nImię: Anna\nZawód: technik programista\nJęzyk: PHP\nRok nauki: 3\nint(3)\nbool(true)",
+        "Zaproszenie na warsztaty\nUczestnik: Lena\nTemat: Robotyka, sala: 12\nDo zobaczenia, Lena!\nKod: ROBOT26\nDługość kodu: 7",
     },
     questions: [
       {
@@ -344,26 +374,37 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Bilet do muzeum",
         prompt:
-          "Wersja B, zad. 1: odtwórz zamówienie w pizzerii. Dane: Marek, Pod Mostem, capriciosa, ocena 4. Zastosuj echo z interpolacją, echo z wieloma parametrami i print z apostrofami oraz kropką.",
-        hint: "Nazwy zmiennych: $klient, $pizzeria, $pizza, $ocena.",
+          'Przygotuj bilet dla $zwiedzajacy = "Oskar", $wystawa = "Kosmos", $godzina = "10:30", $numerBiletu = 24.',
+        steps: [
+          "Użyj echo i h2 do nagłówka „Bilet do muzeum”.",
+          "Interpolacją wyświetl imię i wystawę w osobnych wierszach.",
+          "Jednym echo z wieloma parametrami wypisz godzinę i numer biletu.",
+          "Użyj print z apostrofami i kropką do komunikatu „Miłego zwiedzania, Oskar!”.",
+        ],
+        hint: "Godzina jest tekstem. Pamiętaj o odstępach i <br>.",
         solution:
-          '<?php\n$klient = "Marek";\n$pizzeria = "Pod Mostem";\n$pizza = "capriciosa";\n$ocena = 4;\necho "<h2>Zamówienie pizzy</h2>";\necho "<p>Klient: $klient</p>";\necho "<p>Pizzeria: $pizzeria, pizza: $pizza</p>";\necho "Ocena: ", $ocena, "/5", "<br>";\nprint \'<p>Status: zamówienie przyjęte, smacznego, \' . $klient . \'!</p>\';',
+          '<?php\n$zwiedzajacy = "Oskar";\n$wystawa = "Kosmos";\n$godzina = "10:30";\n$numerBiletu = 24;\necho "<h2>Bilet do muzeum</h2>";\necho "Gość: $zwiedzajacy<br>";\necho "Wystawa: $wystawa<br>";\necho "Godzina: ", $godzina, ", bilet: ", $numerBiletu, "<br>";\nprint \'Miłego zwiedzania, \' . $zwiedzajacy . \'!\';',
         output:
-          "Zamówienie pizzy\nKlient: Marek\nPizzeria: Pod Mostem, pizza: capriciosa\nOcena: 4/5\nStatus: zamówienie przyjęte, smacznego, Marek!",
-        title: "Zamówienie w pizzerii — wersja B",
-        source: "php-sprawdzian-wersja-b.pdf",
+          "Bilet do muzeum\nGość: Oskar\nWystawa: Kosmos\nGodzina: 10:30, bilet: 24\nMiłego zwiedzania, Oskar!",
+        focus: "echo, print i cudzysłowy",
       },
       {
+        title: "Identyfikator drużyny",
         prompt:
-          "Wersja C, zad. 1: odtwórz bilet do kina. Dane: Katarzyna, Luna, Nocny pociąg, rząd 7, miejsce 15. Użyj wszystkich trzech metod wyświetlania wymaganych w arkuszu.",
-        hint: "Przyjmij $widz, $kino, $film i $rzad. Ostatni komunikat ma używać print z kropką.",
+          'Dane drużyny: $nazwa = "Komety", $kapitan = "Iga", $kod = "liga26".',
+        steps: [
+          "Wypisz nazwę drużyny i kapitana w dwóch wierszach, używając operatora kropki.",
+          "Zmień $kod na wielkie litery i wyświetl go jako „Identyfikator: LIGA26”.",
+          "Policz długość kodu przez strlen() i wypisz „Bajty kodu: 6”.",
+        ],
+        hint: "Wynik strtoupper() przypisz z powrotem do $kod.",
         solution:
-          '<?php\n$widz = "Katarzyna";\n$kino = "Luna";\n$film = "Nocny pociąg";\n$rzad = 7;\necho "<h2>Bilet na seans</h2>";\necho "<p>Widz: $widz</p>";\necho "<p>Kino: $kino, film: $film</p>";\necho "Rząd: ", $rzad, ", miejsce: ", 15, "<br>";\nprint \'<p>Bilet zarezerwowany, do zobaczenia, \' . $widz . \'!</p>\';',
+          '<?php\n$nazwa = "Komety";\n$kapitan = "Iga";\n$kod = "liga26";\necho "Drużyna: " . $nazwa . "<br>";\necho "Kapitan: " . $kapitan . "<br>";\n$kod = strtoupper($kod);\necho "Identyfikator: " . $kod . "<br>";\necho "Bajty kodu: " . strlen($kod);',
         output:
-          "Bilet na seans\nWidz: Katarzyna\nKino: Luna, film: Nocny pociąg\nRząd: 7, miejsce: 15\nBilet zarezerwowany, do zobaczenia, Katarzyna!",
-        title: "Rezerwacja kina — wersja C",
-        source: "php-sprawdzian-wersja-c.pdf",
+          "Drużyna: Komety\nKapitan: Iga\nIdentyfikator: LIGA26\nBajty kodu: 6",
+        focus: "strtoupper(), strlen() i konkatenacja",
       },
     ],
   },
@@ -417,12 +458,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Operator % nie służy do obliczania procentowego rabatu. Rabat 10% to $wartosc * 0.10; modulo służy m.in. do testu parzystości.",
     task: {
+      title: "Budżet klasowej wycieczki",
       prompt:
-        "„zad 1.docx”, zad. 3: dla Anny Nowak oblicz procent 14 punktów z 20. Na razie wypisz ucznia, punkty i wynik zaokrąglony round() do pełnej liczby; warunek zaliczenia dodasz w następnej lekcji.",
-      hint: "Procent = zdobyte / maksymalne * 100; maksymalne punkty muszą być większe od 0.",
+        "Wycieczka ma 18 uczestników. Bilet dla jednej osoby kosztuje 27.50 zł, a autokar 640 zł. Szkoła dopłaca 200 zł. Zapisz dane w zmiennych $uczestnicy, $cenaBiletu, $autokar, $doplata.",
+      steps: [
+        "Oblicz łączny koszt biletów i całej wycieczki po dopłacie.",
+        "Oblicz koszt na osobę przez dzielenie i round(..., 2).",
+        'Wyświetl trzy kwoty z podpisami i dwoma miejscami po przecinku, używając number_format($kwota, 2, ",", " ").',
+        "Zmień liczbę uczestników na 20 i sprawdź przeliczenie. Przyjmujemy, że liczba uczestników jest dodatnia.",
+      ],
+      hint: "Koszt po dopłacie = uczestnicy × cena biletu + autokar − dopłata. Dopiero potem dziel przez liczbę osób.",
       solution:
-        '<?php\n// Wynik sprawdzianu\n$uczen = "Anna Nowak";\n$zdobytePunkty = 14;\n$maksymalnePunkty = 20;\n$procent = round($zdobytePunkty / $maksymalnePunkty * 100);\necho "Uczeń: " . $uczen . "<br>";\necho "Punkty: " . $zdobytePunkty . " z " . $maksymalnePunkty . "<br>";\necho "Wynik: " . $procent . "%";',
-      output: "Uczeń: Anna Nowak\nPunkty: 14 z 20\nWynik: 70%",
+        '<?php\n$uczestnicy = 18;\n$cenaBiletu = 27.50;\n$autokar = 640;\n$doplata = 200;\n$bilety = $uczestnicy * $cenaBiletu;\n$koszt = $bilety + $autokar - $doplata;\n$naOsobe = round($koszt / $uczestnicy, 2);\necho "Bilety: " . number_format($bilety, 2, ",", " ") . " zł<br>";\necho "Koszt po dopłacie: " . number_format($koszt, 2, ",", " ") . " zł<br>";\necho "Na osobę: " . number_format($naOsobe, 2, ",", " ") . " zł";',
+      output:
+        "Bilety: 495,00 zł\nKoszt po dopłacie: 935,00 zł\nNa osobę: 51,94 zł",
     },
     questions: [
       {
@@ -453,26 +502,35 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Koszt pracy drukarki 3D",
         prompt:
-          'Wersja B, zad. 3: $cenaUslugi = 39.90, $liczbaUslug = 2, $uslugi = ["przegląd", "wyregulowanie hamulców", "wycentrowanie koła"], $uwagi = NULL. Wyświetl usługę z indeksu 0 i rachunek, potem var_dump() wartości, tablicy i uwag.',
-        hint: "Nazwę usługi doklej kropką, pozostałe zmienne wstaw w podwójny cudzysłów.",
+          'Dane: $stawka = 6.25 zł za godzinę, $godziny = 5, $materialy = ["PLA", "PETG"], $uwagi = NULL.',
+        steps: [
+          "Oblicz koszt pracy i wypisz „Materiał: PLA” oraz „Koszt: 31,25 zł”.",
+          "Materiał odczytaj z tablicy, a kwotę sformatuj przez number_format().",
+          "Wywołaj var_dump() dla kosztu, tablicy i uwag w bloku <pre>.",
+        ],
+        hint: "6.25 × 5 daje 31.25. Wyświetlanie przez number_format() nie powinno zastępować liczby używanej do obliczeń.",
         solution:
-          '<?php\n$cenaUslugi = 39.90;\n$liczbaUslug = 2;\n$wartosc = $cenaUslugi * $liczbaUslug;\n$uslugi = ["przegląd", "wyregulowanie hamulców", "wycentrowanie koła"];\n$uwagi = NULL;\necho "<h3>Serwis rowerowy</h3>";\necho "<p>Usługa: " . $uslugi[0] . ", cena: $cenaUslugi zł, liczba: $liczbaUslug</p>";\necho "<p>Do zapłaty: $wartosc zł</p>";\necho "<pre>";\nvar_dump($wartosc);\nvar_dump($uslugi);\nvar_dump($uwagi);\necho "</pre>";',
+          '<?php\n$stawka = 6.25;\n$godziny = 5;\n$materialy = ["PLA", "PETG"];\n$uwagi = NULL;\n$koszt = $stawka * $godziny;\necho "Materiał: " . $materialy[0] . "<br>";\necho "Koszt: " . number_format($koszt, 2, ",", " ") . " zł<br>";\necho "<pre>";\nvar_dump($koszt);\nvar_dump($materialy);\nvar_dump($uwagi);\necho "</pre>";',
         output:
-          'Serwis rowerowy\nUsługa: przegląd, cena: 39.9 zł, liczba: 2\nDo zapłaty: 79.8 zł\nfloat(79.8)\narray(3) {\n  [0]=>\n  string(9) "przegląd"\n  [1]=>\n  string(23) "wyregulowanie hamulców"\n  [2]=>\n  string(19) "wycentrowanie koła"\n}\nNULL',
-        title: "Serwis rowerowy — wersja B",
-        source: "php-sprawdzian-wersja-b.pdf",
+          'Materiał: PLA\nKoszt: 31,25 zł\nfloat(31.25)\narray(2) {\n  [0]=>\n  string(3) "PLA"\n  [1]=>\n  string(4) "PETG"\n}\nNULL',
+        focus: "mnożenie, formatowanie i diagnostyka",
       },
       {
+        title: "Pomiary na boisku",
         prompt:
-          'Wersja C, zad. 3: oblicz koszt wypożyczenia gry Dixit na 3 dni po 19.90 zł. Utwórz tablicę ["Dixit", "Azul", "Kaskadia"] i $rezerwacja = NULL. Wyświetl rachunek i diagnostykę wartości, tablicy oraz rezerwacji.',
-        hint: "Porównaj czytelne echo z pełną precyzją float w var_dump().",
+          "Zapisz pomiary $a = 12, $b = 9, $c = 15 oraz błąd pomiaru $blad = -4 i pole kwadratu $pole = 144.",
+        steps: [
+          "Za pomocą min() i max() wyznacz najmniejszy i największy pomiar.",
+          "Przez abs() oblicz wielkość błędu bez znaku.",
+          "Przez sqrt() oblicz bok kwadratu o podanym polu. Wyświetl cztery wyniki z podpisami.",
+        ],
+        hint: "Do min() i max() przekaż trzy pomiary jako osobne argumenty.",
         solution:
-          '<?php\n$stawkaZaDzien = 19.90;\n$liczbaDni = 3;\n$wartosc = $stawkaZaDzien * $liczbaDni;\n$gry = ["Dixit", "Azul", "Kaskadia"];\n$rezerwacja = NULL;\necho "<h3>Wypożyczalnia gier planszowych</h3>";\necho "<p>Gra: " . $gry[0] . ", stawka: $stawkaZaDzien zł, dni: $liczbaDni</p>";\necho "<p>Do zapłaty: $wartosc zł</p>";\necho "<pre>";\nvar_dump($wartosc);\nvar_dump($gry);\nvar_dump($rezerwacja);\necho "</pre>";',
-        output:
-          'Wypożyczalnia gier planszowych\nGra: Dixit, stawka: 19.9 zł, dni: 3\nDo zapłaty: 59.7 zł\nfloat(59.699999999999996)\narray(3) {\n  [0]=>\n  string(5) "Dixit"\n  [1]=>\n  string(4) "Azul"\n  [2]=>\n  string(8) "Kaskadia"\n}\nNULL',
-        title: "Wypożyczalnia gier — wersja C",
-        source: "php-sprawdzian-wersja-c.pdf",
+          '<?php\n$a = 12;\n$b = 9;\n$c = 15;\n$blad = -4;\n$pole = 144;\necho "Minimum: " . min($a, $b, $c) . "<br>";\necho "Maksimum: " . max($a, $b, $c) . "<br>";\necho "Wielkość błędu: " . abs($blad) . "<br>";\necho "Bok kwadratu: " . sqrt($pole);',
+        output: "Minimum: 9\nMaksimum: 15\nWielkość błędu: 4\nBok kwadratu: 12",
+        focus: "min(), max(), abs() i sqrt()",
       },
     ],
   },
@@ -524,32 +582,43 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Samo echo błędu nie zatrzymuje kolejnych instrukcji. Umieść kalkulator w else. Po if (warunek) nie stawiaj średnika.",
     task: {
+      title: "Sklep z modelami rakiet",
       prompt:
-        "Rozwiąż pełne „zad 2.docx”: kalkulator zamówienia Anny Kowalskiej (189.90 zł × 3 szt., stan 8, kod tech10, stały klient). Uwzględnij walidację, brak towaru, rabaty 10/5/0%, dostawę, kategorie oraz number_format(). Zmień dane dla wszystkich przypadków testowych podanych w materiale.",
-      hint: "Zacznij od walidacji i stanu magazynu, potem w else oblicz wartość → rabat → cenę po rabacie → dostawę → cenę końcową → kategorię.",
+        'Napisz kalkulator zamówienia. Dane: $imieNazwisko = "Maja Lis", $nazwaProduktu = "Model rakiety", $cenaJednostkowa = 129.90, $ilosc = 4, $stanMagazynowy = 6, $kodRabatowy = "start10", $stalyKlient = true.',
+      steps: [
+        "Jeśli strlen(imienia i nazwiska) < 3, cena <= 0 lub ilość <= 0, wypisz „Błąd: podano nieprawidłowe dane zamówienia.” i nie licz ceny. Jeśli ilość przekracza stan, wypisz „Nie można zrealizować zamówienia. Brak wymaganej liczby produktów.” i również nie licz ceny.",
+        "Oblicz wartość produktów. Zamień kod na wielkie litery. Przyznaj 10% rabatu, gdy kod jest identyczny z START10 i wartość wynosi co najmniej 400 zł. W przeciwnym razie przyznaj 5%, jeśli klient jest stały lub kupuje co najmniej 6 sztuk. Inaczej rabat to 0%. Rabaty się nie łączą.",
+        "Zaokrąglij kwotę rabatu i cenę po rabacie do dwóch miejsc. Dostawa jest darmowa od 450 zł po rabacie, w innym przypadku kosztuje 12.50 zł.",
+        "Oblicz cenę końcową z dostawą. Kategoria od tej ceny: powyżej 900 zł „Zamówienie premium”, od 450 do 900 zł włącznie „Duże zamówienie”, poniżej 450 zł „Zamówienie standardowe”.",
+        'Wyświetl klienta, produkt, cenę sztuki, ilość, wartość produktów, procent i kwotę rabatu, dostawę, kwotę do zapłaty i kategorię. Kwoty formatuj number_format(..., 2, ",", " ").',
+        "Przetestuj osobno: cenę 0, ilość 10, błędny kod przy stałym kliencie oraz błędny kod przy nowym kliencie. Wyniki mają przeliczać się po zmianie danych.",
+      ],
+      hint: "Zastosuj zewnętrzny if/elseif/else do walidacji. W jego else umieść drugi łańcuch warunków do rabatu, potem dostawę i kategorię.",
       solution:
-        '<?php\n// Kalkulator zamówienia — dane do testowania\n$imieNazwisko = "Anna Kowalska";\n$nazwaProduktu = "Klawiatura mechaniczna";\n$cenaJednostkowa = 189.90;\n$ilosc = 3;\n$stanMagazynowy = 8;\n$kodRabatowy = "tech10";\n$stalyKlient = true;\n\nif (strlen($imieNazwisko) < 3 || $cenaJednostkowa <= 0 || $ilosc <= 0) {\n    echo "Błąd: podano nieprawidłowe dane zamówienia.";\n} elseif ($ilosc > $stanMagazynowy) {\n    echo "Nie można zrealizować zamówienia. Brak wymaganej liczby produktów.";\n} else {\n    $wartoscProduktow = round($cenaJednostkowa * $ilosc, 2);\n    $kodRabatowy = strtoupper($kodRabatowy);\n    if ($kodRabatowy === "TECH10" && $wartoscProduktow >= 500) {\n        $procentRabatu = 0.10;\n    } elseif ($stalyKlient || $ilosc >= 5) {\n        $procentRabatu = 0.05;\n    } else {\n        $procentRabatu = 0;\n    }\n    $kwotaRabatu = round($wartoscProduktow * $procentRabatu, 2);\n    $cenaPoRabacie = round($wartoscProduktow - $kwotaRabatu, 2);\n    if ($cenaPoRabacie >= 500) {\n        $dostawa = 0;\n    } else {\n        $dostawa = 19.99;\n    }\n    $cenaKoncowa = round($cenaPoRabacie + $dostawa, 2);\n    if ($cenaKoncowa > 1000) {\n        $kategoria = "Zamówienie premium";\n    } elseif ($cenaKoncowa >= 500 && $cenaKoncowa <= 1000) {\n        $kategoria = "Duże zamówienie";\n    } else {\n        $kategoria = "Zamówienie standardowe";\n    }\n    echo "PODSUMOWANIE ZAMÓWIENIA<br>";\n    echo "Klient: " . $imieNazwisko . "<br>";\n    echo "Produkt: " . $nazwaProduktu . "<br>";\n    echo "Cena jednostkowa: " . number_format($cenaJednostkowa, 2, ",", " ") . " zł<br>";\n    echo "Liczba sztuk: " . $ilosc . "<br>";\n    echo "Wartość produktów: " . number_format($wartoscProduktow, 2, ",", " ") . " zł<br>";\n    echo "Rabat: " . ($procentRabatu * 100) . "%<br>";\n    echo "Kwota rabatu: " . number_format($kwotaRabatu, 2, ",", " ") . " zł<br>";\n    echo "Dostawa: " . number_format($dostawa, 2, ",", " ") . " zł<br>";\n    echo "Do zapłaty: " . number_format($cenaKoncowa, 2, ",", " ") . " zł<br>";\n    echo "Kategoria: " . $kategoria;\n}',
+        '<?php\n// Autorskie ćwiczenie: sklep z modelami\n$imieNazwisko = "Maja Lis";\n$nazwaProduktu = "Model rakiety";\n$cenaJednostkowa = 129.90;\n$ilosc = 4;\n$stanMagazynowy = 6;\n$kodRabatowy = "start10";\n$stalyKlient = true;\n\nif (strlen($imieNazwisko) < 3 || $cenaJednostkowa <= 0 || $ilosc <= 0) {\n    echo "Błąd: podano nieprawidłowe dane zamówienia.";\n} elseif ($ilosc > $stanMagazynowy) {\n    echo "Nie można zrealizować zamówienia. Brak wymaganej liczby produktów.";\n} else {\n    $wartoscProduktow = round($cenaJednostkowa * $ilosc, 2);\n    $kodRabatowy = strtoupper($kodRabatowy);\n    if ($kodRabatowy === "START10" && $wartoscProduktow >= 400) {\n        $procentRabatu = 0.10;\n    } elseif ($stalyKlient || $ilosc >= 6) {\n        $procentRabatu = 0.05;\n    } else {\n        $procentRabatu = 0;\n    }\n    $kwotaRabatu = round($wartoscProduktow * $procentRabatu, 2);\n    $cenaPoRabacie = round($wartoscProduktow - $kwotaRabatu, 2);\n    if ($cenaPoRabacie >= 450) {\n        $dostawa = 0;\n    } else {\n        $dostawa = 12.50;\n    }\n    $cenaKoncowa = round($cenaPoRabacie + $dostawa, 2);\n    if ($cenaKoncowa > 900) {\n        $kategoria = "Zamówienie premium";\n    } elseif ($cenaKoncowa >= 450 && $cenaKoncowa <= 900) {\n        $kategoria = "Duże zamówienie";\n    } else {\n        $kategoria = "Zamówienie standardowe";\n    }\n    echo "PODSUMOWANIE ZAMÓWIENIA<br>";\n    echo "Klient: " . $imieNazwisko . "<br>";\n    echo "Produkt: " . $nazwaProduktu . "<br>";\n    echo "Cena jednostkowa: " . number_format($cenaJednostkowa, 2, ",", " ") . " zł<br>";\n    echo "Liczba sztuk: " . $ilosc . "<br>";\n    echo "Wartość produktów: " . number_format($wartoscProduktow, 2, ",", " ") . " zł<br>";\n    echo "Rabat: " . ($procentRabatu * 100) . "%<br>";\n    echo "Kwota rabatu: " . number_format($kwotaRabatu, 2, ",", " ") . " zł<br>";\n    echo "Dostawa: " . number_format($dostawa, 2, ",", " ") . " zł<br>";\n    echo "Do zapłaty: " . number_format($cenaKoncowa, 2, ",", " ") . " zł<br>";\n    echo "Kategoria: " . $kategoria;\n}',
       output:
-        "PODSUMOWANIE ZAMÓWIENIA\nKlient: Anna Kowalska\nProdukt: Klawiatura mechaniczna\nCena jednostkowa: 189,90 zł\nLiczba sztuk: 3\nWartość produktów: 569,70 zł\nRabat: 10%\nKwota rabatu: 56,97 zł\nDostawa: 0,00 zł\nDo zapłaty: 512,73 zł\nKategoria: Duże zamówienie",
+        "PODSUMOWANIE ZAMÓWIENIA\nKlient: Maja Lis\nProdukt: Model rakiety\nCena jednostkowa: 129,90 zł\nLiczba sztuk: 4\nWartość produktów: 519,60 zł\nRabat: 10%\nKwota rabatu: 51,96 zł\nDostawa: 0,00 zł\nDo zapłaty: 467,64 zł\nKategoria: Duże zamówienie",
     },
     questions: [
       {
         prompt:
-          "Poprawny kod i zamówienie za 600 zł, stały klient. Jaki rabat z zad 2?",
+          "W przykładzie lekcji kod TECH10 daje 10% rabatu od 500 zł, a stały klient 5% tylko w przeciwnym przypadku. Jaki rabat przy poprawnym kodzie, wartości 600 zł i stałym kliencie?",
         options: ["15%", "10%", "5%"],
         answer: 1,
         explanation:
           "Pierwszy warunek pasuje. elseif nie zostanie wykonany, więc rabaty się nie sumują.",
       },
       {
-        prompt: "Kiedy dostawa w zad 2 jest darmowa?",
+        prompt:
+          "W przykładzie lekcji dostawa jest darmowa od 500 zł po rabacie. Który warunek sprawdzi tę regułę?",
         options: [
           "Gdy cena przed rabatem >= 500",
           "Zawsze dla stałego klienta",
           "Gdy cena po rabacie >= 500",
         ],
         answer: 2,
-        explanation: "Nie mieszaj tych zasad z innym zestawem z zad1.txt.",
+        explanation:
+          "Sprawdzamy cenę po odjęciu rabatu, a nie pierwotną wartość produktów. To reguła przykładu — autorskie zadania mogą mieć inne progi.",
       },
       {
         prompt: "Jak powstrzymać obliczenia po błędzie danych bez exit?",
@@ -565,37 +634,50 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Wejście na basen",
         prompt:
-          "„zad 1.docx”, zad. 2: Zeszyt w kratkę po 7.50 zł, 8 sztuk. Darmowa dostawa od 50 zł, inaczej dolicz 10 zł. Wyświetl produkt, ilość, wartość, informację o dostawie i kwotę końcową. Przetestuj też 4 sztuki.",
-        hint: "Koszt dostawy zapisz w zmiennej; do obliczeń nie wpisuj gotowego wyniku 60.",
+          'Dane: $imie = "Tomek", $wiek = 15, $cena = 32. Osoby poniżej 16 lat otrzymują rabat 25%, pozostałe płacą pełną cenę.',
+        steps: [
+          "Ustal rabat przez if...else, używając porównania < 16.",
+          "Oblicz cenę po rabacie i zaokrąglij ją do dwóch miejsc.",
+          "Wypisz imię, procent rabatu i cenę, używając kropki. Przetestuj także wiek równy 16.",
+        ],
+        hint: "Rabat 25% zapiszesz jako 0.25. Przy wieku 16 lat rabat już nie przysługuje.",
         solution:
-          '<?php\n// Sklep papierniczy\n$nazwaProduktu = "Zeszyt w kratkę";\n$cena = 7.50;\n$liczbaSztuk = 8;\n$wartosc = round($cena * $liczbaSztuk, 2);\nif ($wartosc >= 50) {\n    $dostawa = 0;\n    $komunikat = "Otrzymujesz darmową dostawę.";\n} else {\n    $dostawa = 10;\n    $komunikat = "Koszt dostawy wynosi 10 zł.";\n}\n$doZaplaty = round($wartosc + $dostawa, 2);\necho "Produkt: " . $nazwaProduktu . "<br>";\necho "Liczba sztuk: " . $liczbaSztuk . "<br>";\necho "Wartość produktów: " . $wartosc . " zł<br>";\necho $komunikat . "<br>";\necho "Do zapłaty: " . $doZaplaty . " zł";',
-        output:
-          "Produkt: Zeszyt w kratkę\nLiczba sztuk: 8\nWartość produktów: 60 zł\nOtrzymujesz darmową dostawę.\nDo zapłaty: 60 zł",
-        title: "Zeszyty i dostawa",
-        source: "zad 1.docx",
+          '<?php\n$imie = "Tomek";\n$wiek = 15;\n$cena = 32;\nif ($wiek < 16) {\n    $rabat = 0.25;\n} else {\n    $rabat = 0;\n}\n$doZaplaty = round($cena - $cena * $rabat, 2);\necho "Klient: " . $imie . "<br>";\necho "Rabat: " . ($rabat * 100) . "%<br>";\necho "Do zapłaty: " . $doZaplaty . " zł";',
+        output: "Klient: Tomek\nRabat: 25%\nDo zapłaty: 24 zł",
+        focus: "if...else i granica wieku",
       },
       {
+        title: "Opłata za przetrzymaną książkę",
         prompt:
-          "Dokończ zadanie o wyniku sprawdzianu: dla Anny Nowak 14/20 policz round(...), a od 50% wypisz „Sprawdzian zaliczony.”, poniżej — „Sprawdzian niezaliczony.”.",
-        hint: "Do kodu z poprzedniej lekcji dodaj if...else.",
+          "Przyjmij $dniSpoznienia = 6. Za 0 dni opłata wynosi 0 zł, za 1–7 dni wynosi 2 zł za każdy dzień, a powyżej 7 dni wynosi 14 zł plus 3 zł za każdy kolejny dzień. Zakładamy nieujemną całkowitą liczbę dni.",
+        steps: [
+          "Zapisz trzy warianty przez if/elseif/else.",
+          "Oblicz opłatę ze zmiennej, a nie z gotowego wyniku.",
+          "Wyświetl liczbę dni i opłatę. Sprawdź też 0, 7 i 8 dni.",
+        ],
+        hint: "Dla 8 dni zapłacisz 14 + (8 − 7) × 3 = 17 zł.",
         solution:
-          '<?php\n// Wynik sprawdzianu\n$uczen = "Anna Nowak";\n$zdobytePunkty = 14;\n$maksymalnePunkty = 20;\n$procent = round($zdobytePunkty / $maksymalnePunkty * 100);\necho "Uczeń: " . $uczen . "<br>";\necho "Punkty: " . $zdobytePunkty . " z " . $maksymalnePunkty . "<br>";\necho "Wynik: " . $procent . "%<br>";\nif ($procent >= 50) {\n    echo "Sprawdzian zaliczony.";\n} else {\n    echo "Sprawdzian niezaliczony.";\n}',
-        output:
-          "Uczeń: Anna Nowak\nPunkty: 14 z 20\nWynik: 70%\nSprawdzian zaliczony.",
-        title: "Próg zaliczenia sprawdzianu",
-        source: "zad 1.docx",
+          '<?php\n$dniSpoznienia = 6;\nif ($dniSpoznienia === 0) {\n    $oplata = 0;\n} elseif ($dniSpoznienia <= 7) {\n    $oplata = $dniSpoznienia * 2;\n} else {\n    $oplata = 14 + ($dniSpoznienia - 7) * 3;\n}\necho "Dni spóźnienia: " . $dniSpoznienia . "<br>";\necho "Opłata: " . $oplata . " zł";',
+        output: "Dni spóźnienia: 6\nOpłata: 12 zł",
+        focus: "elseif i przedziały",
       },
       {
+        title: "Promocja na sadzonki",
         prompt:
-          "Rozwiąż osobno zad1.txt: Klawiatura, 80 zł, 3 szt., RABAT10, klient premium. Rabat 10% od 200 zł i identycznym kodzie. Dostawa 0 od 250 zł po rabacie lub dla premium, inaczej 15. Kategorie: >300 duże, 150–300 standardowe, niżej małe. Sprawdź parzystość ilości. Kategorię przyjmij według kwoty końcowej.",
-        hint: "To nie jest kalkulator TECH10! Dla tych danych rabat = 24, po rabacie = 216, dostawa = 0.",
+          'Dane: $cena = 18, $ilosc = 5, $kod = "OGROD", $maKarte = false. To osobne ćwiczenie z własnymi zasadami.',
+        steps: [
+          "Oblicz wartość produktów. Rabat 20% przyznaj tylko przy identycznym kodzie OGROD i wartości co najmniej 80 zł, w innych przypadkach 0%.",
+          "Dostawa jest darmowa przy karcie klienta lub kwocie po rabacie co najmniej 100 zł; inaczej kosztuje 9 zł.",
+          "Pokaż wartość produktów, kwotę rabatu, dostawę i kwotę końcową. Operatorem % sprawdź, czy ilość jest parzysta, i wypisz „Liczba sztuk: parzysta” albo „Liczba sztuk: nieparzysta”.",
+        ],
+        hint: "W warunku rabatu użyj &&, w warunku dostawy ||. Znak % nie oblicza procentowego rabatu.",
         solution:
-          '<?php\n$productName = "Klawiatura";\n$price = 80;\n$quantity = 3;\n$coupon = "RABAT10";\n$isPremiumCustomer = true;\n$wartosc = $price * $quantity;\n$rabat = 0;\nif ($wartosc >= 200 && $coupon === "RABAT10") {\n    $rabat = round($wartosc * 0.10, 2);\n}\n$poRabacie = round($wartosc - $rabat, 2);\nif ($poRabacie >= 250 || $isPremiumCustomer) {\n    $dostawa = 0;\n} else {\n    $dostawa = 15;\n}\n$doZaplaty = round($poRabacie + $dostawa, 2);\n// Przyjmujemy kategorię według końcowej kwoty do zapłaty.\nif ($doZaplaty > 300) {\n    $kategoria = "duże zamówienie";\n} elseif ($doZaplaty >= 150) {\n    $kategoria = "standardowe zamówienie";\n} else {\n    $kategoria = "małe zamówienie";\n}\nif ($quantity % 2 === 0) {\n    $parzystosc = "parzysta";\n} else {\n    $parzystosc = "nieparzysta";\n}\necho "Produkt: " . $productName . "<br>";\necho "Wartość produktów: " . $wartosc . " zł<br>";\necho "Rabat: " . $rabat . " zł<br>";\necho "Po rabacie: " . $poRabacie . " zł<br>";\necho "Dostawa: " . $dostawa . " zł<br>";\necho "Do zapłaty: " . $doZaplaty . " zł<br>";\necho "Kategoria: " . $kategoria . "<br>";\necho "Liczba produktów: " . $parzystosc;',
+          '<?php\n$cena = 18;\n$ilosc = 5;\n$kod = "OGROD";\n$maKarte = false;\n$wartosc = $cena * $ilosc;\nif ($kod === "OGROD" && $wartosc >= 80) {\n    $rabat = round($wartosc * 0.20, 2);\n} else {\n    $rabat = 0;\n}\n$poRabacie = $wartosc - $rabat;\nif ($maKarte || $poRabacie >= 100) {\n    $dostawa = 0;\n} else {\n    $dostawa = 9;\n}\n$doZaplaty = $poRabacie + $dostawa;\necho "Wartość produktów: " . $wartosc . " zł<br>";\necho "Rabat: " . $rabat . " zł<br>";\necho "Dostawa: " . $dostawa . " zł<br>";\necho "Do zapłaty: " . $doZaplaty . " zł<br>";\nif ($ilosc % 2 === 0) {\n    echo "Liczba sztuk: parzysta";\n} else {\n    echo "Liczba sztuk: nieparzysta";\n}',
         output:
-          "Produkt: Klawiatura\nWartość produktów: 240 zł\nRabat: 24 zł\nPo rabacie: 216 zł\nDostawa: 0 zł\nDo zapłaty: 216 zł\nKategoria: standardowe zamówienie\nLiczba produktów: nieparzysta",
-        title: "Drugie zamówienie — RABAT10",
-        source: "zad1.txt",
+          "Wartość produktów: 90 zł\nRabat: 18 zł\nDostawa: 9 zł\nDo zapłaty: 81 zł\nLiczba sztuk: nieparzysta",
+        focus: "&&, || i modulo",
       },
     ],
   },
@@ -635,13 +717,19 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Bez zmiany licznika warunek może być stale prawdziwy. Najpierw prześledź zmianę wartości, zamiast uruchamiać nieskończoną pętlę.",
     task: {
-      prompt:
-        "Przyjmij $liczbaProduktow = 3 jako wynik wcześniejszej kontroli. Skopiuj ją do $doSpakowania i odliczaj while do 1. Po pętli pokaż gotowość. Sprawdź również 0 produktów — nie powinno być komunikatu o pakowaniu sztuki 0.",
-      hint: "W pętli sprawdzaj > 0, wypisz stan i odejmij 1.",
+      title: "Kolejka wydruków",
+      prompt: "Drukarka ma $pozostaloStron = 6 stron do wydrukowania.",
+      steps: [
+        "Pętlą while wyświetlaj „Pozostało stron: ” i aktualną liczbę.",
+        "Po każdym komunikacie zmniejsz liczbę o 1. Pętla ma działać tylko przy wartości większej od 0.",
+        "Po pętli wypisz „Drukowanie zakończone.” dokładnie raz.",
+        "Sprawdź także początkową wartość 0 — bez komunikatu o stronie 0.",
+      ],
+      hint: "Warunek sprawdzany jest przed blokiem. Nie zapomnij o --.",
       solution:
-        '<?php\n$liczbaProduktow = 3;\n$doSpakowania = $liczbaProduktow;\nwhile ($doSpakowania > 0) {\n    echo "Pozostało do spakowania: " . $doSpakowania . "<br>";\n    $doSpakowania--;\n}\necho "Zamówienie gotowe do wysyłki.";',
+        '<?php\n$pozostaloStron = 6;\nwhile ($pozostaloStron > 0) {\n    echo "Pozostało stron: " . $pozostaloStron . "<br>";\n    $pozostaloStron--;\n}\necho "Drukowanie zakończone.";',
       output:
-        "Pozostało do spakowania: 3\nPozostało do spakowania: 2\nPozostało do spakowania: 1\nZamówienie gotowe do wysyłki.",
+        "Pozostało stron: 6\nPozostało stron: 5\nPozostało stron: 4\nPozostało stron: 3\nPozostało stron: 2\nPozostało stron: 1\nDrukowanie zakończone.",
     },
     questions: [
       {
@@ -672,15 +760,19 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Odliczanie do startu rakiety",
         prompt:
-          "„zad 3.docx”, zad. 1: zacznij od $liczbaProduktow = 5. Wyświetlaj liczbę pozostałych produktów, zmniejszaj ją o 1 i zakończ komunikatem „Wszystkie produkty zostały zapakowane.”.",
-        hint: "Warunek while: liczba produktów większa od 0.",
+          "Przyjmij $odliczanie = 8. Przygotuj prosty licznik startowy bez opóźnień czasowych.",
+        steps: [
+          "Pętlą while wypisz liczby od 8 do 1, każdą w nowym wierszu.",
+          "Zmniejszaj licznik w każdym obrocie.",
+          "Po pętli wypisz „Start!”. Sprawdź też startową wartość 1.",
+        ],
+        hint: "Użyj > 0 zamiast >= 0, jeśli nie chcesz wyświetlać zera.",
         solution:
-          '<?php\n$liczbaProduktow = 5;\nwhile ($liczbaProduktow > 0) {\n    echo "Pozostało produktów: " . $liczbaProduktow . "<br>";\n    $liczbaProduktow--;\n}\necho "Wszystkie produkty zostały zapakowane.";',
-        output:
-          "Pozostało produktów: 5\nPozostało produktów: 4\nPozostało produktów: 3\nPozostało produktów: 2\nPozostało produktów: 1\nWszystkie produkty zostały zapakowane.",
-        title: "Odliczanie produktów",
-        source: "zad 3.docx",
+          '<?php\n$odliczanie = 8;\nwhile ($odliczanie > 0) {\n    echo $odliczanie . "<br>";\n    $odliczanie--;\n}\necho "Start!";',
+        output: "8\n7\n6\n5\n4\n3\n2\n1\nStart!",
+        focus: "while i licznik malejący",
       },
     ],
   },
@@ -717,13 +809,19 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Warunek to „wpłacona kwota mniejsza od wartości”, nie „różna od wartości”. Resztę oblicz odejmowaniem po zakończeniu wpłat, nie wpisuj jej na stałe.",
     task: {
+      title: "Opłata parkingowa w automacie",
       prompt:
-        "Wykonaj opcję z Zad 4 b: $suma = 250, $wplaconaKwota = 0. Pętlą do...while dodawaj po 100 zł, pokazuj wpłaty i na końcu oblicz resztę. W pełnym projekcie $suma będzie wynikiem foreach.",
-      hint: "Dodawaj przed echo. Pętla ma osiągnąć 300 zł, więc reszta wyniesie 300 − 250.",
+        "Parking kosztuje $cena = 11 zł. Początkowo $wplacono = 0. Automat przyjmuje w tej symulacji wyłącznie wpłaty po $moneta = 3 zł.",
+      steps: [
+        "Użyj do...while: w każdym obrocie dodaj monetę, a potem wypisz sumę jako „Wpłacono: ... zł”.",
+        "Powtarzaj, dopóki wpłacona kwota jest mniejsza od ceny. Nie oczekuj dokładnej równości.",
+        "Po pętli oblicz resztę i wyświetl ją. Sprawdź też cenę 12 zł — reszta ma wynieść 0.",
+      ],
+      hint: "Wpłaty osiągną 3, 6, 9 i 12 zł. Odejmij cenę od końcowej sumy wpłat.",
       solution:
-        '<?php\n$suma = 250;\n$wplaconaKwota = 0;\ndo {\n    $wplaconaKwota += 100;\n    echo "Wpłacono: " . $wplaconaKwota . " zł<br>";\n} while ($wplaconaKwota < $suma);\n$reszta = $wplaconaKwota - $suma;\necho "Reszta: " . $reszta . " zł";',
+        '<?php\n$cena = 11;\n$wplacono = 0;\n$moneta = 3;\ndo {\n    $wplacono += $moneta;\n    echo "Wpłacono: " . $wplacono . " zł<br>";\n} while ($wplacono < $cena);\n$reszta = $wplacono - $cena;\necho "Reszta: " . $reszta . " zł";',
       output:
-        "Wpłacono: 100 zł\nWpłacono: 200 zł\nWpłacono: 300 zł\nReszta: 50 zł",
+        "Wpłacono: 3 zł\nWpłacono: 6 zł\nWpłacono: 9 zł\nWpłacono: 12 zł\nReszta: 1 zł",
     },
     questions: [
       {
@@ -753,15 +851,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Ładowanie energii bohatera",
         prompt:
-          "„zad 3.docx”, zad. 2: automat sprzedaje napój za 6 zł i przyjmuje monety po 2 zł. Od wpłaty 0 dodawaj monety w do...while i pokazuj sumę. Po osiągnięciu ceny wypisz „Napój został opłacony.”.",
-        hint: "Warunek powtórzenia to $wplaconaKwota < $cenaNapoju.",
+          "Bohater zaczyna z $energia = 0. Każdy kryształ dodaje $mocKrysztalu = 7 punktów. Celem jest co najmniej $cel = 30 punktów.",
+        steps: [
+          "Za pomocą do...while dodawaj moc kryształu i wyświetlaj aktualną energię.",
+          "Zakończ po osiągnięciu lub przekroczeniu celu.",
+          "Po pętli wypisz „Bohater gotowy!”. Porównaj z celem równym 7.",
+        ],
+        hint: "Nie trafisz dokładnie w 30. Użyj warunku $energia < $cel.",
         solution:
-          '<?php\n$cenaNapoju = 6;\n$wplaconaKwota = 0;\ndo {\n    $wplaconaKwota += 2;\n    echo "Wpłacono: " . $wplaconaKwota . " zł<br>";\n} while ($wplaconaKwota < $cenaNapoju);\necho "Napój został opłacony.";',
+          '<?php\n$energia = 0;\n$mocKrysztalu = 7;\n$cel = 30;\ndo {\n    $energia += $mocKrysztalu;\n    echo "Energia: " . $energia . "<br>";\n} while ($energia < $cel);\necho "Bohater gotowy!";',
         output:
-          "Wpłacono: 2 zł\nWpłacono: 4 zł\nWpłacono: 6 zł\nNapój został opłacony.",
-        title: "Automat z monetami",
-        source: "zad 3.docx",
+          "Energia: 7\nEnergia: 14\nEnergia: 21\nEnergia: 28\nEnergia: 35\nBohater gotowy!",
+        focus: "do...while i przekroczenie progu",
       },
     ],
   },
@@ -808,13 +911,18 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Nie wpisuj na stałe liczby 3 etykiet. To wynik aktualnych danych; warunek ma używać $liczbaProduktow. Przy starcie od 1 warunek < 3 da tylko dwie etykiety.",
     task: {
-      prompt:
-        "Wygeneruj etykiety jak w Zad 4 b: przyjmij $liczbaProduktow = 3 i pętlą for wypisz Etykieta produktu numer 1, 2, 3 w osobnych wierszach. Zmień zmienną na 0 i 5, nie zmieniając samej pętli.",
-      hint: "Zacznij od 1 i kończ przy <= $liczbaProduktow.",
+      title: "Stanowiska na turnieju",
+      prompt: "Na szkolny turniej przygotowano $liczbaStanowisk = 7 stanowisk.",
+      steps: [
+        "Użyj for do wypisania „Przygotuj stanowisko nr 1” aż do numeru ze zmiennej, po jednym komunikacie w wierszu.",
+        "Po pętli wyświetl „Sala gotowa.”. Nie wpisuj 7 w warunku pętli — użyj zmiennej.",
+        "Przetestuj 0 i 3 stanowiska bez zmieniania nagłówka for.",
+      ],
+      hint: "Start od 1, warunek <= $liczbaStanowisk, krok ++.",
       solution:
-        '<?php\n$liczbaProduktow = 3;\nfor ($i = 1; $i <= $liczbaProduktow; $i++) {\n    echo "Etykieta produktu numer " . $i . "<br>";\n}',
+        '<?php\n$liczbaStanowisk = 7;\nfor ($numer = 1; $numer <= $liczbaStanowisk; $numer++) {\n    echo "Przygotuj stanowisko nr " . $numer . "<br>";\n}\necho "Sala gotowa.";',
       output:
-        "Etykieta produktu numer 1\nEtykieta produktu numer 2\nEtykieta produktu numer 3",
+        "Przygotuj stanowisko nr 1\nPrzygotuj stanowisko nr 2\nPrzygotuj stanowisko nr 3\nPrzygotuj stanowisko nr 4\nPrzygotuj stanowisko nr 5\nPrzygotuj stanowisko nr 6\nPrzygotuj stanowisko nr 7\nSala gotowa.",
     },
     questions: [
       {
@@ -842,37 +950,50 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Plan treningu",
         prompt:
-          "„zad 3.docx”, zad. 3: pętlą for wypisz 10 stanowisk komputerowych, od numeru 1 do 10 włącznie.",
-        hint: "Zastosuj zmienną $numer oraz warunek <= 10.",
+          "Trener planuje $rundy = 4 rundy. W każdej kolejnej rundzie ćwiczący wykonuje numer rundy pomnożony przez $mnoznik = 6 przysiadów.",
+        steps: [
+          "Pętlą for oblicz i wypisz liczbę przysiadów w każdej rundzie.",
+          "Komunikat ma postać „Runda 1: 6 przysiadów”.",
+          "Zmień mnożnik na 8 i sprawdź, czy zmieniły się wszystkie wyniki.",
+        ],
+        hint: "Wewnątrz pętli oblicz $powtorzenia = $runda * $mnoznik.",
         solution:
-          '<?php\nfor ($numer = 1; $numer <= 10; $numer++) {\n    echo "Stanowisko komputerowe numer " . $numer . "<br>";\n}',
+          '<?php\n$rundy = 4;\n$mnoznik = 6;\nfor ($runda = 1; $runda <= $rundy; $runda++) {\n    $powtorzenia = $runda * $mnoznik;\n    echo "Runda " . $runda . ": " . $powtorzenia . " przysiadów<br>";\n}',
         output:
-          "Stanowisko komputerowe numer 1\nStanowisko komputerowe numer 2\nStanowisko komputerowe numer 3\nStanowisko komputerowe numer 4\nStanowisko komputerowe numer 5\nStanowisko komputerowe numer 6\nStanowisko komputerowe numer 7\nStanowisko komputerowe numer 8\nStanowisko komputerowe numer 9\nStanowisko komputerowe numer 10",
-        title: "Numery stanowisk",
-        source: "zad 3.docx",
+          "Runda 1: 6 przysiadów\nRunda 2: 12 przysiadów\nRunda 3: 18 przysiadów\nRunda 4: 24 przysiadów",
+        focus: "for i obliczenia w pętli",
       },
       {
-        prompt:
-          "„zad 3.docx”, zad. 4: wypisz liczby od 1 do 10 i przy każdej informację, czy jest parzysta. Połącz for z if...else oraz operatorem %.",
-        hint: "W każdym obrocie sprawdź $liczba % 2 === 0.",
+        title: "Numery nieparzyste do losowania",
+        prompt: "Przejdź pętlą for przez numery od 1 do $limit = 9.",
+        steps: [
+          "Jeśli numer jest parzysty, pomiń resztę obrotu za pomocą continue.",
+          "Pozostałe numery wypisz jako „Los nr ...”, każdy w nowej linii.",
+          "Nie zmieniaj kroku licznika na 2 — celem ćwiczenia jest użycie if, % i continue.",
+        ],
+        hint: "Warunek parzystości to $numer % 2 === 0. Umieść go przed echo.",
         solution:
-          '<?php\nfor ($liczba = 1; $liczba <= 10; $liczba++) {\n    if ($liczba % 2 === 0) {\n        echo $liczba . " – liczba parzysta<br>";\n    } else {\n        echo $liczba . " – liczba nieparzysta<br>";\n    }\n}',
-        output:
-          "1 – liczba nieparzysta\n2 – liczba parzysta\n3 – liczba nieparzysta\n4 – liczba parzysta\n5 – liczba nieparzysta\n6 – liczba parzysta\n7 – liczba nieparzysta\n8 – liczba parzysta\n9 – liczba nieparzysta\n10 – liczba parzysta",
-        title: "Sprawdzanie parzystości",
-        source: "zad 3.docx",
+          '<?php\n$limit = 9;\nfor ($numer = 1; $numer <= $limit; $numer++) {\n    if ($numer % 2 === 0) {\n        continue;\n    }\n    echo "Los nr " . $numer . "<br>";\n}',
+        output: "Los nr 1\nLos nr 3\nLos nr 5\nLos nr 7\nLos nr 9",
+        focus: "continue i parzystość",
       },
       {
+        title: "Szukanie działającego połączenia",
         prompt:
-          "„zad 3.docx”, zad. 5: użyj while i break do symulacji prób logowania. $numerProby = 1, $maksymalnaLiczbaProb = 5, $poprawnaProba = 3. Po błędnej próbie zwiększ licznik; po poprawnej zakończ pętlę. To symulacja, nie rzeczywisty system logowania.",
-        hint: "Wyświetl numer, sprawdź if i break, dopiero potem obsłuż nieudane logowanie i ++.",
+          "Symulujesz maksymalnie $maksProb = 6 prób połączenia. Zaczynasz od $proba = 1. Połączenie udaje się przy numerze $udanaProba = 4.",
+        steps: [
+          "Pętlą while wypisuj „Próba połączenia: ...”.",
+          "Jeżeli numer jest równy udanej próbie, wypisz „Połączono!” i zakończ przez break.",
+          "Po nieudanej próbie wypisz „Brak połączenia” i zwiększ licznik. Sprawdź też $udanaProba = 9 — wykonaj najwyżej 6 prób.",
+        ],
+        hint: "Zwiększaj licznik po obsłudze nieudanej próby. Warunek while pilnuje limitu nawet wtedy, gdy sukces nie nastąpi.",
         solution:
-          '<?php\n$numerProby = 1;\n$maksymalnaLiczbaProb = 5;\n$poprawnaProba = 3;\nwhile ($numerProby <= $maksymalnaLiczbaProb) {\n    echo "Próba numer " . $numerProby . "<br>";\n    if ($numerProby === $poprawnaProba) {\n        echo "Logowanie poprawne";\n        break;\n    }\n    echo "Niepoprawne hasło<br>";\n    $numerProby++;\n}',
+          '<?php\n$proba = 1;\n$maksProb = 6;\n$udanaProba = 4;\nwhile ($proba <= $maksProb) {\n    echo "Próba połączenia: " . $proba . "<br>";\n    if ($proba === $udanaProba) {\n        echo "Połączono!";\n        break;\n    }\n    echo "Brak połączenia<br>";\n    $proba++;\n}',
         output:
-          "Próba numer 1\nNiepoprawne hasło\nPróba numer 2\nNiepoprawne hasło\nPróba numer 3\nLogowanie poprawne",
-        title: "Próby logowania i break",
-        source: "zad 3.docx",
+          "Próba połączenia: 1\nBrak połączenia\nPróba połączenia: 2\nBrak połączenia\nPróba połączenia: 3\nBrak połączenia\nPróba połączenia: 4\nPołączono!",
+        focus: "while, if i break",
       },
     ],
   },
@@ -915,13 +1036,22 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Nie zamieniaj w tym zadaniu foreach na ręczne wypisywanie czterech produktów. Nie wpisuj też 3 i 250 jako gotowych wyników. Przy zmianie danych wynik musi przeliczyć się sam.",
     task: {
+      title: "Zamówienie w szkolnej kawiarni",
       prompt:
-        "Odtwórz całą część podstawową Zad 4 b: tablica Klawiatura 120, Kamera 0, Mysz 80, Podkładka 50; foreach z nazwą i ceną oraz continue; podsumowanie; etykiety for; pakowanie while. Bez formularza, bazy danych i CSS.",
-      hint: "Używaj tych samych obliczonych $liczbaProduktow i $suma we wszystkich kolejnych częściach.",
+        'Każdy dostępny produkt zamawiamy po jednej sztuce. Dane: $menu = ["Herbata" => 12, "Muffin" => 0, "Kawa" => 18, "Kanapka" => 20]. Cena 0 oznacza niedostępność.',
+      steps: [
+        "Przygotuj $suma = 0 i $liczbaProduktow = 0 przed pętlą.",
+        "Przejdź przez tablicę foreach z kluczem i wartością. Przy cenie 0 wypisz „Niedostępne: Muffin” i użyj continue. Dla pozostałych wypisz nazwę i cenę, dodaj ją do sumy i zwiększ licznik.",
+        "Wypisz liczbę dostępnych produktów i sumę zamówienia.",
+        "Pętlą for wygeneruj bileciki o numerach od 1 do obliczonej liczby produktów. Nie wpisuj liczby 3 na stałe.",
+        "Skopiuj licznik do $doPrzygotowania. Pętlą while odliczaj liczbę pozycji do przygotowania. Na końcu wypisz „Zamówienie gotowe.”.",
+        "Ustaw wszystkie ceny na 0 i sprawdź: suma i licznik powinny wynieść 0, bez bilecików i bez odliczania.",
+      ],
+      hint: "continue musi znajdować się przed zwiększeniem sumy i licznika. Przygotowujesz tylko dostępne pozycje.",
       solution:
-        '<?php\n$zamowienie = [\n    "Klawiatura" => 120,\n    "Kamera" => 0,\n    "Mysz" => 80,\n    "Podkładka" => 50\n];\n$suma = 0;\n$liczbaProduktow = 0;\nforeach ($zamowienie as $nazwa => $cena) {\n    if ($cena === 0) {\n        echo "Pominięto produkt: " . $nazwa . "<br>";\n        continue;\n    }\n    echo $nazwa . " – " . $cena . " zł<br>";\n    $suma += $cena;\n    $liczbaProduktow++;\n}\necho "Liczba produktów: " . $liczbaProduktow . "<br>";\necho "Wartość zamówienia: " . $suma . " zł<br>";\nfor ($i = 1; $i <= $liczbaProduktow; $i++) {\n    echo "Etykieta produktu numer " . $i . "<br>";\n}\n$doSpakowania = $liczbaProduktow;\nwhile ($doSpakowania > 0) {\n    echo "Pozostało do spakowania: " . $doSpakowania . "<br>";\n    $doSpakowania--;\n}\necho "Zamówienie gotowe do wysyłki.";',
+        '<?php\n$menu = ["Herbata" => 12, "Muffin" => 0, "Kawa" => 18, "Kanapka" => 20];\n$suma = 0;\n$liczbaProduktow = 0;\nforeach ($menu as $nazwa => $cena) {\n    if ($cena === 0) {\n        echo "Niedostępne: " . $nazwa . "<br>";\n        continue;\n    }\n    echo $nazwa . " – " . $cena . " zł<br>";\n    $suma += $cena;\n    $liczbaProduktow++;\n}\necho "Liczba produktów: " . $liczbaProduktow . "<br>";\necho "Suma: " . $suma . " zł<br>";\nfor ($numer = 1; $numer <= $liczbaProduktow; $numer++) {\n    echo "Bilecik nr " . $numer . "<br>";\n}\n$doPrzygotowania = $liczbaProduktow;\nwhile ($doPrzygotowania > 0) {\n    echo "Do przygotowania: " . $doPrzygotowania . "<br>";\n    $doPrzygotowania--;\n}\necho "Zamówienie gotowe.";',
       output:
-        "Klawiatura – 120 zł\nPominięto produkt: Kamera\nMysz – 80 zł\nPodkładka – 50 zł\nLiczba produktów: 3\nWartość zamówienia: 250 zł\nEtykieta produktu numer 1\nEtykieta produktu numer 2\nEtykieta produktu numer 3\nPozostało do spakowania: 3\nPozostało do spakowania: 2\nPozostało do spakowania: 1\nZamówienie gotowe do wysyłki.",
+        "Herbata – 12 zł\nNiedostępne: Muffin\nKawa – 18 zł\nKanapka – 20 zł\nLiczba produktów: 3\nSuma: 50 zł\nBilecik nr 1\nBilecik nr 2\nBilecik nr 3\nDo przygotowania: 3\nDo przygotowania: 2\nDo przygotowania: 1\nZamówienie gotowe.",
     },
     questions: [
       {
@@ -943,7 +1073,8 @@ export const PHP_LESSONS: PhpLesson[] = [
           "Niedostępna kamera nie może dostać etykiety ani wejść do licznika.",
       },
       {
-        prompt: "Jaka suma i liczba produktów wynikają z Zad 4 b?",
+        prompt:
+          "W tablicy cen mamy 120, 0, 80 i 50. Cena 0 oznacza niedostępny produkt, który pomijamy. Jaka będzie suma i liczba dostępnych produktów?",
         options: ["330 zł, 4", "250 zł, 3", "250 zł, 4"],
         answer: 1,
         explanation: "120 + 80 + 50 = 250; cena 0 jest pomijana.",
@@ -984,17 +1115,26 @@ export const PHP_LESSONS: PhpLesson[] = [
     mistake:
       "Nie podstawiaj wyników 4, 160 i reszty 40 bezpośrednio do echo. Wszystkie te liczby mają wynikać z danych i obliczeń. Kwota przykładowa w osobnym ćwiczeniu płatności nie może nadpisywać sumy w pełnym projekcie.",
     task: {
+      title: "Kontrola partii notesów",
       prompt:
-        "Napisz całą podstawową wersję zamowienie.php z Zad 4 a: kontrola wszystkich sztuk z komunikatami, pominięcie numeru 3, podsumowanie i pakowanie. Wykorzystaj wszystkie zmienne podane w materiale. Zmień dane i sprawdź wynik.",
-      hint: "Najpierw for z continue, potem dwa komunikaty podsumowania, potem while. Nie potrzebujesz tablicy w tym wariancie.",
+        "Pracownia przygotowała $liczbaSztuk = 7 notesów po $cenaSztuki = 25 zł. Notes o numerze $numerUszkodzonejSztuki = 4 jest uszkodzony. Przygotuj $liczbaDoWysylki = 0 i $wartoscZamowienia = 0.",
+      steps: [
+        "Pętlą for sprawdź wszystkie numery od 1 do $liczbaSztuk. Dla uszkodzonego notesu wypisz „Notes nr 4 – odrzucony” i użyj continue.",
+        "Dla pozostałych wypisz „Notes nr ... – przyjęty”, zwiększ licznik do wysyłki i dodaj cenę sztuki do wartości zamówienia.",
+        "Wyświetl liczbę notesów do wysyłki i wartość zamówienia. Wyniki muszą pochodzić ze zmiennych, nie z wpisanych na stałe liczb.",
+        "Skopiuj liczbę przyjętych sztuk do $doSpakowania. Pętlą while odliczaj je do 1 komunikatem „Do spakowania: ...”. Po pętli wypisz „Paczka gotowa.”.",
+        "Przetestuj uszkodzony numer 1 i partię 0 sztuk. Gdy uszkodzony numer jest poza zakresem partii, żadna sztuka nie zostaje odrzucona.",
+      ],
+      hint: "Licznik i sumę zwiększaj dopiero po sprawdzeniu uszkodzenia. Dzięki continue przejdziesz do kolejnych notesów zamiast zakończyć kontrolę.",
       solution:
-        '<?php\n$liczbaSztuk = 5;\n$cenaSztuki = 40;\n$numerUszkodzonejSztuki = 3;\n$liczbaDoWysylki = 0;\n$wartoscZamowienia = 0;\nfor ($i = 1; $i <= $liczbaSztuk; $i++) {\n    if ($i === $numerUszkodzonejSztuki) {\n        echo "Sztuka numer " . $i . " – uszkodzona, pominięto<br>";\n        continue;\n    }\n    echo "Sztuka numer " . $i . " – przyjęta do wysyłki<br>";\n    $liczbaDoWysylki++;\n    $wartoscZamowienia += $cenaSztuki;\n}\necho "Liczba sztuk do wysyłki: " . $liczbaDoWysylki . "<br>";\necho "Wartość zamówienia: " . $wartoscZamowienia . " zł<br>";\n$doSpakowania = $liczbaDoWysylki;\nwhile ($doSpakowania > 0) {\n    echo "Pozostało do spakowania: " . $doSpakowania . "<br>";\n    $doSpakowania--;\n}\necho "Zamówienie gotowe do wysyłki.";',
+        '<?php\n$liczbaSztuk = 7;\n$cenaSztuki = 25;\n$numerUszkodzonejSztuki = 4;\n$liczbaDoWysylki = 0;\n$wartoscZamowienia = 0;\nfor ($numer = 1; $numer <= $liczbaSztuk; $numer++) {\n    if ($numer === $numerUszkodzonejSztuki) {\n        echo "Notes nr " . $numer . " – odrzucony<br>";\n        continue;\n    }\n    echo "Notes nr " . $numer . " – przyjęty<br>";\n    $liczbaDoWysylki++;\n    $wartoscZamowienia += $cenaSztuki;\n}\necho "Notesy do wysyłki: " . $liczbaDoWysylki . "<br>";\necho "Wartość zamówienia: " . $wartoscZamowienia . " zł<br>";\n$doSpakowania = $liczbaDoWysylki;\nwhile ($doSpakowania > 0) {\n    echo "Do spakowania: " . $doSpakowania . "<br>";\n    $doSpakowania--;\n}\necho "Paczka gotowa.";',
       output:
-        "Sztuka numer 1 – przyjęta do wysyłki\nSztuka numer 2 – przyjęta do wysyłki\nSztuka numer 3 – uszkodzona, pominięto\nSztuka numer 4 – przyjęta do wysyłki\nSztuka numer 5 – przyjęta do wysyłki\nLiczba sztuk do wysyłki: 4\nWartość zamówienia: 160 zł\nPozostało do spakowania: 4\nPozostało do spakowania: 3\nPozostało do spakowania: 2\nPozostało do spakowania: 1\nZamówienie gotowe do wysyłki.",
+        "Notes nr 1 – przyjęty\nNotes nr 2 – przyjęty\nNotes nr 3 – przyjęty\nNotes nr 4 – odrzucony\nNotes nr 5 – przyjęty\nNotes nr 6 – przyjęty\nNotes nr 7 – przyjęty\nNotesy do wysyłki: 6\nWartość zamówienia: 150 zł\nDo spakowania: 6\nDo spakowania: 5\nDo spakowania: 4\nDo spakowania: 3\nDo spakowania: 2\nDo spakowania: 1\nPaczka gotowa.",
     },
     questions: [
       {
-        prompt: "Dlaczego w Zad 4 a używamy continue zamiast break?",
+        prompt:
+          "Dlaczego w kontroli partii używamy continue zamiast break przy uszkodzonej sztuce?",
         options: [
           "Żeby zakończyć kontrolę",
           "Żeby pominąć jedną sztukę, ale sprawdzić pozostałe",
@@ -1020,15 +1160,20 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
     workshops: [
       {
+        title: "Kasa pracowni — wpłaty i reszta",
         prompt:
-          "Dodaj opcjonalną płatność do pełnego projektu. Wstaw ją między podsumowaniem a pakowaniem. Nie przepisuj przypisania $wartoscZamowienia = 160 do zintegrowanego skryptu — ma zostać wynik kontroli. Poniżej samodzielny fragment do przećwiczenia.",
-        hint: "Warunek > 0 dodatkowo chroni pusty koszyk przed sztuczną pierwszą wpłatą. To rozszerzenie względem podstawowego wzoru.",
+          "Napisz samodzielny program symulujący płatność za notesy. Dane: $wartoscZamowienia = 150, $wplaconaKwota = 0, $wplata = 40.",
+        steps: [
+          "Jeśli wartość zamówienia jest dodatnia, w do...while dodawaj wpłaty po 40 zł i wyświetlaj „Wpłacono: ... zł”, dopóki suma jest mniejsza od ceny.",
+          "Po zakończeniu oblicz i wypisz resztę. Przy wartości zamówienia 0 nie przyjmuj żadnej wpłaty; wypisz resztę 0.",
+          "Opcjonalnie wstaw obsługę płatności do projektu notesów po podsumowaniu, przed pakowaniem. Wtedy usuń początkowe przypisanie 150 — zachowaj wartość wyliczoną podczas kontroli.",
+        ],
+        hint: "Zewnętrzny if z warunkiem > 0 chroni pustą partię przed pierwszą wpłatą. Przy 150 zł suma wpłat osiągnie 160 zł.",
         solution:
-          '<?php\n// W pełnym skrypcie użyj wartości już obliczonej przez kontrolę.\n$wartoscZamowienia = 160;\n$wplaconaKwota = 0;\nif ($wartoscZamowienia > 0) {\n    do {\n        $wplaconaKwota += 50;\n        echo "Wpłacono: " . $wplaconaKwota . " zł<br>";\n    } while ($wplaconaKwota < $wartoscZamowienia);\n}\n$reszta = $wplaconaKwota - $wartoscZamowienia;\necho "Reszta: " . $reszta . " zł";',
+          '<?php\n$wartoscZamowienia = 150;\n$wplaconaKwota = 0;\n$wplata = 40;\nif ($wartoscZamowienia > 0) {\n    do {\n        $wplaconaKwota += $wplata;\n        echo "Wpłacono: " . $wplaconaKwota . " zł<br>";\n    } while ($wplaconaKwota < $wartoscZamowienia);\n}\n$reszta = $wplaconaKwota - $wartoscZamowienia;\necho "Reszta: " . $reszta . " zł";',
         output:
-          "Wpłacono: 50 zł\nWpłacono: 100 zł\nWpłacono: 150 zł\nWpłacono: 200 zł\nReszta: 40 zł",
-        title: "Opcja: płatność przed pakowaniem",
-        source: "Zad 4 a.docx",
+          "Wpłacono: 40 zł\nWpłacono: 80 zł\nWpłacono: 120 zł\nWpłacono: 160 zł\nReszta: 10 zł",
+        focus: "projekt, do...while i przypadek pustego zamówienia",
       },
     ],
   },
