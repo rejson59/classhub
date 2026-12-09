@@ -28,6 +28,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check W3Schools embedding headers
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: curl -sSIL --max-time 20 "https://www.w3schools.com/php/phptryit.asp?filename=tryphp_intro"
       - name: Install dependencies
         run: npm ci
       - name: Typecheck
