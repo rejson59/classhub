@@ -14,7 +14,15 @@ import {
   RotateCcw,
   TriangleAlert,
 } from "lucide-react";
-import { PHP_LESSONS, PHP_MINUTES, type PhpLesson } from "@/lib/php-course";
+import {
+  PHP_LESSONS,
+  PHP_MATERIALS,
+  PHP_MINUTES,
+  PHP_PROGRESS_KEY,
+  PHP_QUESTION_COUNT,
+  PHP_TASK_COUNT,
+  type PhpLesson,
+} from "@/lib/php-course";
 import { buildTrace } from "@/lib/php-trace";
 import { Bar, Header } from "./ui";
 import {
@@ -23,7 +31,7 @@ import {
   PhpOnlineGuide,
 } from "./PhpOnlineEditor";
 
-const STORAGE_KEY = "classhub-php-completed-v1";
+const STORAGE_KEY = PHP_PROGRESS_KEY;
 function usePhpProgress() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -106,7 +114,7 @@ export function PhpCourseHome() {
       <main className="mx-auto max-w-5xl px-4 pb-16 pt-8">
         <section className="card php-course-hero overflow-hidden p-6 md:p-9">
           <div className="chip mb-4">
-            <Code2 size={16} /> Programowanie · od podstaw
+            <Code2 size={16} /> Programowanie · materiały z Twoich lekcji
           </div>
           <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
             <div>
@@ -118,8 +126,9 @@ export function PhpCourseHome() {
                 </span>
               </h1>
               <p className="muted mt-4 max-w-xl text-lg leading-relaxed">
-                Nie tylko przeczytaj kod — zrozum, dlaczego działa. Przejdź od
-                pierwszego echo do własnego programu z warunkami i pętlami.
+                Kurs dopasowany do Twoich kart pracy i arkuszy B/C: od echo,
+                print i var_dump() po rabaty, kontrolę produktów oraz pakowanie
+                zamówienia.
               </p>
             </div>
             <div
@@ -140,7 +149,9 @@ export function PhpCourseHome() {
             <span className="chip">
               <Clock size={15} /> ok. {PHP_MINUTES} min
             </span>
-            <span className="chip">30 pytań + 10 zadań</span>
+            <span className="chip">
+              {PHP_QUESTION_COUNT} pytań + {PHP_TASK_COUNT} zadań
+            </span>
           </div>
         </section>
         <section className="card mt-6 p-5" aria-label="Postęp kursu">
@@ -155,6 +166,11 @@ export function PhpCourseHome() {
             </span>
           </div>
           <Bar value={(completed.length / PHP_LESSONS.length) * 100} />
+          <p className="muted mt-3 text-sm leading-7">
+            To nowa wersja kursu zgodna z materiałami. Poprzednie zaliczenia nie
+            oznaczają zaliczenia zmienionych lekcji — ta wersja ma osobny zapis
+            postępu.
+          </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <div className="max-w-xl">
               <StorageNotice error={storageError} />
@@ -217,6 +233,28 @@ export function PhpCourseHome() {
             </Link>
           ))}
         </div>
+        <section className="card mt-6 p-5" aria-labelledby="materials-title">
+          <h2 id="materials-title" className="text-xl font-black">
+            Na podstawie Twoich materiałów
+          </h2>
+          <p className="muted mt-2 leading-7">
+            Przy lekcjach znajdziesz nazwy plików źródłowych. Zadania z arkuszy
+            B/C ćwicz osobno: każdy arkusz ma 3 zadania, 45 minut i 15 punktów.
+            Rozwiązania w kursie są odsłaniane dopiero na żądanie; quizy są
+            pomocą do nauki, a nie szkolną oceną.
+          </p>
+          <details className="php-details mt-4">
+            <summary>Zakres wszystkich {PHP_MATERIALS.length} plików</summary>
+            <ul className="mt-3 space-y-3">
+              {PHP_MATERIALS.map((material) => (
+                <li key={material.file}>
+                  <p className="break-words font-bold">{material.file}</p>
+                  <p className="muted text-sm leading-7">{material.scope}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
         <aside className="card mt-6 p-5">
           <h2 className="flex items-center gap-2 font-black">
             <Lightbulb size={20} /> Jak korzystać z kursu?
@@ -295,6 +333,21 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
             </nav>
           </aside>
           <div className="min-w-0 space-y-5">
+            <section className="card p-5" aria-label="Materiały do tej lekcji">
+              <h2 className="font-black">Z Twoich materiałów</h2>
+              <ul className="muted mt-2 list-disc space-y-1 pl-5 text-sm leading-7">
+                {lesson.sources.map((source) => (
+                  <li className="break-words" key={source}>
+                    {source}
+                  </li>
+                ))}
+              </ul>
+              <p className="muted mt-3 text-sm leading-7">
+                Przykłady są objaśnione i ułożone do nauki. Pokazujemy wynik w
+                przeglądarce, nie surowy HTML; układ diagnostyki zachowujemy
+                przez &lt;pre&gt;.
+              </p>
+            </section>
             <PhpOnlineGuide />
             <section className="card p-5 sm:p-6">
               <h2 className="mb-3 text-lg font-black">
@@ -381,6 +434,58 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                 </span>
               </label>
             </section>
+            {lesson.workshops && (
+              <section
+                className="card p-5 sm:p-6"
+                aria-labelledby="workshops-title"
+              >
+                <h2 id="workshops-title" className="text-xl font-black">
+                  Warsztat z Twoich kart pracy
+                </h2>
+                <p className="muted mt-2 text-sm leading-7">
+                  Dodatkowe zadania do samodzielnej praktyki — nie są wymagane
+                  do przycisku zaliczenia lekcji. Spróbuj przed otwarciem
+                  rozwiązania.
+                </p>
+                <div className="mt-5 space-y-5">
+                  {lesson.workshops.map((workshop) => (
+                    <article
+                      key={workshop.title}
+                      className="rounded-2xl border-2 p-4"
+                      style={{ borderColor: "var(--grid)" }}
+                    >
+                      <p className="muted break-words text-xs font-bold">
+                        Materiał: {workshop.source}
+                      </p>
+                      <h3 className="mt-2 text-lg font-black">
+                        {workshop.title}
+                      </h3>
+                      <p className="mt-3 leading-8">{workshop.prompt}</p>
+                      <div className="mt-3">
+                        <PhpEditorLink />
+                      </div>
+                      <details className="php-details mt-3">
+                        <summary>Podpowiedź</summary>
+                        <p className="mt-3 leading-7">{workshop.hint}</p>
+                      </details>
+                      <details className="php-details mt-3">
+                        <summary>Pokaż rozwiązanie i wynik</summary>
+                        <CodeBlock code={workshop.solution} />
+                        <Output text={workshop.output} />
+                        {workshop.source === "php-sprawdzian-wersja-c.pdf" &&
+                          lesson.id === "operatory" && (
+                            <p className="muted text-sm leading-7">
+                              Pełna precyzja float może wyglądać inaczej
+                              zależnie od ustawień PHP. Zobacz wyjaśnienie o
+                              reprezentacji liczb w tej lekcji.
+                            </p>
+                          )}
+                      </details>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
             <section className="card p-5 sm:p-6" aria-labelledby="quiz-title">
               <h2 id="quiz-title" className="text-xl font-black">
                 Sprawdź, czy rozumiesz
