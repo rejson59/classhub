@@ -111,7 +111,7 @@ export function PhpCourseHome() {
   return (
     <>
       <Header back="/" title="Kurs PHP" />
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-8">
+      <main className="php-course-page mx-auto max-w-5xl px-4 pb-16 pt-8">
         <section className="card php-course-hero overflow-hidden p-6 md:p-9">
           <div className="chip mb-4">
             <Code2 size={16} /> Programowanie · materiały z Twoich lekcji
@@ -288,7 +288,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
   return (
     <>
       <Header back="/php" title="PHP od zera" />
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-7">
+      <main className="php-lesson-page mx-auto max-w-5xl px-4 pb-16 pt-7">
         <Link
           href="/php"
           className="muted inline-flex items-center gap-2 text-sm font-bold"
@@ -308,6 +308,11 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
           </h1>
           <p className="muted mt-3 text-lg">{lesson.short}</p>
         </div>
+        <nav className="php-lesson-jump" aria-label="Przejdź do części lekcji">
+          <a href="#nauka">Materiał</a>
+          <a href="#zadanie">Zadanie</a>
+          <a href="#quiz">Quiz</a>
+        </nav>
         <div className="grid items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="card p-4 lg:sticky lg:top-5">
             <details>
@@ -367,7 +372,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               </ul>
             </section>
             {lesson.sections.map((section, i) => (
-              <section key={section.title} className="card p-5 sm:p-6">
+              <section key={section.title} id={i === 0 ? "nauka" : undefined} className="card p-4 sm:p-6">
                 <h2 className="text-xl font-black">
                   <span className="mr-2" style={{ color: "var(--accent)" }}>
                     {i + 1}.
@@ -399,7 +404,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               </h2>
               <p className="mt-3 leading-7">{lesson.mistake}</p>
             </aside>
-            <section className="card p-5 sm:p-6">
+            <section id="zadanie" className="card p-4 sm:p-6">
               <span className="chip mb-3">
                 Autorskie ćwiczenie · teraz Twoja kolej
               </span>
@@ -491,7 +496,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                 </div>
               </section>
             )}
-            <section className="card p-5 sm:p-6" aria-labelledby="quiz-title">
+            <section id="quiz" className="card p-4 sm:p-6" aria-labelledby="quiz-title">
               <h2 id="quiz-title" className="text-xl font-black">
                 Sprawdź, czy rozumiesz
               </h2>

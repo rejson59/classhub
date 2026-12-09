@@ -10,3 +10,6 @@ coverage/
 
 .cache/
 .venv/
+
+test-results/
+playwright-report/

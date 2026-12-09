@@ -28,13 +28,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Check W3Schools embedding headers
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        run: |
-          curl -sSIL --max-time 20 "https://www.w3schools.com/php/phptryit.asp?filename=tryphp_intro" | grep -iE '^(HTTP/|x-frame-options:|content-security-policy:)' | while IFS= read -r line; do
-            echo "::notice::$line"
-          done
       - name: Install dependencies
         run: npm ci
       - name: Typecheck
@@ -43,6 +36,8 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
+      - name: Test mobile PHP experience
+        run: npm run test:e2e
       - name: Build static site
         run: npm run build
         env:

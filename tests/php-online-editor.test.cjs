@@ -20,7 +20,7 @@ new Function("require", "exports", "module", compiled)(
   loaded.exports,
   loaded,
 );
-const { PhpCodeExample, PhpOnlineGuide, PHP_ONLINE_EDITOR_URL } =
+const { PhpCodeExample, PhpOnlineGuide, PHP_ONLINE_EDITOR_URL, copyExactCode } =
   loaded.exports;
 
 test("examples offer copying and an explicit external W3Schools link", () => {
@@ -54,4 +54,14 @@ test("online guide explains replacing the whole editor and pressing Run", () => 
   assert.ok(html.includes("Zastąp całą zawartość"));
   assert.ok(html.includes("Run"));
   assert.ok(html.includes("nie musisz instalować XAMPP"));
+});
+
+
+test("clipboard receives the exact multiline source, including indentation and special characters", async () => {
+  const code = '<?php\n// Zażółć\nif (true) {\n    echo "A<br>B";\n}\n';
+  let copied = null;
+  await copyExactCode(code, { writeText: async (text) => { copied = text; } });
+  assert.equal(copied, code);
+  assert.equal(copied.split("\n").length, 6);
+  await assert.rejects(copyExactCode(code, { writeText: async () => { throw new Error("denied"); } }));
 });
