@@ -28,11 +28,11 @@ export const PHP_LESSONS: PhpLesson[] = [
   {
     id: "pierwszy-program",
     title: "Twój pierwszy program",
-    short: "Serwer, plik .php i instrukcja echo",
+    short: "Edytor online i pierwsza instrukcja echo",
     minutes: 15,
     goals: [
       "Rozumiesz, gdzie wykonuje się PHP",
-      "Uruchamiasz plik PHP",
+      "Uruchamiasz przykład w edytorze online",
       "Wyświetlasz tekst i dodajesz komentarze",
     ],
     sections: [
@@ -41,8 +41,12 @@ export const PHP_LESSONS: PhpLesson[] = [
         text: "Przeglądarka wysyła żądanie strony. Serwer wykonuje kod PHP i odsyła wynik, np. HTML. Użytkownik zobaczy wynik, a nie źródłowy kod PHP. W tym kursie poznasz podstawy programowania — bez baz danych i frameworków.",
       },
       {
-        title: "Przygotuj miejsce do ćwiczeń",
-        text: "Możesz korzystać z internetowego edytora PHP albo szkolnego XAMPP. W XAMPP uruchom Apache, w folderze htdocs utwórz folder nauka i zapisz w nim index.php. Otwórz http://localhost/nauka/ w przeglądarce. Jeśli masz zainstalowany interpreter PHP, możesz też uruchomić plik w terminalu poleceniem php index.php. Przykłady na tej stronie są materiałem do przepisania — strona nie wykonuje kodu PHP.",
+        title: "Zacznij w W3Schools Tryit — bez instalacji",
+        text: "Nie musisz stawiać serwera ani instalować programów. Pod przykładami znajdziesz przyciski Kopiuj kod i Otwórz edytor W3Schools. Skopiuj przykład, otwórz edytor w nowej karcie, zastąp całą jego zawartość kodem razem ze znacznikiem <?php i kliknij Run. Wynik pojawi się obok. Następnie zmień tekst i uruchom program ponownie. Kod nie jest automatycznie przesyłany z ClassHub do W3Schools.",
+      },
+      {
+        title: "A jeśli w szkole używacie XAMPP? (opcjonalnie)",
+        text: "Lokalny serwer przyda się później do większych stron, ale nie jest potrzebny do tych ćwiczeń. Jeśli nauczyciel wymaga XAMPP: uruchom Apache, utwórz folder nauka w htdocs i zapisz tam index.php. Otwórz http://localhost/nauka/ w przeglądarce. Sam dwuklik pliku nie wykonuje PHP. Teraz możesz spokojnie pozostać przy edytorze online.",
       },
       {
         title: "Anatomia instrukcji",
@@ -62,7 +66,7 @@ export const PHP_LESSONS: PhpLesson[] = [
       },
     ],
     mistake:
-      "Otwarcie pliku przez file:// lub dwuklik nie uruchamia PHP. Użyj serwera albo interpretera. Przy błędzie składni sprawdź też średnik w poprzedniej linii.",
+      "Wklej do W3Schools cały przykład razem ze znacznikiem <?php — zastąp nim poprzednią zawartość edytora, zamiast dopisywać go do starego przykładu. Przy błędzie składni sprawdź cudzysłowy i średnik w poprzedniej linii.",
     task: {
       prompt:
         "Wyświetl w przeglądarce w dwóch liniach: „Uczę się PHP” oraz „To mój pierwszy program”. Dodaj komentarz nad pierwszą instrukcją.",
