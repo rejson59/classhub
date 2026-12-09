@@ -1,0 +1,30 @@
+Napisz program w PHP obliczający wartość zamówienia w sklepie internetowym.
+
+Dane zamówienia należy zapisać w zmiennych:
+
+Copy$productName = "Klawiatura";
+$price = 80;
+$quantity = 3;
+$coupon = "RABAT10";
+$isPremiumCustomer = true;
+Program powinien:
+
+Obliczyć podstawową wartość zamówienia:
+
+cena × liczba sztuk
+Przyznać rabat w wysokości 10%, jeżeli:
+wartość zamówienia wynosi co najmniej 200 zł,
+kod rabatowy jest identyczny z napisem "RABAT10".
+Ustalić koszt dostawy:
+0 zł, jeśli wartość po rabacie wynosi co najmniej 250 zł lub klient jest klientem premium,
+w przeciwnym przypadku 15 zł.
+Obliczyć końcową kwotę do zapłaty.
+
+Określić kategorię zamówienia:
+
+powyżej 300 zł – "duże zamówienie",
+od 150 zł do 300 zł – "standardowe zamówienie",
+poniżej 150 zł – "małe zamówienie".
+Sprawdzić za pomocą operatora %, czy liczba produktów jest parzysta.
+
+Wyświetlić podsumowanie zamówienia.
