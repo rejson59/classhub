@@ -86,3 +86,74 @@ test("every combination offered by the tracer terminates and has the expected ou
     }
   }
 });
+
+test("every material is mapped to lessons and all workshop sources exist", () => {
+  const {
+    PHP_MATERIALS,
+    PHP_TASK_COUNT,
+    PHP_QUESTION_COUNT,
+    PHP_PROGRESS_KEY,
+  } = loadTs("src/lib/php-course.ts");
+  assert.equal(PHP_MATERIALS.length, 9);
+  assert.equal(PHP_TASK_COUNT, 24);
+  assert.equal(PHP_QUESTION_COUNT, 30);
+  assert.equal(PHP_PROGRESS_KEY, "classhub-php-completed-materials-v2");
+  const filenames = new Set(PHP_MATERIALS.map((m) => m.file));
+  assert.equal(filenames.size, 9);
+  for (const material of PHP_MATERIALS) {
+    assert.ok(
+      fs.existsSync(material.file),
+      `Missing original: ${material.file}`,
+    );
+    assert.ok(PHP_LESSONS.some((l) => l.sources.includes(material.file)));
+  }
+  for (const lesson of PHP_LESSONS) {
+    assert.ok(lesson.sources.length > 0);
+    lesson.sources.forEach((source) => assert.ok(filenames.has(source)));
+    lesson.sections
+      .filter((s) => s.code)
+      .forEach((s) => assert.ok(s.code.startsWith("<?php")));
+    for (const workshop of lesson.workshops ?? []) {
+      assert.ok(lesson.sources.includes(workshop.source));
+      assert.ok(workshop.solution.startsWith("<?php"));
+      assert.ok(workshop.title && workshop.hint && workshop.output);
+    }
+  }
+});
+
+test("loop sequence follows the classroom handout without breaking old URLs", () => {
+  assert.deepEqual(
+    PHP_LESSONS.slice(5).map((l) => l.id),
+    ["petla-while", "do-while", "petla-for", "foreach", "podsumowanie"],
+  );
+});
+
+test("the rewritten curriculum covers the previously missing classroom topics", () => {
+  const data = JSON.stringify(PHP_LESSONS);
+  for (const topic of [
+    "print",
+    "var_dump",
+    "NULL",
+    "array",
+    "strlen",
+    "strtoupper",
+    "round",
+    "number_format",
+    "min(",
+    "max(",
+    "abs(",
+    "sqrt(",
+    "continue",
+    "break",
+    "$nazwa => $cena",
+    "RABAT10",
+    "TECH10",
+  ]) {
+    assert.ok(data.includes(topic), `Missing topic: ${topic}`);
+  }
+  assert.ok(
+    PHP_LESSONS.find((l) => l.id === "warunki").task.solution.includes(
+      "elseif ($ilosc > $stanMagazynowy)",
+    ),
+  );
+});

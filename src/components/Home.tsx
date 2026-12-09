@@ -19,9 +19,9 @@ export default function Home() {
         <section className="card php-course-hero mb-8 p-5 sm:p-7" aria-labelledby="php-course-title">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div>
-              <span className="chip mb-3"><Code2 size={16} /> Nowy kurs · programowanie</span>
+              <span className="chip mb-3"><Code2 size={16} /> PHP · Twoje materiały z lekcji</span>
               <h2 id="php-course-title" className="hand text-3xl font-black">PHP od zera do pętli</h2>
-              <p className="muted mt-2 max-w-xl leading-relaxed">10 porządnych lekcji po polsku. Przykłady krok po kroku, zadania, quizy i interaktywna symulacja pętli.</p>
+              <p className="muted mt-2 max-w-xl leading-relaxed">10 lekcji dopasowanych do Twoich kart pracy. Arkusze B/C, kalkulator zamówienia, kontrola produktów i pętle krok po kroku.</p>
             </div>
             <Link href="/php" className="btn btn-primary">Przejdź do kursu <ArrowRight size={18} /></Link>
           </div>
