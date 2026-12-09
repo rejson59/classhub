@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Brain, ChevronLeft, Home, Volume2 } from "lucide-react";
 import AccountControl from "@/components/AccountControl";
+import SaveNotice from "@/components/SaveNotice";
 import { speak } from "@/lib/client";
 
 export const THEMES = [
@@ -39,7 +40,7 @@ export function ThemeSwitcher() {
           aria-label={t.name}
           title={t.name}
           onClick={() => pick(t.id)}
-          className="h-7 w-7 rounded-full border-2 transition-transform"
+          className="h-11 w-11 rounded-full border-2 transition-transform"
           style={{
             background: t.solid ? t.bg : `linear-gradient(135deg, ${t.bg} 50%, ${t.c} 50%)`,
             borderColor: "var(--line)",
@@ -55,6 +56,7 @@ export function ThemeSwitcher() {
 
 export function Header({ back, title, right }: { back?: string; title?: ReactNode; right?: ReactNode }) {
   return (
+    <>
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:flex-nowrap">
       <div className="flex items-center gap-2">
         {back ? (
@@ -66,12 +68,12 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
             <span className="hand text-xl font-black">C</span>
           </Link>
         )}
-        {title && <div className="text-lg font-black">{title}</div>}
+        {title ? <div className="text-lg font-bold">{title}</div> : <Link href="/" className="text-lg font-bold">ClassHub</Link>}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {right}
         <AccountControl />
-        <Link href="/coach" className="icon-btn" aria-label="Trener AI" title="Trener AI">
+        <Link href="/coach" className="icon-btn" aria-label="Postęp z niemieckiego" title="Postęp z niemieckiego">
           <Brain size={20} />
         </Link>
         {back && (
@@ -82,6 +84,8 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
         <ThemeSwitcher />
       </div>
     </header>
+    <SaveNotice />
+    </>
   );
 }
 

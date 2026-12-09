@@ -72,7 +72,7 @@ export default function Opis() {
 
   return (
     <>
-      <Header back="/" title="Opisz siebie" />
+      <Header back="/niemiecki" title="Opisz siebie" />
       <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6">
         <div className="card p-4">
           <textarea
@@ -160,10 +160,10 @@ export default function Opis() {
               {score} / {CRITS.length}
             </div>
             <div className="mt-4 flex justify-center gap-3">
-              <Link href="/coach" className="btn" aria-label="Trener AI">
+              <Link href="/coach" className="btn" aria-label="Trener nauki">
                 <Brain size={20} />
               </Link>
-              <Link href="/" className="btn" aria-label="Start">
+              <Link href="/niemiecki" className="btn" aria-label="Niemiecki">
                 <Home size={20} />
               </Link>
             </div>

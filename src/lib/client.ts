@@ -35,10 +35,10 @@ function readGuestAttempts(): Attempt[] {
 }
 
 function dayKey(date: Date) {
-  return date.toISOString().slice(0, 10);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function summarize(rows: Attempt[]): Progress {
+export function summarize(rows: Attempt[], now = new Date()): Progress {
   rows = [...rows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const skills = {} as Progress["skills"];
   for (const skill of SKILLS) {
@@ -71,11 +71,11 @@ function summarize(rows: Attempt[]): Progress {
     };
   }
   const overall = Math.round(SKILLS.reduce((sum, skill) => sum + skills[skill].mastery, 0) / SKILLS.length);
-  const today = dayKey(new Date());
+  const today = dayKey(now);
   const days = new Set(rows.map((row) => dayKey(new Date(row.created_at))));
   const todayCount = rows.filter((row) => dayKey(new Date(row.created_at)) === today).length;
   let streak = 0;
-  const cursor = new Date();
+  const cursor = new Date(now);
   if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
   while (days.has(dayKey(cursor))) {
     streak++;
@@ -89,28 +89,94 @@ function summarize(rows: Attempt[]): Progress {
   return { skills, overall, total: rows.length, today: todayCount, streak, recommend };
 }
 
+type PendingAttempt = { id: string; skill: string; key: string; correct: boolean };
+const PENDING_PREFIX = "classhub-pending-v1:";
+let storageFailure = false;
+const inFlight = new Map<string, Promise<void>>();
+
+function pendingKey(username: string) {
+  return PENDING_PREFIX + username.toLowerCase();
+}
+function readPending(username: string): PendingAttempt[] {
+  const raw = localStorage.getItem(pendingKey(username));
+  if (!raw) return [];
+  const value: unknown = JSON.parse(raw);
+  if (!Array.isArray(value)) throw new Error("Nieprawidłowa kolejka zapisu");
+  return value;
+}
+function notifyProgress() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("classhub-progress-change"));
+}
+export function saveStatus(): { pending: number; storageFailure: boolean } {
+  try {
+    const session = readCommunitySession();
+    return { pending: session ? readPending(session.username).length : 0, storageFailure };
+  } catch {
+    return { pending: 0, storageFailure: true };
+  }
+}
+
+// Serialize uploads per account and, where supported, across tabs. The queue
+// stays on this device and is only uploaded for the account that created it.
+export function retryPendingAttempts(): Promise<void> {
+  const session = readCommunitySession();
+  if (!session) return Promise.resolve();
+  const key = pendingKey(session.username);
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+  const upload = async () => {
+    try {
+      while (true) {
+        const currentSession = readCommunitySession();
+        if (!currentSession || pendingKey(currentSession.username) !== key) break;
+        const batch = readPending(session.username).slice(0, 100);
+        if (!batch.length) break;
+        await rpc<number>("classhub_attempts_save", {
+          p_token: currentSession.token,
+          p_items: batch.map(({ skill, key, correct }) => ({ skill, key, correct })),
+        });
+        const sent = new Set(batch.map((item) => item.id));
+        const rest = readPending(session.username).filter((item) => !sent.has(item.id));
+        if (rest.length) localStorage.setItem(key, JSON.stringify(rest));
+        else localStorage.removeItem(key);
+        notifyProgress();
+      }
+    } catch (error) {
+      console.warn("Nie udało się zsynchronizować postępu.", error);
+    }
+  };
+  const task = (async () => {
+    if (typeof navigator !== "undefined" && navigator.locks) await navigator.locks.request(key, async () => { await upload(); });
+    else await upload();
+  })().catch((error) => { console.warn("Nie udało się rozpocząć synchronizacji.", error); })
+    .finally(() => { inFlight.delete(key); notifyProgress(); });
+  inFlight.set(key, task);
+  return task;
+}
+
 export async function saveAttempts(items: { skill: string; key: string; correct: boolean }[]) {
-  if (!items.length) return;
-  const clean = items.filter((item) => ALLOWED_SKILLS.has(item.skill) && typeof item.key === "string" && typeof item.correct === "boolean")
-    .slice(0, 100);
+  const clean = items.filter((item) => ALLOWED_SKILLS.has(item.skill) && typeof item.key === "string" && item.key.length > 0 && typeof item.correct === "boolean")
+    .slice(0, 100).map((item) => ({ ...item, key: item.key.slice(0, 64) }));
   if (!clean.length) return;
   try {
     const session = readCommunitySession();
     if (session) {
-      await rpc<number>("classhub_attempts_save", {
-        p_token: session.token,
-        p_items: clean.map((item) => ({ skill: item.skill, key: item.key.slice(0, 64), correct: item.correct })),
-      });
+      const pending = readPending(session.username);
+      const appended = clean.map((item) => ({ ...item, id: crypto.randomUUID() }));
+      localStorage.setItem(pendingKey(session.username), JSON.stringify([...pending, ...appended]));
+      notifyProgress();
+      await retryPendingAttempts();
     } else {
       const prior = readGuestAttempts();
       const created = new Date().toISOString();
-      const appended = clean.map((item) => ({ skill: item.skill as SkillId, item_key: item.key.slice(0, 64), correct: item.correct, created_at: created }));
+      const appended = clean.map((item) => ({ skill: item.skill as SkillId, item_key: item.key, correct: item.correct, created_at: created }));
       localStorage.setItem(GUEST_ATTEMPTS_KEY, JSON.stringify([...prior, ...appended].slice(-600)));
     }
   } catch (error) {
-    console.warn("Nie udało się zapisać postępu.", error);
+    storageFailure = true;
+    console.warn("Nie udało się zapisać postępu w przeglądarce.", error);
   }
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("classhub-progress-change"));
+  notifyProgress();
 }
 
 export async function fetchProgress(): Promise<Progress | null> {
@@ -138,9 +204,11 @@ export function useProgress() {
   }, []);
   useEffect(() => {
     let alive = true;
+    let request = 0;
     const load = async () => {
+      const currentRequest = ++request;
       const current = await fetchProgress();
-      if (alive) {
+      if (alive && currentRequest === request) {
         setProgress(current);
         setLoading(false);
       }

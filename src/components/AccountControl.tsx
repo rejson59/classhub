@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LogIn, LogOut, UserRound } from "lucide-react";
 import { readCommunitySession, rpc, writeCommunitySession, type CommunitySession } from "@/lib/supabase";
+import { saveStatus } from "@/lib/client";
 
 type UsernameStatus = { name: string; valid?: boolean; taken?: boolean };
 
@@ -14,6 +15,8 @@ export default function AccountControl() {
   const [nameStatus, setNameStatus] = useState<UsernameStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const dialogRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const refresh = () => setSession(readCommunitySession());
@@ -45,7 +48,37 @@ export default function AccountControl() {
     };
   }, [username]);
 
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled])',
+      ));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (triggerRef.current?.isConnected) triggerRef.current.focus();
+    };
+  }, [open]);
+
   function openDialog() {
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setError("");
     setOpen(true);
   }
@@ -95,6 +128,7 @@ export default function AccountControl() {
   }
 
   function signOut() {
+    if (saveStatus().pending && !window.confirm("Niektóre wyniki oczekują na synchronizację. Pozostaną na tym urządzeniu do ponownego zalogowania na to samo konto. Wylogować?")) return;
     writeCommunitySession(null);
     setSession(null);
   }
@@ -115,21 +149,21 @@ export default function AccountControl() {
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-primary !px-3 !py-2" onClick={openDialog}>
+        <button type="button" className="btn btn-primary !px-3 !py-2" onClick={openDialog} aria-label="Zaloguj">
           <LogIn size={17} /> <span className="hidden sm:inline">Zaloguj</span>
         </button>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/55 p-4" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
         }}>
-          <section className="card w-full max-w-md p-6" role="dialog" aria-modal="true" aria-labelledby="account-title">
+          <section ref={dialogRef} className="card my-auto w-full max-w-md p-5 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="account-title">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <div className="chip mb-2"><UserRound size={14} /> konto RejHub</div>
                 <h2 id="account-title" className="hand text-3xl font-black">Twoje postępy, wszędzie.</h2>
-                <p className="muted mt-2 text-sm font-semibold">Użyj tej samej nazwy i hasła co na rejhub.vercel.app.</p>
+                <p className="muted mt-2 text-sm font-semibold">Użyj tej samej nazwy i hasła co na rejhub.vercel.app. Wyniki gościa pozostają w tej przeglądarce i nie są automatycznie przenoszone na konto. Postęp PHP jest zapisywany osobno.</p>
               </div>
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Zamknij">×</button>
             </div>

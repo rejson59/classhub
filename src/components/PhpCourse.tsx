@@ -310,10 +310,9 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
         </div>
         <div className="grid items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="card p-4 lg:sticky lg:top-5">
-            <nav aria-label="Spis lekcji PHP">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-wide">
-                Plan kursu
-              </h2>
+            <details>
+              <summary className="cursor-pointer text-sm font-black uppercase tracking-wide">Plan kursu · wybierz lekcję</summary>
+              <nav aria-label="Spis lekcji PHP" className="mt-3">
               <ol className="grid gap-1">
                 {PHP_LESSONS.map((l, i) => (
                   <li key={l.id}>
@@ -330,7 +329,8 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                   </li>
                 ))}
               </ol>
-            </nav>
+              </nav>
+            </details>
           </aside>
           <div className="min-w-0 space-y-5">
             <section className="card p-5" aria-label="Materiały do tej lekcji">

@@ -19,7 +19,7 @@ export default async function LearnPage({ params }: { params: Promise<{ skill: s
 
   return (
     <>
-      <Header back="/" title={`${s.num}. ${s.title}`} />
+      <Header back="/niemiecki" title={`${s.num}. ${s.title}`} />
       <main className="mx-auto w-full max-w-3xl px-4 pb-36 pt-6">
         <div className="mb-6 flex items-center gap-4">
           <div className="tile-ico" style={{ "--sk": s.color } as React.CSSProperties}>
@@ -37,16 +37,16 @@ export default async function LearnPage({ params }: { params: Promise<{ skill: s
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-10 border-t-2 px-4 pb-4 pt-3"
+        className="lesson-nav fixed inset-x-0 bottom-0 z-10 border-t-2 px-3 pt-3 sm:px-4"
         style={{ background: "var(--card)", borderColor: "var(--line)" }}
       >
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
+        <div className="mx-auto flex max-w-3xl items-center gap-1 sm:gap-3">
           {prev ? (
             <Link href={`/learn/${prev.id}`} className="icon-btn" aria-label={prev.title}>
               <ChevronLeft size={22} />
             </Link>
           ) : (
-            <span className="w-[42px]" />
+            <span className="w-[44px] shrink-0" />
           )}
           <Link href={`/flashcards/${s.id}`} className="btn flex-1 !gap-1.5 !px-2 text-sm sm:!gap-2 sm:!px-4">
             <Layers size={17} /> Fiszki
@@ -59,7 +59,7 @@ export default async function LearnPage({ params }: { params: Promise<{ skill: s
               <ChevronRight size={22} />
             </Link>
           ) : (
-            <span className="w-[42px]" />
+            <span className="w-[44px] shrink-0" />
           )}
         </div>
       </nav>

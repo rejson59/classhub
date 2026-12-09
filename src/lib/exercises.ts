@@ -58,12 +58,13 @@ export function shuffle<T>(a: T[]): T[] {
 const sample = <T,>(a: T[]) => a[rnd(a.length)];
 
 function pick(pool: Q[], n: number, weak: string[]): Q[] {
+  if (n <= 0) return [];
   const w = shuffle(pool.filter((q) => weak.includes(q.key)));
   const rest = shuffle(pool.filter((q) => !weak.includes(q.key)));
   const out: Q[] = [];
   const seen = new Set<string>();
   for (const q of [...w, ...rest]) {
-    const id = q.prompt + (q.type === "choice" ? "" : q.type);
+    const id = JSON.stringify([q.type, q.prompt, "sub" in q ? q.sub : undefined]);
     if (seen.has(id)) continue;
     seen.add(id);
     out.push(q);
@@ -151,6 +152,7 @@ const CATS: Record<string, { pl: string; values: string[] }> = {
 };
 
 function polacz(n: number, weak: string[]): Q[] {
+  if (n <= 0) return [];
   const cats = Object.keys(CATS);
   const out: Q[] = [];
   const matches = n >= 5 ? 2 : 1;
