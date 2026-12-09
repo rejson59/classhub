@@ -1,0 +1,36 @@
+import { Code2, Languages, type LucideIcon } from "lucide-react";
+
+export type Subject = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  detail: string;
+  href: string;
+  icon: LucideIcon;
+  color: string;
+};
+
+// Add another entry here when a subject and its page are ready.
+export const SUBJECTS: Subject[] = [
+  {
+    id: "niemiecki",
+    title: "Język niemiecki",
+    category: "Języki obce",
+    description: "Słownictwo, zdania i gramatyka w krótkich, przystępnych lekcjach.",
+    detail: "6 tematów · notatki, fiszki i quizy",
+    href: "/niemiecki",
+    icon: Languages,
+    color: "var(--subject-language)",
+  },
+  {
+    id: "php",
+    title: "Programowanie w PHP",
+    category: "Informatyka",
+    description: "Od pierwszego skryptu po warunki, tablice i pętle.",
+    detail: "10 lekcji · przykłady i zadania",
+    href: "/php",
+    icon: Code2,
+    color: "var(--subject-code)",
+  },
+];

@@ -19,7 +19,7 @@ export default function CoachPage() {
 
   return (
     <>
-      <Header back="/" title="Trener AI" />
+      <Header back="/niemiecki" title="Postęp z niemieckiego" />
       <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
         {loading && <div className="muted p-10 text-center font-bold">…</div>}
         {!loading && !progress && (
@@ -28,6 +28,7 @@ export default function CoachPage() {
 
         {progress && (
           <div className="grid gap-5">
+            <p className="muted text-sm">Statystyki dotyczą maksymalnie 600 ostatnich odpowiedzi; starsza aktywność może nie być uwzględniona w serii dni.</p>
             <section className="card rise flex flex-wrap items-center gap-5 p-5" style={{ background: "var(--card2)" }}>
               <Ring value={progress.overall} size={120} color="var(--accent)" />
               <div className="min-w-0 flex-1">
@@ -68,12 +69,12 @@ export default function CoachPage() {
                   className="card rise p-4"
                   style={{ animationDelay: `${i * 50}ms`, "--sk": s.color } as CSSProperties}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="tile-ico" style={{ width: 46, height: 46 }}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="tile-ico shrink-0" style={{ width: 46, height: 46 }}>
                       <s.icon size={24} strokeWidth={2.4} />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-[10rem] flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="text-lg font-black">
                           {s.num}. {s.title}
                         </h2>

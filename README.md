@@ -2,6 +2,10 @@
 
 Statyczna platforma do nauki PHP i niemieckiego (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
 
+## Przedmioty
+
+Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do własnej ścieżki: `/niemiecki/` zawiera tematy i statystyki niemieckiego, a `/php/` — kurs programowania. Dotychczasowe adresy lekcji, fiszek i quizów pozostają bez zmian. Listę można rozwijać, dodając gotową stronę i wpis w `src/lib/subjects.ts`.
+
 ## Konta i zapis postępów
 
 - Logowanie i rejestracja korzystają z tych samych kont społecznościowych co [rejhub.vercel.app](https://rejhub.vercel.app) (`community_login`, `community_register`). W oknie logowania użyj tej samej nazwy i hasła/PIN-u.
@@ -9,6 +13,12 @@ Statyczna platforma do nauki PHP i niemieckiego (lekcje, fiszki, ćwiczenia, sł
 - Goście zachowują postęp tylko lokalnie w przeglądarce. Po zalogowaniu postęp konta synchronizuje się pomiędzy urządzeniami i domenami.
 - Klucz Supabase w `src/lib/supabase.ts` jest kluczem publicznym `anon` (takim jak używany w istniejącym kliencie RejHub); zapis/odczyt chronią funkcje RPC sprawdzające token sesji. Klucza `service_role` nie umieszczamy w aplikacji.
 - SQL migracji: `supabase/migrations/202612010001_classhub_attempts.sql`.
+
+Odpowiedzi quizu są zapisywane pojedynczo. Gdy konto jest zalogowane, wynik najpierw trafia do lokalnej kolejki przypisanej do nazwy konta, a następnie jest wysyłany do Supabase. Przy problemie z siecią interfejs pokazuje oczekujące wyniki i pozwala ponowić zapis; ponowienie następuje też po powrocie połączenia lub zalogowaniu. Nie czyść danych przeglądarki, dopóki kolejka nie zostanie wysłana. Jeśli pamięć jest niedostępna, strona ostrzega o możliwej utracie wyniku. Kolejka nie przenosi automatycznie wyników gościa na konto.
+
+Obecny RPC nie wspiera idempotentnych zapisów: jeśli serwer zapisał wynik, ale odpowiedź sieciowa zaginęła, ponowienie może utworzyć duplikat. Czas zapisu oczekującego wyniku jest czasem synchronizacji. Pełne rozwiązanie wymaga migracji RPC i identyfikatorów prób po stronie bazy; ta aktualizacja nie zmienia bazy produkcyjnej. W przeglądarkach z Web Locks wysyłka jest dodatkowo serializowana między kartami; bez tego API równoczesne ponowienie w wielu kartach może utworzyć duplikaty.
+
+Statystyki niemieckiego dotyczą maksymalnie 600 ostatnich odpowiedzi, a nie pełnej historii (także seria może być ucięta). Dni są liczone według lokalnej strefy czasowej urządzenia. Postępy gościa i zalogowanego konta są osobne, a postęp PHP pozostaje lokalny.
 
 Uwaga: przeglądarka trzyma token sesji w magazynie lokalnym domeny. Przy pierwszej wizycie na GitHub Pages zaloguj się raz tym samym kontem; dane konta i wyniki są wspólne, ale samo zalogowanie na dwóch domenach nie jest współdzielone automatycznie.
 
@@ -34,7 +44,7 @@ Wynik statyczny powstaje w `out/`.
 
 ## GitHub Pages
 
-Workflow `.github/workflows/pages.yml` buduje i publikuje `out/` do GitHub Pages po zmianie na `main` lub bieżącej gałęzi integracyjnej. Ustawiony base path `/classhub` odpowiada adresowi repozytorium: `https://rejson59.github.io/classhub/`.
+Workflow `.github/workflows/pages.yml` sprawdza typy, lint i testy oraz buduje stronę dla pull requestów i skonfigurowanych gałęzi; publikuje `out/` do GitHub Pages wyłącznie z `main`. Ustawiony base path `/classhub` odpowiada adresowi repozytorium: `https://rejson59.github.io/classhub/`.
 
 ## Kurs PHP
 

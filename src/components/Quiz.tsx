@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Brain, Check, Home, RotateCcw, Trophy, X } from "lucide-react";
 import {
   DEFAULT_COUNT,
@@ -14,6 +14,7 @@ import { fetchProgress, keyLabel, saveAttempts, speak } from "@/lib/client";
 import { norm } from "@/lib/german";
 import { SKILLS, SKILL_MAP, type SkillId } from "@/lib/skills";
 import { Header, Marked, Ring, SpeakBtn } from "./ui";
+import SaveNotice from "./SaveNotice";
 
 type Mode = SkillQuizId | "mix" | "weak";
 type Result = { skill: SkillId; key: string; correct: boolean };
@@ -26,7 +27,6 @@ export default function Quiz({ mode }: { mode: Mode }) {
   const [fb, setFb] = useState<null | { correct: boolean }>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [round, setRound] = useState(0);
-  const saved = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -46,7 +46,6 @@ export default function Quiz({ mode }: { mode: Mode }) {
         list = generateFor(mode, DEFAULT_COUNT[mode], p?.skills[mode].weak ?? []);
       }
       if (!alive) return;
-      saved.current = false;
       setQs(list);
       setIdx(0);
       setFb(null);
@@ -57,26 +56,18 @@ export default function Quiz({ mode }: { mode: Mode }) {
     };
   }, [mode, round]);
 
-  const finish = useCallback(
-    (all: Result[]) => {
-      if (saved.current) return;
-      saved.current = true;
-      saveAttempts(all);
-    },
-    [],
-  );
-
   const onAnswer = (correct: boolean) => {
     if (!qs || fb) return;
     const q = qs[idx];
     setFb({ correct });
-    setResults((r) => [...r, { skill: q.skill, key: q.key, correct }]);
+    const result = { skill: q.skill, key: q.key, correct };
+    setResults((r) => [...r, result]);
+    void saveAttempts([result]);
   };
 
   const next = () => {
     if (!qs) return;
     if (idx + 1 >= qs.length) {
-      finish(results);
       setIdx(qs.length);
     } else {
       setIdx(idx + 1);
@@ -85,17 +76,11 @@ export default function Quiz({ mode }: { mode: Mode }) {
   };
 
   const title = mode === "mix" ? "Mini sprawdzian" : mode === "weak" ? "Słabe punkty" : SKILL_MAP[mode].title;
-  const exitSave = () => {
-    if (!saved.current && results.length) {
-      saved.current = true;
-      saveAttempts(results);
-    }
-  };
 
   if (!qs) {
     return (
       <>
-        <Header back="/" title={title} />
+        <Header back="/niemiecki" title={title} />
         <div className="mx-auto flex max-w-xl justify-center p-16">
           <div className="ring pop" style={{ "--p": 60, "--sz": "70px" } as React.CSSProperties}>
             <Brain size={24} />
@@ -116,7 +101,7 @@ export default function Quiz({ mode }: { mode: Mode }) {
     <>
       <div className="mx-auto w-full max-w-2xl px-4 pt-4">
         <div className="flex items-center gap-3">
-          <Link href="/" onClick={exitSave} className="icon-btn" aria-label="Zakończ">
+          <Link href="/niemiecki" className="icon-btn" aria-label="Zakończ i wróć do niemieckiego">
             <X size={22} />
           </Link>
           <div className="flex flex-1 gap-1.5">
@@ -140,7 +125,8 @@ export default function Quiz({ mode }: { mode: Mode }) {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-2xl px-4 pb-40 pt-6">
+      <SaveNotice />
+      <main className="quiz-main mx-auto w-full max-w-2xl px-4 pt-6">
         <div key={`${round}-${idx}`} className="pop">
           <QuestionView q={q} locked={!!fb} onAnswer={onAnswer} />
         </div>
@@ -166,7 +152,7 @@ function FeedbackBar({ q, correct, onNext, last }: { q: Q; correct: boolean; onN
   const sp = q.type !== "match" ? q.speak : undefined;
   return (
     <div
-      className="rise fixed inset-x-0 bottom-0 z-20 border-t-2 px-4 pb-5 pt-4"
+      className="quiz-feedback rise fixed inset-x-0 bottom-0 z-20 border-t-2 px-4 pt-4"
       style={{
         background: correct ? "color-mix(in srgb, var(--good) 22%, var(--card))" : "color-mix(in srgb, var(--bad) 20%, var(--card))",
         borderColor: "var(--line)",
@@ -191,7 +177,7 @@ function FeedbackBar({ q, correct, onNext, last }: { q: Q; correct: boolean; onN
           {explain && explain !== ct && <div className="muted mt-0.5 break-words text-sm font-semibold">{explain}</div>}
         </div>
         {sp && <SpeakBtn text={sp} small={false} />}
-        <button className="btn btn-primary" onClick={onNext} autoFocus>
+        <button className="btn btn-primary" onClick={onNext} aria-label={last ? "Zobacz wynik" : "Następne pytanie"} autoFocus>
           {last ? <Trophy size={20} /> : <ArrowRight size={20} />}
         </button>
       </div>
@@ -284,6 +270,7 @@ function TypeQ({ q, locked, onAnswer }: { q: Extract<Q, { type: "type" }>; locke
         autoCorrect="off"
         autoComplete="off"
         spellCheck={false}
+        aria-label={isNum ? "Odpowiedź cyframi" : "Twoja odpowiedź"}
         placeholder={isNum ? "123" : "…"}
         onChange={(e) => setVal(isNum ? e.target.value.replace(/\D/g, "") : e.target.value)}
         onKeyDown={(e) => {
@@ -304,7 +291,7 @@ function TypeQ({ q, locked, onAnswer }: { q: Extract<Q, { type: "type" }>; locke
         </div>
       )}
       {!locked && (
-        <button className="btn btn-primary mt-5 w-full" onClick={submit} disabled={!val.trim()}>
+        <button className="btn btn-primary mt-5 w-full" onClick={submit} disabled={!val.trim()} aria-label="Sprawdź odpowiedź">
           <Check size={20} />
         </button>
       )}
@@ -353,7 +340,7 @@ function BuildQ({ q, locked, onAnswer }: { q: Extract<Q, { type: "build" }>; loc
           <button className="btn" onClick={() => setChosen([])} disabled={!chosen.length} aria-label="Wyczyść">
             <RotateCcw size={18} />
           </button>
-          <button className="btn btn-primary flex-1" onClick={check} disabled={chosen.length < 2}>
+          <button className="btn btn-primary flex-1" onClick={check} disabled={chosen.length < 2} aria-label="Sprawdź zdanie">
             <Check size={20} />
           </button>
         </div>
@@ -394,12 +381,14 @@ function MatchQ({ q, onAnswer }: { q: Extract<Q, { type: "match" }>; onAnswer: (
           )}
         </div>
       </Prompt>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
         <div className="grid content-start gap-3">
           {q.left.map((l) => (
             <button
               key={l}
               className={`mrow ${done[l] ? "done" : ""} ${sel === l ? "sel" : ""}`}
+              disabled={!!done[l]}
+              aria-pressed={sel === l}
               onClick={() => {
                 setSel(l);
                 speak(l);
@@ -415,7 +404,7 @@ function MatchQ({ q, onAnswer }: { q: Extract<Q, { type: "match" }>; onAnswer: (
               key={r}
               className={`mrow ${doneRight.includes(r) ? "done" : ""} ${wrong === r ? "wrong" : ""}`}
               onClick={() => clickRight(r)}
-              disabled={allDone}
+              disabled={allDone || doneRight.includes(r)}
             >
               {r}
               <div className="muted text-xs font-bold">{q.hints[r]}</div>
@@ -443,7 +432,7 @@ function Summary({ title, results, onRetry, mode }: { title: string; results: Re
 
   return (
     <>
-      <Header back="/" title={title} />
+      <Header back="/niemiecki" title={title} />
       <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-8">
         <div className="card pop p-6 text-center">
           <Trophy size={40} className="mx-auto" style={{ color: "var(--c4)" }} />
@@ -484,10 +473,10 @@ function Summary({ title, results, onRetry, mode }: { title: string; results: Re
             <button className="btn btn-primary" onClick={onRetry} aria-label="Jeszcze raz">
               <RotateCcw size={20} />
             </button>
-            <Link href="/coach" className="btn" aria-label="Trener AI">
+            <Link href="/coach" className="btn" aria-label="Trener nauki">
               <Brain size={20} />
             </Link>
-            <Link href="/" className="btn" aria-label="Start">
+            <Link href="/niemiecki" className="btn" aria-label="Niemiecki">
               <Home size={20} />
             </Link>
           </div>
