@@ -17,6 +17,11 @@ import {
 import { PHP_LESSONS, PHP_MINUTES, type PhpLesson } from "@/lib/php-course";
 import { buildTrace } from "@/lib/php-trace";
 import { Bar, Header } from "./ui";
+import {
+  PhpCodeExample as CodeBlock,
+  PhpEditorLink,
+  PhpOnlineGuide,
+} from "./PhpOnlineEditor";
 
 const STORAGE_KEY = "classhub-php-completed-v1";
 function usePhpProgress() {
@@ -66,28 +71,6 @@ function usePhpProgress() {
   return { completed, ready, complete, storageError };
 }
 
-export function CodeBlock({
-  code,
-  label = "PHP",
-}: {
-  code: string;
-  label?: string;
-}) {
-  return (
-    <figure className="php-code my-4 overflow-hidden rounded-2xl">
-      <figcaption className="border-b border-white/15 px-4 py-2 text-xs font-bold tracking-widest text-slate-300">
-        {label}
-      </figcaption>
-      <pre
-        className="overflow-x-auto p-4 text-sm leading-7"
-        tabIndex={0}
-        aria-label={label}
-      >
-        <code>{code}</code>
-      </pre>
-    </figure>
-  );
-}
 function Output({ text }: { text: string }) {
   return (
     <div
@@ -186,6 +169,9 @@ export function PhpCourseHome() {
             </Link>
           </div>
         </section>
+        <div className="mt-6">
+          <PhpOnlineGuide />
+        </div>
         <div className="mb-5 mt-9">
           <h2 className="text-2xl font-black">Twoja ścieżka nauki</h2>
           <p className="muted mt-2">
@@ -237,10 +223,10 @@ export function PhpCourseHome() {
           </h2>
           <p className="muted mt-2 leading-relaxed">
             Przeczytaj wyjaśnienie, przewidź wynik przykładu, a potem przepisz
-            kod do swojego edytora PHP. Zmień dane i zobacz, co się stanie.
-            Spróbuj zadania samodzielnie, zanim odsłonisz rozwiązanie. Aby
-            zaliczyć lekcję, rozwiąż quiz bez błędów i potwierdź wykonanie
-            zadania.
+            kod do edytora W3Schools Tryit i kliknij Run. Zmień dane i zobacz,
+            co się stanie. Spróbuj zadania samodzielnie, zanim odsłonisz
+            rozwiązanie. Aby zaliczyć lekcję, rozwiąż quiz bez błędów i
+            potwierdź wykonanie zadania.
           </p>
         </aside>
       </main>
@@ -309,6 +295,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
             </nav>
           </aside>
           <div className="min-w-0 space-y-5">
+            <PhpOnlineGuide />
             <section className="card p-5 sm:p-6">
               <h2 className="mb-3 text-lg font-black">
                 Po tej lekcji potrafisz
@@ -364,9 +351,12 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               <h2 className="text-xl font-black">Zadanie praktyczne</h2>
               <p className="mt-3 leading-8">{lesson.task.prompt}</p>
               <p className="muted mt-2 text-sm">
-                Wykonaj je we własnym edytorze PHP. Ta strona nie uruchamia
-                wpisanego kodu.
+                Wykonaj je w edytorze W3Schools Tryit — bez instalacji. ClassHub
+                nie uruchamia wpisanego kodu.
               </p>
+              <div className="mt-3">
+                <PhpEditorLink />
+              </div>
               <details className="php-details mt-4">
                 <summary>Potrzebuję podpowiedzi</summary>
                 <p className="mt-3 leading-7">{lesson.task.hint}</p>
@@ -412,6 +402,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                     </legend>
                     {q.code && (
                       <CodeBlock
+                        runnable={false}
                         code={q.code}
                         label="Przewidź wynik · fragment PHP"
                       />
@@ -628,7 +619,7 @@ function LoopTracer() {
           </label>
         ))}
       </div>
-      <CodeBlock code={code} label="Śledzony fragment PHP" />
+      <CodeBlock code={code} label="Śledzony fragment PHP" runnable={false} />
       <div
         aria-live="polite"
         className="rounded-xl p-4"
