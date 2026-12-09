@@ -126,9 +126,9 @@ export function PhpCourseHome() {
                 </span>
               </h1>
               <p className="muted mt-4 max-w-xl text-lg leading-relaxed">
-                Kurs dopasowany do Twoich kart pracy i arkuszy B/C: od echo,
-                print i var_dump() po rabaty, kontrolę produktów oraz pakowanie
-                zamówienia.
+                Zakres zgodny z Twoimi lekcjami, a ćwiczenia autorskie i w
+                całości na stronie. Od echo, print i var_dump() po rabaty, pętle
+                i własne małe projekty.
               </p>
             </div>
             <div
@@ -238,10 +238,10 @@ export function PhpCourseHome() {
             Na podstawie Twoich materiałów
           </h2>
           <p className="muted mt-2 leading-7">
-            Przy lekcjach znajdziesz nazwy plików źródłowych. Zadania z arkuszy
-            B/C ćwicz osobno: każdy arkusz ma 3 zadania, 45 minut i 15 punktów.
-            Rozwiązania w kursie są odsłaniane dopiero na żądanie; quizy są
-            pomocą do nauki, a nie szkolną oceną.
+            Materiały szkolne wyznaczają zakres tematów. Wszystkie 24 zadania w
+            kursie są autorskie: mają własne dane i pełne wymagania na stronie.
+            Nie musisz otwierać żadnego dokumentu. Rozwiązania odsłaniasz na
+            żądanie; quizy są pomocą do nauki, a nie szkolną oceną.
           </p>
           <details className="php-details mt-4">
             <summary>Zakres wszystkich {PHP_MATERIALS.length} plików</summary>
@@ -400,9 +400,17 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               <p className="mt-3 leading-7">{lesson.mistake}</p>
             </aside>
             <section className="card p-5 sm:p-6">
-              <span className="chip mb-3">Teraz Twoja kolej</span>
+              <span className="chip mb-3">
+                Autorskie ćwiczenie · teraz Twoja kolej
+              </span>
               <h2 className="text-xl font-black">Zadanie praktyczne</h2>
+              <h3 className="mt-3 text-lg font-black">{lesson.task.title}</h3>
               <p className="mt-3 leading-8">{lesson.task.prompt}</p>
+              <ol className="mt-4 list-decimal space-y-3 pl-6 leading-8">
+                {lesson.task.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
               <p className="muted mt-2 text-sm">
                 Wykonaj je w edytorze W3Schools Tryit — bez instalacji. ClassHub
                 nie uruchamia wpisanego kodu.
@@ -440,7 +448,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                 aria-labelledby="workshops-title"
               >
                 <h2 id="workshops-title" className="text-xl font-black">
-                  Warsztat z Twoich kart pracy
+                  Dodatkowe autorskie ćwiczenia
                 </h2>
                 <p className="muted mt-2 text-sm leading-7">
                   Dodatkowe zadania do samodzielnej praktyki — nie są wymagane
@@ -455,12 +463,17 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                       style={{ borderColor: "var(--grid)" }}
                     >
                       <p className="muted break-words text-xs font-bold">
-                        Materiał: {workshop.source}
+                        Ćwiczysz: {workshop.focus}
                       </p>
                       <h3 className="mt-2 text-lg font-black">
                         {workshop.title}
                       </h3>
                       <p className="mt-3 leading-8">{workshop.prompt}</p>
+                      <ol className="mt-4 list-decimal space-y-3 pl-6 leading-8">
+                        {workshop.steps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
                       <div className="mt-3">
                         <PhpEditorLink />
                       </div>
@@ -472,14 +485,6 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                         <summary>Pokaż rozwiązanie i wynik</summary>
                         <CodeBlock code={workshop.solution} />
                         <Output text={workshop.output} />
-                        {workshop.source === "php-sprawdzian-wersja-c.pdf" &&
-                          lesson.id === "operatory" && (
-                            <p className="muted text-sm leading-7">
-                              Pełna precyzja float może wyglądać inaczej
-                              zależnie od ustawień PHP. Zobacz wyjaśnienie o
-                              reprezentacji liczb w tej lekcji.
-                            </p>
-                          )}
                       </details>
                     </article>
                   ))}

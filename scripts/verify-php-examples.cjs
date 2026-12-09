@@ -30,74 +30,90 @@ const samples = loaded.exports.PHP_LESSONS.flatMap((lesson) => [
     expected: w.output,
   })),
 ]);
-// Regression cases from the material's testing checklist.
+// Regression cases for the original rocket-model shop and notebook exercises.
+function replaceRequired(code, from, to) {
+  if (code.split(from).length !== 2)
+    throw new Error(`Expected exactly one fixture: ${from}`);
+  return code.replace(from, to);
+}
 const calculator = loaded.exports.PHP_LESSONS.find(
   (l) => l.id === "warunki",
 ).task;
 for (const [name, from, to, expected] of [
   [
     "zero price",
-    "$cenaJednostkowa = 189.90;",
+    "$cenaJednostkowa = 129.90;",
     "$cenaJednostkowa = 0;",
     "Błąd: podano nieprawidłowe dane zamówienia.",
   ],
   [
     "zero quantity",
-    "$ilosc = 3;",
+    "$ilosc = 4;",
     "$ilosc = 0;",
     "Błąd: podano nieprawidłowe dane zamówienia.",
   ],
   [
     "too short name",
-    '$imieNazwisko = "Anna Kowalska";',
+    '$imieNazwisko = "Maja Lis";',
     '$imieNazwisko = "A";',
     "Błąd: podano nieprawidłowe dane zamówienia.",
   ],
   [
     "out of stock",
-    "$ilosc = 3;",
+    "$ilosc = 4;",
     "$ilosc = 10;",
     "Nie można zrealizować zamówienia. Brak wymaganej liczby produktów.",
   ],
 ]) {
   samples.push({
     id: `calculator variant: ${name}`,
-    code: calculator.solution.replace(from, to),
+    code: replaceRequired(calculator.solution, from, to),
     expected,
   });
 }
 samples.push({
   id: "calculator variant: loyal customer gets only 5% for an invalid code",
-  code: calculator.solution.replace(
-    '$kodRabatowy = "tech10";',
+  code: replaceRequired(
+    calculator.solution,
+    '$kodRabatowy = "start10";',
     '$kodRabatowy = "BRAK";',
   ),
   expected: calculator.output
     .replace("Rabat: 10%", "Rabat: 5%")
-    .replace("56,97", "28,49")
-    .replace("512,73", "541,21"),
+    .replace("51,96", "25,98")
+    .replace("467,64", "493,62"),
 });
 samples.push({
   id: "calculator variant: no discount for an invalid code and a new customer",
-  code: calculator.solution
-    .replace('$kodRabatowy = "tech10";', '$kodRabatowy = "BRAK";')
-    .replace("$stalyKlient = true;", "$stalyKlient = false;"),
+  code: replaceRequired(
+    replaceRequired(
+      calculator.solution,
+      '$kodRabatowy = "start10";',
+      '$kodRabatowy = "BRAK";',
+    ),
+    "$stalyKlient = true;",
+    "$stalyKlient = false;",
+  ),
   expected: calculator.output
     .replace("Rabat: 10%", "Rabat: 0%")
-    .replace("56,97", "0,00")
-    .replace("512,73", "569,70"),
+    .replace("51,96", "0,00")
+    .replace("467,64", "519,60"),
 });
 const project = loaded.exports.PHP_LESSONS.find((l) => l.id === "podsumowanie");
 samples.push({
   id: "project A variant: empty order",
-  code: project.task.solution.replace("$liczbaSztuk = 5;", "$liczbaSztuk = 0;"),
-  expected:
-    "Liczba sztuk do wysyłki: 0\nWartość zamówienia: 0 zł\nZamówienie gotowe do wysyłki.",
+  code: replaceRequired(
+    project.task.solution,
+    "$liczbaSztuk = 7;",
+    "$liczbaSztuk = 0;",
+  ),
+  expected: "Notesy do wysyłki: 0\nWartość zamówienia: 0 zł\nPaczka gotowa.",
 });
 samples.push({
   id: "project A variant: do not accept a payment for an empty order",
-  code: project.workshops[0].solution.replace(
-    "$wartoscZamowienia = 160;",
+  code: replaceRequired(
+    project.workshops[0].solution,
+    "$wartoscZamowienia = 150;",
     "$wartoscZamowienia = 0;",
   ),
   expected: "Reszta: 0 zł",

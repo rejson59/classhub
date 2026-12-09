@@ -21,7 +21,7 @@ export default function Home() {
             <div>
               <span className="chip mb-3"><Code2 size={16} /> PHP · Twoje materiały z lekcji</span>
               <h2 id="php-course-title" className="hand text-3xl font-black">PHP od zera do pętli</h2>
-              <p className="muted mt-2 max-w-xl leading-relaxed">10 lekcji dopasowanych do Twoich kart pracy. Arkusze B/C, kalkulator zamówienia, kontrola produktów i pętle krok po kroku.</p>
+              <p className="muted mt-2 max-w-xl leading-relaxed">10 lekcji zgodnych z Twoim materiałem i 24 autorskie zadania z pełnymi poleceniami. Przykłady, podpowiedzi i pętle krok po kroku.</p>
             </div>
             <Link href="/php" className="btn btn-primary">Przejdź do kursu <ArrowRight size={18} /></Link>
           </div>

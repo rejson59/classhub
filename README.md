@@ -38,7 +38,7 @@ Workflow `.github/workflows/pages.yml` buduje i publikuje `out/` do GitHub Pages
 
 ## Kurs PHP
 
-- `/php/` — ścieżka 10 lekcji od podstaw do pętli, 30 pytań quizowych, 24 zadania z podpowiedziami i rozwiązaniami.
+- `/php/` — ścieżka 10 lekcji od podstaw do pętli, 30 pytań quizowych, 24 autorskie zadania z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
 - `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
 - Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
 - Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
@@ -50,9 +50,11 @@ Workflow `.github/workflows/pages.yml` buduje i publikuje `out/` do GitHub Pages
 Kurs opracowano z 9 oryginalnych plików dodanych do katalogu głównego repozytorium (lista i zakres w `PHP_MATERIALS`). Przy każdej lekcji widnieją jej źródła. Zachowano stare adresy lekcji, ale zmieniono kolejność pętli na `while` → `do...while` → `for` → `foreach`. Nowa wersja ma osobny klucz postępu; starych zaliczeń nie usuwamy i nie uznajemy ich za zaliczenia nowego zakresu.
 
 - Podstawy: `echo` (również wiele parametrów), `print`, komentarze, HTML, sześć typów, `var_dump()`, zmiana typu i długość napisów w bajtach.
-- Warsztaty B/C: wszystkie trzy zadania z każdego arkusza, bez wprowadzania w ich rozwiązaniach późniejszych warunków i pętli. Wyniki pokazują widok w przeglądarce; diagnostyka zachowuje układ przez `<pre>`.
-- Obliczenia i warunki: funkcje tekstowe i matematyczne, trzy zadania z `zad 1.docx`, oddzielne kalkulatory z `zad1.txt` oraz `zad 2.docx` (nie mieszamy reguł).
-- Pętle: przykłady i pięć ćwiczeń z `zad 3.docx`, pełne podstawowe projekty `Zad 4 a.docx` i `Zad 4 b.docx`, osobno oznaczone opcjonalne płatności.
+- Zadania są autorskie, a materiały B/C wyznaczają jedynie zakres umiejętności. Każde ćwiczenie ma własny tytuł, dane i numerowaną listę wymagań (`PhpTask.steps`); polecenia nie odsyłają do plików ani poprzednich zadań. Warsztaty mają etykietę umiejętności (`focus`), nie przypisanie do konkretnego arkusza.
+- Obliczenia i warunki: teoria nadal nawiązuje do materiałów; własne zadania dotyczą m.in. wycieczki, sklepu z modelami rakiet, basenu i promocji ogrodniczej. Wszystkie reguły i progi podano wprost w danym zadaniu.
+- Pętle: autorskie ćwiczenia o kolejce wydruków, rakiecie, parkingu, energii bohatera, turnieju, kawiarni i kontroli notesów. Zachowano poziom materiału i opcjonalną integrację płatności z projektem.
 - Uwagi do niejasności źródeł są jawne: `round()` przy wieku, artefakt „Copy” przed zmienną, brak wskazania podstawy kategorii w `zad1.txt`, reprezentacja `float` i bajty UTF-8.
 
 `npm test` sprawdza m.in. kompletność mapowania materiałów, kolejność lekcji, liczby pytań/zadań i symulator. Opcjonalne `npm run test:php` wykonuje przykłady i rozwiązania w interpreterze PHP, porównując wynik z kursem. Domyślnie używa `php` z PATH; inny plik wykonywalny można wskazać przez `PHP_BIN`. Interpreter jest narzędziem deweloperskim — uczniowie nadal korzystają z W3Schools, bez instalacji. Pełny zapis float może zależeć od ustawień precyzji interpretera (wzorzec z arkusza C zakłada domyślny zapis PHP 8.3).
+
+Autorskie zadania zastąpiły ćwiczenia odsyłające do numerów w dokumentach. Zachowano klucz postępu, adresy lekcji i zakres umiejętności — ta zmiana nie kasuje zaliczeń. `npm test` dodatkowo pilnuje samodzielności wszystkich 24 poleceń i obecności list wymagań; `npm run test:php` sprawdza nowe rozwiązania oraz przypadki regresji (w tym niepoprawne dane i pustą partię).
