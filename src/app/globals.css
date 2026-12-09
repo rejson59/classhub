@@ -612,3 +612,36 @@ main { min-width: 0; }
 }
 .lesson-nav { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 .mrow { overflow-wrap: anywhere; }
+
+/* PHP learning surfaces: source stays preformatted; scrolling is local to code. */
+.php-lesson-page :is(#nauka, #zadanie, #quiz) { scroll-margin-top: 1.5rem; }
+.php-lesson-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.php-lesson-jump a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem 1rem; border: 1px solid color-mix(in srgb, var(--line) 40%, transparent); border-radius: 12px; background: var(--card); font-size: .9rem; font-weight: 700; }
+.php-lesson-jump a:hover { border-color: var(--accent); }
+.php-code { min-width: 0; }
+.php-code-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid #ffffff26; color: #c9ded2; font-size: .75rem; font-weight: 700; letter-spacing: .04em; }
+.php-code-heading span:first-child { display: inline-flex; align-items: center; gap: .5rem; }
+.php-code-content { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; padding: 1rem; color: #f0fbf5; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .9rem; line-height: 1.7; tab-size: 4; white-space: pre; }
+.php-code-actions { padding: 1rem; border-top: 1px solid #ffffff26; }
+.php-code-buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+.php-code-buttons .btn { font-size: .875rem; }
+.php-copy-btn { background: #15803d; color: #fff; }
+.php-copy-status { margin-top: .75rem; color: #d1e5d9; font-size: .8rem; line-height: 1.6; }
+.php-manual-toggle { min-height: 44px; margin-top: .4rem; color: #d7f4e3; font-size: .85rem; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.php-manual-copy { display: grid; gap: .75rem; margin-top: .5rem; color: #e2f4e9; }
+.php-manual-copy label { font-size: .85rem; font-weight: 700; }
+.php-manual-copy textarea { width: 100%; max-width: 100%; padding: .75rem; border: 1px solid #8ab5a0; border-radius: 10px; background: #0b1c15; color: #f0fbf5; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 16px; line-height: 1.5; white-space: pre; overflow: auto; resize: vertical; tab-size: 4; }
+.php-manual-copy .btn { justify-self: start; }
+.php-manual-copy p { font-size: .8rem; line-height: 1.6; }
+@media (max-width: 640px) {
+  .php-course-page, .php-lesson-page { padding-left: 1rem; padding-right: 1rem; }
+  .php-course-page .php-course-hero { padding: 1.25rem; }
+  .php-course-page h1, .php-lesson-page h1 { font-size: clamp(1.9rem, 8vw, 2.5rem); line-height: 1.14; }
+  .php-lesson-page .grid.items-start { gap: 1rem; }
+  .php-lesson-jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  .php-lesson-jump a { padding: .5rem .25rem; font-size: .8rem; }
+  .php-code-heading, .php-code-content, .php-code-actions { padding-left: .8rem; padding-right: .8rem; }
+  .php-code-buttons { display: grid; grid-template-columns: 1fr; }
+  .php-guide-link { width: 100%; }
+  .php-code-buttons .btn { width: 100%; }
+}

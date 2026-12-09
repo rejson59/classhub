@@ -51,7 +51,7 @@ Workflow `.github/workflows/pages.yml` sprawdza typy, lint i testy oraz buduje s
 - `/php/` — ścieżka 10 lekcji od podstaw do pętli, 30 pytań quizowych, 24 autorskie zadania z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
 - `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
 - Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
-- Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
+- Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Osadzenie w iframe jest blokowane przez politykę frame-ancestors W3Schools, dlatego edytor otwiera się osobno. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). Kopiowany jest oryginalny tekst ze znakami nowych wierszy i wcięciami; w razie problemów ze schowkiem dostępne jest pole tekstowe do ręcznego zaznaczenia i skopiowania. XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
 - Postęp PHP zapisuje się lokalnie (`classhub-php-completed-materials-v2`), niezależnie od konta i dotychczasowych wyników niemieckiego. Nie wymaga zmian Supabase ani synchronizacji konta.
 - Wszystkie podstrony kursu są generowane statycznie i obsługują `NEXT_PUBLIC_BASE_PATH`.
 
