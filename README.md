@@ -1,6 +1,6 @@
 # ClassHub
 
-Statyczna platforma do nauki niemieckiego (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
+Statyczna platforma do nauki PHP i niemieckiego (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
 
 ## Konta i zapis postępów
 
@@ -26,6 +26,7 @@ Kontrola jakości i produkcyjny build:
 ```sh
 npm run typecheck
 npm run lint
+npm test
 NEXT_PUBLIC_BASE_PATH=/classhub npm run build
 ```
 
@@ -34,3 +35,12 @@ Wynik statyczny powstaje w `out/`.
 ## GitHub Pages
 
 Workflow `.github/workflows/pages.yml` buduje i publikuje `out/` do GitHub Pages po zmianie na `main` lub bieżącej gałęzi integracyjnej. Ustawiony base path `/classhub` odpowiada adresowi repozytorium: `https://rejson59.github.io/classhub/`.
+
+## Kurs PHP
+
+- `/php/` — ścieżka 10 lekcji od podstaw do pętli, 30 pytań quizowych, 10 zadań z podpowiedziami i rozwiązaniami.
+- `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
+- Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
+- Przykłady uruchamia się w zewnętrznym interpreterze PHP / XAMPP. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
+- Postęp PHP zapisuje się lokalnie (`classhub-php-completed-v1`), niezależnie od konta i dotychczasowych wyników niemieckiego. Nie wymaga zmian Supabase ani synchronizacji konta.
+- Wszystkie podstrony kursu są generowane statycznie i obsługują `NEXT_PUBLIC_BASE_PATH`.

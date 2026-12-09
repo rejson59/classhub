@@ -55,7 +55,7 @@ export function ThemeSwitcher() {
 
 export function Header({ back, title, right }: { back?: string; title?: ReactNode; right?: ReactNode }) {
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4">
+    <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:flex-nowrap">
       <div className="flex items-center gap-2">
         {back ? (
           <Link href={back} className="icon-btn" aria-label="Wstecz">
