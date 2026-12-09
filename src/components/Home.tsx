@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BookOpen, Brain, Flame, Layers, Play, Sparkles, Swords, Target, Trophy } from "lucide-react";
+import { BookOpen, Brain, Code2, ArrowRight, Flame, Layers, Play, Sparkles, Swords, Target, Trophy } from "lucide-react";
 import { SKILLS, SKILL_MAP, levelOf } from "@/lib/skills";
 import { useProgress } from "@/lib/client";
 import { Header, Ring } from "./ui";
@@ -16,6 +16,16 @@ export default function Home() {
     <>
       <Header />
       <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6">
+        <section className="card php-course-hero mb-8 p-5 sm:p-7" aria-labelledby="php-course-title">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div>
+              <span className="chip mb-3"><Code2 size={16} /> Nowy kurs · programowanie</span>
+              <h2 id="php-course-title" className="hand text-3xl font-black">PHP od zera do pętli</h2>
+              <p className="muted mt-2 max-w-xl leading-relaxed">10 porządnych lekcji po polsku. Przykłady krok po kroku, zadania, quizy i interaktywna symulacja pętli.</p>
+            </div>
+            <Link href="/php" className="btn btn-primary">Przejdź do kursu <ArrowRight size={18} /></Link>
+          </div>
+        </section>
         {/* HERO */}
         <section className="grid gap-5 md:grid-cols-5">
           <div className="md:col-span-3">

@@ -501,3 +501,20 @@ html[data-theme="ciemny"] body {
 @media (prefers-reduced-motion: reduce) {
   .flashcard-face { transition: none; }
 }
+
+/* PHP: the same notebook, with a dedicated readable code surface. */
+.php-code { background: #14251f; color: #e2f4e9; }
+.php-course-hero { background: linear-gradient(125deg, var(--card), color-mix(in srgb, var(--accent) 9%, var(--card))); }
+.php-step { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--line); border-radius: 14px; background: var(--card2); font-weight: 900; }
+.php-lesson-link { transition: transform .15s; }
+.php-lesson-link:hover { transform: translateY(-3px); }
+.php-sidebar-link:hover { background: var(--card2); }
+.php-sidebar-link.is-current { background: color-mix(in srgb, var(--accent) 15%, var(--card)); color: var(--ink); font-weight: 900; }
+.php-details { border: 2px dashed var(--grid); border-radius: 14px; padding: 14px; }
+.php-details summary { cursor: pointer; font-weight: 800; }
+.php-answer { border-color: var(--grid); background: var(--card); }
+.php-answer:has(input:checked) { border-color: var(--accent); background: var(--card2); }
+.php-answer.is-correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--card)); }
+.php-answer.is-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--card)); }
+.php-select { border-color: var(--line); background: var(--card); color: var(--ink); }
+.php-lesson-link:focus-visible, .php-sidebar-link:focus-visible, .php-details summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
