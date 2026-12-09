@@ -62,6 +62,7 @@ export function PhpCodeExample({
   const manualRef = useRef<HTMLTextAreaElement>(null);
   const manualId = useId();
   const lineCount = code.split("\n").length;
+  const lineLabel = lineCount === 1 ? "wiersz" : lineCount % 10 >= 2 && lineCount % 10 <= 4 && (lineCount % 100 < 12 || lineCount % 100 > 14) ? "wiersze" : "wierszy";
 
   useEffect(() => {
     if (!manualOpen) return;
@@ -89,7 +90,7 @@ export function PhpCodeExample({
     <figure className="php-code my-4 overflow-hidden rounded-2xl">
       <figcaption className="php-code-heading">
         <span><FileCode2 size={16} aria-hidden="true" /> {label}</span>
-        <span>{lineCount} {lineCount === 1 ? "wiersz" : "wierszy"}</span>
+        <span>{lineCount} {lineLabel}</span>
       </figcaption>
       <pre className="php-code-content" tabIndex={0} aria-label={`Kod ${label}`}>
         <code>{code}</code>

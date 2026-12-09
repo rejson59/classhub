@@ -27,10 +27,10 @@ test("copy passes exact source with line breaks and indentation to the clipboard
       writeText: async (value: string) => { (window as unknown as { copiedCode: string }).copiedCode = value; },
     } });
   });
-  await page.goto("/php/pierwszy-program/");
-  const example = page.locator("figure.php-code").filter({ has: page.getByRole("button", { name: "Kopiuj kod" }) }).first();
+  await page.goto("/php/warunki/");
+  const example = page.locator("figure.php-code").first();
   const source = await example.locator("pre code").textContent();
-  expect(source).toContain("\n");
+  expect(source).toContain("\n    ");
   await example.getByRole("button", { name: "Kopiuj kod" }).click();
   await expect(example.getByRole("status")).toContainText("nowymi wierszami");
   expect(await page.evaluate(() => (window as unknown as { copiedCode: string }).copiedCode)).toBe(source);
@@ -44,7 +44,7 @@ test("manual copy fallback exposes and selects the same multiline source", async
     } });
   });
   await page.goto("/php/warunki/");
-  const example = page.locator("figure.php-code").filter({ has: page.getByRole("button", { name: "Kopiuj kod" }) }).first();
+  const example = page.locator("figure.php-code").first();
   const source = await example.locator("pre code").textContent();
   expect(source).toContain("\n    ");
   await example.getByRole("button", { name: "Kopiuj kod" }).click();
