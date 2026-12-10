@@ -1,4 +1,4 @@
-import { Code2, Languages, type LucideIcon } from "lucide-react";
+import { Calculator, Code2, Languages, type LucideIcon } from "lucide-react";
 
 export type Subject = {
   id: string;
@@ -13,6 +13,16 @@ export type Subject = {
 
 // Add another entry here when a subject and its page are ready.
 export const SUBJECTS: Subject[] = [
+  {
+    id: "matematyka",
+    title: "Matematyka",
+    category: "Przedmioty ścisłe",
+    description: "Szybka powtórka przed sprawdzianem: równania, nierówności i przedziały.",
+    detail: "Wzory · przykłady · quiz",
+    href: "/matematyka",
+    icon: Calculator,
+    color: "var(--subject-math)",
+  },
   {
     id: "niemiecki",
     title: "Język niemiecki",
