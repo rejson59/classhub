@@ -67,9 +67,8 @@ export default function InformaticsHome() {
           <div className="pi-hero-copy">
             <span className="pi-eyebrow"><Sparkles size={15} aria-hidden="true" /> Informatyka od środka</span>
             <h1 id="pi-title">
-              Podstawy{" "}
-              <br />
-              <span>informatyki</span>
+              <span className="pi-title-line">Podstawy</span>
+              <span className="pi-title-line is-accent">informatyki</span>
             </h1>
             <p>
               Dwa rozdziały: jak komputer zapisuje liczby i jak podejmuje decyzje. Zrozumiale, na przykładach

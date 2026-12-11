@@ -759,7 +759,8 @@ main { min-width: 0; }
 }
 .pi-hero-copy { min-width: 0; max-width: 40rem; }
 .pi-hero h1 { margin-top: .85rem; font-size: clamp(2.1rem, 5.4vw, 3.6rem); font-weight: 800; line-height: 1.04; }
-.pi-hero h1 span { color: var(--pi-accent); }
+.pi-title-line { display: block; }
+.pi-hero h1 .is-accent { color: var(--pi-accent); }
 .pi-hero p { margin-top: 1rem; color: var(--muted); font-size: clamp(1rem, 1.7vw, 1.15rem); line-height: 1.65; }
 .pi-hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.35rem; }
 .pi-primary, .pi-secondary {

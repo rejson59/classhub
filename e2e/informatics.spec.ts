@@ -28,9 +28,9 @@ test("the subject card links to two chapters", async ({ page }) => {
   const card = page.getByRole("link", { name: /Podstawy informatyki/ });
   await expect(card).toBeVisible();
   await card.click();
-  await expect(page.getByRole("heading", { level: 1, name: /Podstawy/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Systemy liczbowe", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Bramki logiczne", exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Podstawy informatyki" })).toBeVisible();
+  await expect(page.locator("main").getByRole("heading", { name: "Systemy liczbowe", exact: true })).toBeVisible();
+  await expect(page.locator("main").getByRole("heading", { name: "Bramki logiczne", exact: true }).first()).toBeVisible();
 });
 
 test("number converter updates every base and reports invalid digits", async ({ page }) => {
@@ -56,8 +56,7 @@ test("lesson exercise accepts a correct base answer and the quiz unlocks complet
     await page.locator(`input[name="pi-question-${i}"]`).nth(choices[i]).check();
   }
   await page.getByRole("button", { name: /Sprawdź odpowiedzi/ }).click();
-  await expect(page.getByText(/lekcja zaliczona/)).toBeVisible();
-  await expect(page.getByText(/Wynik: 4\/4/)).toBeVisible();
+  await expect(page.getByText("Wynik: 4/4 — lekcja zaliczona!")).toBeVisible();
 });
 
 test("logic gate calculator flips inputs and computes the output", async ({ page }) => {
