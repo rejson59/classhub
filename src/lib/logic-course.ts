@@ -66,6 +66,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         heading: "Gdzie to widać w codzienności?",
         paragraphs: [
           "Włącznik światła na schodach działa jak XOR: jedno z dwóch miejsc jest włączone, ale nigdy oba naraz — wtedy światło gaśnie. Alarm samochodu uruchamia się przy AND: drzwi otwarte i zapłon wyłączony. Bramki logiczne to po prostu utrwalone zasady zdań warunkowych w formie układów elektrycznych.",
+          "Rozszerzając to na kilka sygnałów: pralka startuje, gdy drzwiczki są zamknięte i wciśnięto Start (AND); światło na klatce zapala czujnik z parteru lub z piętra (OR); lampka z czujnikiem zmierzchu świeci, gdy nie jest jasno (NOT). Te same schematy powtarzają się w wszystkich urządzeniach — od czajnika po serwerownię.",
         ],
       },
     ],
@@ -118,8 +119,107 @@ export const LOGIC_LESSONS: LogicLesson[] = [
     ],
   },
   {
-    id: "bramki-podstawowe",
+    id: "wyrazenia-i-tautologie",
     num: 2,
+    title: "Wyrażenia logiczne i tautologie",
+    short: "Wartości 0/1, kolejność działań i sprawdzanie, czy zdanie jest zawsze prawdziwe.",
+    minutes: 14,
+    goals: [
+      "Obliczyć wartość wyrażenia logicznego złożonego z 0 i 1.",
+      "Stosować kolejność działań: nawiasy, NOT, AND, OR.",
+      "Rozpoznać tautologię, sprzeczność i zdanie zależne od zmiennych.",
+    ],
+    sections: [
+      {
+        heading: "Wyrażenie logiczne ma wartość",
+        paragraphs: [
+          "Wyrażenie logiczne budujemy ze zmiennych, stałych 0 i 1, nawiasów oraz operatorów. Każde takie wyrażenie ma wartość: prawda (1) albo fałsz (0). Wartość obliczamy tak samo jak w arytmetyce — krok po kroku, od najbardziej zagnieżdżonego nawiasu.",
+          "Na przykład dla A = 1 i B = 0 wyrażenie (A + B) · ¬B ma wartość (1 + 0) · ¬0 = 1 · 1 = 1. Kolejność działań w logice: najpierw nawiasy, potem negacja NOT, następnie AND (koniunkcja), a na końcu OR (alternatywa).",
+        ],
+        list: [
+          "NOT wiąże najsilniej — dotyczy tylko tego, co stoi bezpośrednio za nim.",
+          "AND przed OR: A + B · C czytamy jak A + (B · C).",
+          "Nawiasy zmieniają wszystko: (A + B) · C to co innego niż A + B · C.",
+        ],
+      },
+      {
+        heading: "Tautologie, sprzeczności i zdania zależne",
+        paragraphs: [
+          "Niektóre wyrażenia są prawdziwe niezależnie od wartości zmiennych — nazywamy je tautologiami. Przykładem jest A + ¬A: cokolwiek podstawimy, wynik to 1. Inne są zawsze fałszywe, jak A · ¬A — to sprzeczności. Trzeci typ to zdania zależne: ich wartość zmienia się razem ze zmiennymi.",
+          "Najpewniejszy sposób rozstrzygnięcia to tablica prawdy. Jeśli kolumna wyniku zawiera same jedynki — tautologia; same zera — sprzeczność; mieszankę — zdanie zależne. W narzędziach poniżej maska 0xFFFF oznacza tautologię, a 0x0000 sprzeczność.",
+        ],
+      },
+      {
+        heading: "Po co to wszystko?",
+        paragraphs: [
+          "Warunki w programie to wyrażenia logiczne. Jeśli warunek jest tautologią, to niezależnie od danych program wykona dany blok zawsze — a to zwykle błąd lub niepotrzebny kod. Sprzeczny warunek nigdy się nie wykona. Analiza tautologii pozwala też dowodzić, że dwa schematy bramek robią to samo.",
+          "Klasycznymi tautologiami są prawa de Morgana, prawo wyłączonego środka (A + ¬A) oraz zakaz sprzeczności ¬(A · ¬A). W kolejnych lekcjach wykorzystasz je do upraszczania układów.",
+        ],
+      },
+    ],
+    examples: [
+      {
+        title: "Obliczenie z wartościami",
+        expression: "Y = (A + B) · ¬B dla A = 1, B = 0",
+        steps: ["Podstawiamy: (1 + 0) · ¬0", "Nawias: 1 + 0 = 1", "Negacja: ¬0 = 1", "Y = 1 · 1 = 1"],
+        result: "Y = 1",
+      },
+      {
+        title: "Kolejność działań",
+        expression: "Y = A + B · ¬C dla A = 0, B = 1, C = 1",
+        steps: ["Najpierw NOT: ¬C = 0", "Potem AND: B · 0 = 0", "Na końcu OR: A + 0 = 0 + 0 = 0"],
+        result: "Y = 0",
+        note: "Bez nawiasów AND i NOT mają pierwszeństwo — dopiero potem wykonujemy OR.",
+      },
+      {
+        title: "Tautologia czy nie?",
+        expression: "Y = A + ¬A · B",
+        steps: ["Dla A = 1 wyrażenie daje 1 (OR z jedynką).", "Dla A = 0 zostaje ¬A · B = 1 · B = B.", "Dla A = 0, B = 0 wynik to 0 — zdanie zależy od zmiennych."],
+        result: "To nie tautologia — to zdanie zależne",
+      },
+    ],
+    exercise: {
+      prompt: "Oblicz wartość wyrażenia (1 + 0) · ¬1. Wpisz 0 lub 1.",
+      input: "(1 + 0) · ¬1",
+      answer: "0",
+      hint: "Najpierw nawias: 1 + 0 = 1. Potem negacja: ¬1 = 0. Na końcu iloczyn: 1 · 0 = 0.",
+    },
+    quiz: [
+      {
+        prompt: "Który operator wiąże najsilniej w wyrażeniu bez nawiasów?",
+        options: ["OR", "AND", "NOT", "wszystkie tak samo"],
+        answer: 2,
+        explanation: "Negacja NOT wiąże najsilniej, potem AND, a na końcu OR.",
+      },
+      {
+        prompt: "Czym jest tautologia?",
+        options: ["wyrażeniem zawsze prawdziwym", "wyrażeniem zawsze fałszywym", "wyrażeniem zależnym od zmiennych", "bramką uniwersalną"],
+        answer: 0,
+        explanation: "Tautologia daje 1 dla każdego podstawienia zmiennych.",
+      },
+      {
+        prompt: "Ile wynosi (1 + 0) · ¬1?",
+        options: ["0", "1", "2", "nie da się obliczyć"],
+        answer: 0,
+        explanation: "1 + 0 = 1, ¬1 = 0, a 1 · 0 = 0.",
+      },
+      {
+        prompt: "Jak nazywa się wyrażenie A · ¬A?",
+        options: ["tautologia", "sprzeczność", "zdanie zależne", "alternatywa"],
+        answer: 1,
+        explanation: "A i ¬A nie mogą być jednocześnie prawdziwe — iloczyn zawsze daje 0, więc to sprzeczność.",
+      },
+      {
+        prompt: "W jakiej kolejności wykonujemy działania w logice?",
+        options: ["OR, AND, NOT", "nawiasy, NOT, AND, OR", "AND, OR, NOT", "od lewej do prawej bez reguł"],
+        answer: 1,
+        explanation: "Najpierw nawiasy, potem negacja, następnie AND, a na końcu OR.",
+      },
+    ],
+  },
+  {
+    id: "bramki-podstawowe",
+    num: 3,
     title: "Bramki AND, OR i NOT",
     short: "Symbole, tablice prawdy i zasada działania trzech podstawowych bramek.",
     minutes: 13,
@@ -147,6 +247,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         heading: "Rozpoznawanie bramek",
         paragraphs: [
           "Jeśli na wyjściu pojawia się 0 tylko w jednym wierszu, a w pozostałych 1 — to bramka NAND (dla wejść 1,1). Jeśli 1 tylko w jednym wierszu — AND. Jeśli 1 w trzech z czterech wierszy — NOR, a 0 w trzech — OR. To szybki sposób rozpoznawania bramek po tablicy, bez zaglądania do notatek.",
+          "Zapamiętaj też wyobrażenie z przyciskami: AND to dwa przyciski połączone szeregowo — prąd musi przejść przez oba, więc stan wysoki wymaga dwóch jedynek. OR to przyciski równoległe — wystarczy nacisnąć jeden. Dzięki temu rozróżnienie AND i OR przestaje być abstrakcyjne.",
         ],
       },
     ],
@@ -172,8 +273,8 @@ export const LOGIC_LESSONS: LogicLesson[] = [
       },
     ],
     exercise: {
-      prompt: "Jaka jest wartość A · B, gdy A = 1, a B = 0? Wpisz 0 lub 1.",
-      input: "A · B dla A=1, B=0",
+      prompt: "Bramka AND otrzymuje A = 1 i B = 0. Jaki sygnał pojawi się na wyjściu? Wpisz 0 lub 1.",
+      input: "AND(1, 0)",
       answer: "0",
       hint: "AND daje 1 tylko, gdy oba wejścia są jedynkami. Tutaj jedno jest zerem, więc wynik to 0.",
     },
@@ -206,7 +307,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "bramki-pochodne",
-    num: 3,
+    num: 4,
     title: "NAND, NOR, XOR, XNOR",
     short: "Bramki pochodne, ich tablice prawdy i zastosowania w elektronice.",
     minutes: 14,
@@ -231,10 +332,10 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         ],
       },
       {
-        heading: "Bramki uniwersalne",
+        heading: "Bramki uniwersalne i zastępowanie",
         paragraphs: [
-          "Z bramek NAND można zbudować AND, OR i NOT. NOT to NAND z połączonymi wejściami, AND to NAND z negacją, a OR to dwie negacje i NAND. Dlatego NAND (i analogicznie NOR) nazywa się bramką uniwersalną — wystarczy jeden typ bramki, aby zbudować cały procesor.",
-          "W praktyce układy scalone często zawierają tylko NAND, właśnie dlatego, że produkcja jednego typu bramki jest tańsza. Schematy z NAND są jednak mniej czytelne, więc na zajęciach używa się też bramek podstawowych.",
+          "Z bramek NAND można zbudować AND, OR i NOT. NOT to NAND z połączonymi wejściami: NAND(A, A) = ¬A. AND to dwie bramki NAND: pierwsza liczy ¬(A·B), a druga (z połączonymi wejściami) neguje wynik z powrotem. OR wymaga trzech bramek NAND: negujemy A, negujemy B, a potem łączymy negacje — ¬(¬A·¬B) = A + B z prawa de Morgana.",
+          "Dlatego NAND (i analogicznie NOR) nazywa się bramką uniwersalną — wystarczy jeden typ bramki, aby zbudować cały procesor. W praktyce układy scalone często zawierają tylko NAND, bo produkcja jednego typu jest tańsza. Schematy z NAND są mniej czytelne, więc na zajęciach używa się też bramek podstawowych, ale w narzędziach poniżej zobaczysz oba zapisy.",
         ],
       },
     ],
@@ -300,7 +401,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "tablice-prawdy",
-    num: 4,
+    num: 5,
     title: "Tablice prawdy i wyrażenia",
     short: "Od wyrażenia do kompletnej tablicy prawdy i z powrotem — metodą kolumn pośrednich.",
     minutes: 15,
@@ -318,6 +419,12 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         ],
       },
       {
+        heading: "Tabela jak na kartce",
+        paragraphs: [
+          "Najprostsze ćwiczenie polega na uzupełnieniu tabeli dla NOT A, A AND B oraz A OR B przy tych samych wejściach. Jeśli A = 0 i B = 0, to ¬A = 1, A·B = 0 i A + B = 0. Uzupełnianie kolejnych wierszy pozwala sprawdzić, czy wszystkie reguły są opanowane razem, a nie pojedynczo.",
+        ],
+      },
+      {
         heading: "Z tablicy do wyrażenia",
         paragraphs: [
           "Z tablicy prawdy można zbudować wyrażenie: wybierz wiersze, w których wynik to 1, a dla każdego takiego wiersza utwórz iloczyn zmiennych (zmienna bez negacji, gdy ma wartość 1, a z negacją, gdy 0). Połącz te iloczyny sumą — to postać alternatywno-koniunkcyjna (DNF).",
@@ -325,9 +432,9 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         ],
       },
       {
-        heading: "Uwaga na ∨ i ∧",
+        heading: "Ewaluacja i notacja szkolna",
         paragraphs: [
-          "W notacji szkolnej spotkasz symbole ∧ (oraz), ∨ (lub) i ~ (nie). W tym kursie zapisujemy je jako ·, + i ¬, bo takie oznaczenia ułatwiają rachunki i są zgodne z algebrą Boole’a. Na schematach bramek nie ma to znaczenia — liczy się funkcja.",
+          "Wyrażenie z konkretnymi wartościami ewaluujemy krok po kroku: (1 + 0) · ¬1 → 1 · 0 → 0. W notacji szkolnej spotkasz symbole ∧ (oraz), ∨ (lub) i ~ (nie). W tym kursie zapisujemy je jako ·, + i ¬, bo takie oznaczenia ułatwiają rachunki i są zgodne z algebrą Boole’a. Na schematach bramek nie ma to znaczenia — liczy się funkcja.",
         ],
       },
     ],
@@ -380,7 +487,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "prawa-logiki",
-    num: 5,
+    num: 6,
     title: "Prawa logiki i upraszczanie",
     short: "Prawa de Morgana, rozdzielność i praktyczne skracanie wyrażeń.",
     minutes: 15,
@@ -405,9 +512,10 @@ export const LOGIC_LESSONS: LogicLesson[] = [
         ],
       },
       {
-        heading: "Jak sprawdzić, czy uproszczenie jest poprawne?",
+        heading: "Równoważność, tautologia i sprzeczność",
         paragraphs: [
-          "Najpewniejszy sposób to porównanie tablic prawdy. Jeśli dwie funkcje dają identyczne kolumny wyników dla wszystkich wierszy, są równe — niezależnie od tego, jak wyglądają zapisy. W narzędziu „Oblicz wyrażenie” poniżej wpisz oba wyrażenia i porównaj otrzymane maski hex.",
+          "Uproszczenie jest poprawne, gdy oba wyrażenia dają identyczne kolumny wyników we wszystkich wierszach. Wtedy ich negacja połączona XOR-em jest sprzecznością, a równoważność — tautologią. Właśnie w ten sposób dowodzimy praw logicznych: nie na przykładach, a na pełnej tablicy.",
+          "W narzędziu „Oblicz wyrażenie” poniżej wpisz dwa wyrażenia i porównaj maski hex (np. 0xFFFF i 0x0000). Możesz też sprawdzić tautologie — wyrażenie, którego kolumna wyników to same jedynki, jest prawdziwe zawsze, niezależnie od danych wejściowych.",
         ],
       },
     ],
@@ -472,7 +580,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "od-bramek-do-ukladow",
-    num: 6,
+    num: 7,
     title: "Od bramek do układów",
     short: "Łączenie bramek, obwody kombinacyjne i pełny sumator jako przykład.",
     minutes: 15,
@@ -499,7 +607,8 @@ export const LOGIC_LESSONS: LogicLesson[] = [
       {
         heading: "Praktyka",
         paragraphs: [
-          "W prawdziwym układzie trzeba jeszcze uwzględnić czas propagacji: sygnał przechodzi przez bramki z opóźnieniem. Im więcej bramek po drodze, tym później ustala się wyjście, a więc tym wolniejszy jest procesor. Dlatego projektanci starają się skracać ścieżki i używać wyrażeń uproszczonych.",
+          "Analizując gotowy schemat, zawsze licz bramki od wejść do wyjścia i notuj wartości pośrednie. W układzie złożonym z trzech bramek wystarczy ustalić wyjście pierwszej, potem drugiej i trzeciej — dokładnie tak, jak pokazano to na filmie. Nie zgaduj wyniku całości, bo jeden błąd w środku psuje cały wynik.",
+          "W prawdziwym układzie trzeba jeszcze uwzględnić czas propagacji: sygnał przechodzi przez bramki z opóźnieniem. Im więcej bramek po drodze, tym później ustala się wyjście, a więc tym wolniejszy jest procesor. Dlatego projektanci starają się skracać ścieżki, zastępować bramki i używać wyrażeń uproszczonych.",
         ],
       },
     ],

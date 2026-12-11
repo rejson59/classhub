@@ -10,6 +10,7 @@ for (const width of [320, 768, 1440]) {
       `${ROOT}systemy-liczbowe/`,
       `${ROOT}systemy-liczbowe/binarny-na-dziesietny/`,
       `${ROOT}bramki-logiczne/`,
+      `${ROOT}bramki-logiczne/wyrazenia-i-tautologie/`,
       `${ROOT}bramki-logiczne/bramki-pochodne/`,
     ]) {
       await page.goto(path);
@@ -46,7 +47,7 @@ test("number converter updates every base and reports invalid digits", async ({ 
 
 test("lesson exercise accepts a correct base answer and the quiz unlocks completion", async ({ page }) => {
   await page.goto(`${ROOT}systemy-liczbowe/pozycyjne/`);
-  const exercise = page.locator(".pi-exercise");
+  const exercise = page.locator("#zadanie");
   await exercise.getByLabel(/Odpowiedź w systemie dziesiątkowym/).fill("53");
   await exercise.getByRole("button", { name: "Sprawdź" }).click();
   await expect(exercise.getByText(/Dobrze!/)).toBeVisible();
@@ -96,7 +97,7 @@ test("expression calculator proves de Morgan's law and rejects broken syntax", a
 });
 
 test("truth table explorer builds a DNF from clicked rows", async ({ page }) => {
-  await page.goto(`${ROOT}bramki-logiczne/tablice-prawdy/`);
+  await page.goto(`${ROOT}bramki-logiczne/`);
   const explorer = page.locator(".pi-tool").filter({ hasText: "Zbuduj własną tablicę prawdy" });
   const summary = explorer.locator(".pi-explorer-summary");
   // a·b is on in the rows 0011, 0111, 1011 and 1111 — four of sixteen.
@@ -108,4 +109,42 @@ test("truth table explorer builds a DNF from clicked rows", async ({ page }) => 
   await explorer.getByRole("button", { name: "Reset" }).click();
   expect(await explorer.locator(".pi-truth-toggle.is-one").count()).toBe(4);
   await expect(summary).not.toContainText("¬a·¬b·¬c·¬d");
+});
+
+test("value calculator substitutes A/B/C and evaluates gate names", async ({ page }) => {
+  await page.goto(`${ROOT}bramki-logiczne/wyrazenia-i-tautologie/`);
+  const tool = page.locator(".pi-tool").filter({ hasText: "Podstaw 0 i 1, oblicz wynik" }).first();
+  const input = tool.getByLabel("Wyrażenie logiczne");
+  await expect(input).toHaveValue("A AND B · ¬C");
+  await expect(tool.locator(".pi-result-big strong")).toHaveText("0");
+  await expect(tool.locator(".pi-result-big code")).toHaveText("1 AND 0 · ¬1");
+  await input.fill("NOT (A AND B)");
+  await expect(tool.locator(".pi-result-big strong")).toHaveText("1");
+  await input.fill("A +");
+  await expect(tool.getByRole("alert")).toContainText("brakuje operandu");
+});
+
+test("tautology practice scores answers and explains the mask", async ({ page }) => {
+  await page.goto(`${ROOT}bramki-logiczne/wyrazenia-i-tautologie/`);
+  const tool = page.locator(".pi-tool").filter({ hasText: "Czy to tautologia?" }).first();
+  const check = tool.getByRole("button", { name: "Sprawdź" });
+  await expect(check).toBeDisabled();
+
+  const tautologies = new Set(["a + ¬a", "a + ¬(a · b) + ¬a", "¬(a+b) + a + b"]);
+  const exprs = await tool.locator("fieldset legend").allInnerTexts();
+  for (let i = 0; i < exprs.length; i++) {
+    const isTautology = tautologies.has(exprs[i].trim());
+    await tool.locator(`input[name="tautology-${i}"]`).nth(isTautology ? 0 : 1).check();
+  }
+  await expect(check).toBeEnabled();
+  await check.click();
+  await expect(tool.locator(".pi-quiz-footer")).toContainText("Wynik: 8/8");
+  await expect(tool.getByText("0x0000").first()).toBeVisible();
+});
+
+test("the new lesson is reachable from the chapter outline", async ({ page }) => {
+  await page.goto(`${ROOT}bramki-logiczne/`);
+  await page.getByRole("link", { name: /Wyrażenia logiczne i tautologie/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Wyrażenia logiczne i tautologie/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Zadanie do sprawdzenia" })).toBeVisible();
 });

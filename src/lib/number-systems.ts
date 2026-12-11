@@ -5,6 +5,8 @@ export const BASE_ORDER: Base[] = [2, 8, 10, 16];
 export type BaseInfo = {
   base: Base;
   name: string;
+  /** Locative form used in sentences such as „w systemie dwójkowym”. */
+  inName: string;
   full: string;
   digits: string;
   digitSet: string;
@@ -17,6 +19,7 @@ export const BASE_INFO: Record<Base, BaseInfo> = {
   2: {
     base: 2,
     name: "Dwójkowy",
+    inName: "dwójkowym",
     full: "system dwójkowy (binarny)",
     digits: "0–1",
     digitSet: "0 i 1",
@@ -27,6 +30,7 @@ export const BASE_INFO: Record<Base, BaseInfo> = {
   8: {
     base: 8,
     name: "Ósemkowy",
+    inName: "ósemkowym",
     full: "system ósemkowy (oktalny)",
     digits: "0–7",
     digitSet: "0–7",
@@ -37,6 +41,7 @@ export const BASE_INFO: Record<Base, BaseInfo> = {
   10: {
     base: 10,
     name: "Dziesiątkowy",
+    inName: "dziesiątkowym",
     full: "system dziesiątkowy (decymalny)",
     digits: "0–9",
     digitSet: "0–9",
@@ -47,6 +52,7 @@ export const BASE_INFO: Record<Base, BaseInfo> = {
   16: {
     base: 16,
     name: "Szesnastkowy",
+    inName: "szesnastkowym",
     full: "system szesnastkowy (heksadecymalny)",
     digits: "0–9, A–F",
     digitSet: "0–9 oraz A–F",
@@ -262,7 +268,7 @@ export function conversionSteps(input: string, from: Base, to: Base): string[] {
   if (value === null) return [];
   const canonical = toBase(value, from);
   const target = toBase(value, to);
-  if (from === to) return [`Liczba jest już w systemie ${BASE_INFO[to].name.toLowerCase()}: ${baseLabel(target, to)}.`];
+  if (from === to) return [`Liczba jest już w systemie ${BASE_INFO[to].inName}: ${baseLabel(target, to)}.`];
 
   if (from === 2 && to === 16) return groupingSteps(canonical, 4, 16);
   if (from === 2 && to === 8) return groupingSteps(canonical, 3, 8);

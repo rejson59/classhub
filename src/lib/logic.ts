@@ -430,3 +430,129 @@ export function isLogicAnswerCorrect(input: string, expected: string): boolean {
     return cleanInput.toLowerCase() === cleanExpected.toLowerCase();
   }
 }
+
+/* ───────────────── Expression evaluation and tautologies ───────────────── */
+
+/** Renames the logic connectives to the operators the parser understands. */
+function normalizeConnectives(input: string): string {
+  return input
+    .replace(/[∧&]|&&|\*/g, "·")
+    .replace(/[∨|]|\|\|/g, "+")
+    .replace(/[~!]/g, "¬")
+    .replace(/⊕|\^/g, "⊕")
+    .replace(/[′']/g, "¬");
+}
+
+/**
+ * Evaluates an expression written with concrete 0/1 values.
+ * Accepts ∧ ∨ ¬ as well as · + ¬, so school notation works out of the box.
+ */
+export function evaluateExpression(input: string): 0 | 1 {
+  const text = normalizeConnectives(input).replace(/\s+/g, "");
+  if (!text) throw new SyntaxError("Wpisz wyrażenie, np. 1 · (0 + 1).");
+  if (!/^[01()·+⊕¬]+$/.test(text)) {
+    throw new SyntaxError("Wyrażenie z wartościami może zawierać tylko 0, 1, nawiasy oraz operatory · + ⊕ ¬.");
+  }
+  const mask = parseExpression(text);
+  // Constants only: every row must agree, otherwise the syntax is ambiguous.
+  const rows = maskToRows(mask);
+  if (rows.every(Boolean)) return 1;
+  if (rows.every((value) => !value)) return 0;
+  throw new SyntaxError("Nie udało się jednoznacznie obliczyć wyrażenia — sprawdź nawiasy.");
+}
+
+export type TautologyQuestion = {
+  expression: string;
+  isTautology: boolean;
+  explanation: string;
+};
+
+/**
+ * Checks whether the expression is true for every assignment of its variables.
+ * For an expression with concrete 0/1 values it simply evaluates it.
+ */
+export function classifyExpression(input: string): "tautology" | "contradiction" | "contingent" {
+  const mask = parseExpression(input);
+  if (mask === FULL_MASK) return "tautology";
+  if (mask === 0) return "contradiction";
+  return "contingent";
+}
+
+export const TAUTOLOGY_QUESTIONS: TautologyQuestion[] = [
+  {
+    expression: "a + ¬a",
+    isTautology: true,
+    explanation: "Zmienna jest albo prawdziwa, albo fałszywa — suma logiczna zawsze daje 1.",
+  },
+  {
+    expression: "a · ¬a",
+    isTautology: false,
+    explanation: "Zmienna nie może być jednocześnie prawdziwa i fałszywa — iloczyn zawsze daje 0 (sprzeczność).",
+  },
+  {
+    expression: "a · b",
+    isTautology: false,
+    explanation: "Dla a = 1 i b = 0 wynik to 0, więc to nie tautologia.",
+  },
+  {
+    expression: "¬(a · b) ⊕ (¬a + ¬b)",
+    isTautology: false,
+    explanation: "Z prawa de Morgana obie strony są równe, więc ich XOR zawsze daje 0 — to sprzeczność, nie tautologia.",
+  },
+  {
+    expression: "a + ¬(a · b) + ¬a",
+    isTautology: true,
+    explanation: "a + ¬a daje 1, a OR z jedynką daje 1 niezależnie od b.",
+  },
+  {
+    expression: "¬(a + b) + a + b",
+    isTautology: true,
+    explanation: "Wyrażenie x + ¬x z x = a + b jest zawsze prawdziwe.",
+  },
+  {
+    expression: "¬a · b + a",
+    isTautology: false,
+    explanation: "Dla a = 0 i b = 0 wynik to 0 — nie każdy wiersz daje 1.",
+  },
+  {
+    expression: "a ⊕ a",
+    isTautology: false,
+    explanation: "XOR dwóch takich samych wartości to zawsze 0 — to sprzeczność.",
+  },
+];
+
+const GATE_WORDS = /\b(XNOR|NAND|NOR|XOR|AND|OR|NOT)\b/gi;
+
+/**
+ * Evaluates an expression written both with gate names (AND, NOT, NAND…) and
+ * with symbols. Names are converted to operators first; NAND(x, y), NOR(x, y)
+ * and XNOR(x, y) become the matching negated expression. Only 0/1 allowed.
+ */
+export function evaluateSchool(expression: string): 0 | 1 {
+  // Rename XNOR before XOR so the XOR rule cannot eat it.
+  let text = expression.replace(/XNOR/gi, "@XNOR@");
+  text = text.replace(GATE_WORDS, (word) => {
+    const upper = word.toUpperCase();
+    if (upper === "XOR") return "⊕";
+    if (upper === "AND") return "·";
+    if (upper === "OR") return "+";
+    if (upper === "NOT") return "¬";
+    return upper;
+  });
+  text = text.replace(/@XNOR@/g, "XNOR");
+  text = text.replace(/\s+/g, "");
+  // XNOR first: the NOR rule would otherwise match the tail of "XNOR".
+  // XNOR(a, b) = a·b + ¬a·¬b (równość wejść). Only 0/1 operands are allowed here.
+  text = text.replace(/XNOR\(([^,()]+),([^,()]+)\)/g, "(($1·$2)+(¬$1·¬$2))");
+  // Gate calls with two arguments, e.g. NAND(1, 0).
+  text = text.replace(/NAND\(([^,()]+),([^,()]+)\)/g, "¬($1·$2)");
+  text = text.replace(/NOR\(([^,()]+),([^,()]+)\)/g, "¬($1+$2)");
+  // Infix gate names between values, e.g. 1 NAND 0 (XNOR before NOR).
+  text = text.replace(/([01])XNOR([01])/g, "(($1·$2)+(¬$1·¬$2))");
+  text = text.replace(/([01])NAND([01])/g, "¬($1·$2)");
+  text = text.replace(/([01])NOR([01])/g, "¬($1+$2)");
+  if (/NAND|NOR|XNOR/.test(text)) {
+    throw new SyntaxError("Bramkę złożoną zapisz jako NAZWA(a, b), np. NAND(1, 0).");
+  }
+  return evaluateExpression(text);
+}

@@ -7,8 +7,10 @@ import {
   CheckCircle2,
   CircuitBoard,
   Clock3,
+  ExternalLink,
   Info,
   ListChecks,
+  PlayCircle,
   Sparkles,
   Table2,
 } from "lucide-react";
@@ -71,7 +73,7 @@ export default function LogicChapter() {
             <div>
               <p className="pi-eyebrow">Co znajdziesz w środku</p>
               <h2 id="logic-outline-title">Plan rozdziału</h2>
-              <p className="muted">Sześć lekcji: od wartości logicznych, przez wszystkie bramki, po budowę układów.</p>
+              <p className="muted">Siedem lekcji: wyrażenia i tautologie, wszystkie bramki, budowa układów i zastępowanie bramek.</p>
             </div>
             {ready && (
               <span className="pi-path-count">{completed.length}/{LOGIC_LESSONS.length}</span>
@@ -110,6 +112,37 @@ export default function LogicChapter() {
             <CircuitSimulator circuitId="sumator" />
             <TruthTableExplorer />
             <ExpressionCalculator />
+          </div>
+        </section>
+
+        <section className="pi-films card" aria-labelledby="logic-films-title">
+          <div className="pi-films-head">
+            <div>
+              <p className="pi-eyebrow"><PlayCircle size={15} aria-hidden="true" /> Materiały z lekcji</p>
+              <h2 id="logic-films-title">Dwa filmy do tego rozdziału</h2>
+              <p className="muted">
+                Najpierw obejrzyj wyjaśnienie wyrażeń logicznych, a potem budowę i zastępowanie bramek. Lekcje poniżej
+                rozwijają dokładnie te przykłady.
+              </p>
+            </div>
+          </div>
+          <div className="pi-films-list">
+            <a className="pi-film" href="https://www.youtube.com/watch?v=sENQKBT1CEQ" target="_blank" rel="noreferrer">
+              <span className="pi-film-num">21</span>
+              <span className="pi-film-main">
+                <strong>Logika, wyrażenia logiczne, tautologie</strong>
+                <span className="muted">Wartościowanie wyrażeń, kolejność działań i sprawdzanie tautologii.</span>
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <a className="pi-film" href="https://www.youtube.com/watch?v=kK_6p4C8Fpo" target="_blank" rel="noreferrer">
+              <span className="pi-film-num">24</span>
+              <span className="pi-film-main">
+                <strong>Bramki logiczne</strong>
+                <span className="muted">AND, OR, NOT i bramki pochodne, układy z trzech bramek i zastępowanie bramek.</span>
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
           </div>
         </section>
 

@@ -879,6 +879,17 @@ main { min-width: 0; }
 .pi-outline-time { display: inline-flex; align-items: center; gap: .3rem; color: var(--muted); font-size: .78rem; font-weight: 700; white-space: nowrap; }
 .pi-tools-grid { display: grid; gap: 1rem; }
 .pi-tools-split { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.pi-films { display: grid; gap: 1rem; margin-top: 3rem; padding: clamp(1.2rem, 3vw, 1.8rem); }
+.pi-films h2 { margin-top: .3rem; font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; }
+.pi-films-head p.muted { margin-top: .35rem; max-width: 46rem; line-height: 1.55; }
+.pi-films-list { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.pi-film { display: flex; align-items: center; gap: .85rem; min-height: 74px; padding: .85rem 1rem; border: 1.5px solid color-mix(in srgb, var(--line) 32%, transparent); border-radius: 13px; background: var(--card); transition: border-color .15s ease, transform .15s ease; }
+.pi-film:hover { border-color: var(--pi-accent); transform: translateY(-1px); }
+.pi-film-num { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--pi-accent); color: var(--pi-accent); font-weight: 900; }
+.pi-film-main { display: grid; flex: 1; min-width: 0; gap: .12rem; }
+.pi-film-main strong { font-weight: 800; }
+.pi-film-main .muted { font-size: .82rem; line-height: 1.45; }
+.pi-film > svg { flex-shrink: 0; color: var(--muted); }
 .pi-chapter-tips { display: grid; gap: .8rem; margin-top: 3.5rem; padding: clamp(1.2rem, 3vw, 1.8rem); }
 .pi-chapter-tips h2 { margin-top: .3rem; font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; }
 .pi-chapter-tips ul { display: grid; gap: .55rem; }
@@ -1029,6 +1040,41 @@ main { min-width: 0; }
 .pi-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .8rem; padding: .65rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--pi-accent) 8%, var(--card)); font-size: .86rem; line-height: 1.5; }
 .pi-verdict.is-good { background: color-mix(in srgb, var(--good) 12%, var(--card)); }
 .pi-mask { margin-top: .4rem; padding: .5rem .6rem; border-radius: 8px; background: var(--card2); font-size: .85rem; overflow-wrap: anywhere; }
+
+.pi-result-big { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .9rem; padding: .9rem 1rem; border-radius: 13px; background: var(--card2); }
+.pi-result-big > span { color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.pi-result-big > strong { display: grid; place-items: center; min-width: 56px; height: 52px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 1.6rem; }
+.pi-result-big > strong.is-one { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.pi-result-big > strong.is-zero { color: var(--muted); }
+.pi-result-big > code { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .82rem; overflow-wrap: anywhere; }
+.pi-examples-inline { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: .6rem; font-size: .82rem; }
+.pi-detective-samples { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.pi-sample { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1.5px solid color-mix(in srgb, var(--line) 40%, transparent); border-radius: 11px; background: var(--card2); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9rem; font-weight: 700; }
+.pi-sample strong { color: var(--pi-accent); }
+.pi-sample-arrow { color: var(--muted); font-weight: 900; }
+.pi-detective-options { display: flex; flex-wrap: wrap; gap: .45rem; }
+.pi-detective-option { min-height: 44px; padding: .35rem .45rem; border: 2px solid color-mix(in srgb, var(--line) 35%, transparent); border-radius: 12px; background: var(--card); cursor: pointer; }
+.pi-detective-option .pi-gate-chip { --gate: var(--muted); background: var(--card2); border-color: transparent; }
+.pi-detective-option:hover:not(:disabled) { border-color: var(--pi-accent); }
+.pi-detective-option.is-selected { border-color: var(--pi-accent); background: color-mix(in srgb, var(--pi-accent) 9%, var(--card)); }
+.pi-detective-option.is-correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--card)); }
+.pi-detective-option.is-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--card)); }
+.pi-detective-option:disabled { cursor: default; }
+.pi-greenhouse { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: .9rem; }
+.pi-greenhouse-gate { display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .8rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85rem; font-weight: 700; }
+.pi-greenhouse-gate.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.pi-tautology-list { display: grid; gap: .7rem; margin-top: .3rem; }
+.pi-tautology-item { min-width: 0; padding: .85rem .95rem; border: 1px solid color-mix(in srgb, var(--line) 28%, transparent); border-radius: 13px; }
+.pi-tautology-item legend { padding: 0 .35rem; font-weight: 800; }
+.pi-tautology-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.pi-tautology-options .pi-option { min-height: 44px; }
+.pi-tautology-options .pi-option.is-correct > strong, .pi-explanation > strong { color: var(--ink); }
+.pi-nand-list, .pi-sequence-list { display: grid; gap: .5rem; }
+.pi-sequence-list { padding-left: 1.2rem; list-style: decimal; font-size: .9rem; }
+@media (max-width: 640px) {
+  .pi-tautology-options { grid-template-columns: 1fr; }
+  .pi-result-big > code { width: 100%; }
+}
 
 /* lesson */
 .pi-lesson-page { --pi-accent: var(--subject-informatics); }

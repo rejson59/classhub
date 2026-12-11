@@ -11,7 +11,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { BASE_INFO, parseInBase, type Base } from "@/lib/number-systems";
+import { BASE_INFO, baseLabel, parseInBase, type Base } from "@/lib/number-systems";
 import { isLogicAnswerCorrect } from "@/lib/logic";
 
 export type LessonShell = {
@@ -120,11 +120,11 @@ export function NumberExercise({
     <ExerciseShell
       prompt={exercise.prompt}
       badge={`${BASE_INFO[from].name} → ${BASE_INFO[to].name}`}
-      expectedLabel={`Odpowiedź w systemie ${BASE_INFO[to].name.toLowerCase()} (baza ${to})`}
+      expectedLabel={`Odpowiedź w systemie ${BASE_INFO[to].inName} (baza ${to})`}
       expectedHint="Wpisz wynik bez jednostek ani indeksów. Litery szesnastkowe A–F możesz pisać wielką lub małą literą."
       inputMode={to === 16 ? "text" : "numeric"}
       check={check}
-      solution={`${answer}${BASE_INFO[to].sub}${to === 10 ? ` (${answer})` : ""}`}
+      solution={`${baseLabel(answer, to)}${to === 10 ? ` (${answer})` : ""}`}
       hint={exercise.hint}
     />
   );

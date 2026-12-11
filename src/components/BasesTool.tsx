@@ -72,7 +72,7 @@ export function BaseConverter() {
       </div>
       <p id="converter-status" className="pi-status" aria-live="polite">
         {!input.trim() && "Wpisz liczbę, aby zobaczyć wynik."}
-        {invalid !== null && `Cyfra „${invalid}” nie istnieje w systemie ${BASE_INFO[from].name.toLowerCase()} (dozwolone: ${BASE_INFO[from].digitSet}).`}
+        {invalid !== null && `Cyfra „${invalid}” nie istnieje w systemie ${BASE_INFO[from].inName} (dozwolone: ${BASE_INFO[from].digitSet}).`}
         {results && value !== null && `Wartość dziesiątkowa: ${value}. Zakres wyniku: 0–255.`}
       </p>
       <div className="pi-result-grid" aria-live="polite">
@@ -144,7 +144,7 @@ export function PlaceValueTable() {
         <p className="pi-status" role="status">
           {digits.length === 0
             ? "Wpisz co najmniej jedną cyfrę."
-            : `„${invalid ?? input}” nie jest poprawną liczbą w systemie ${BASE_INFO[from].name.toLowerCase()}. Dozwolone cyfry: ${BASE_INFO[from].digitSet}.`}
+            : `„${invalid ?? input}” nie jest poprawną liczbą w systemie ${BASE_INFO[from].inName}. Dozwolone cyfry: ${BASE_INFO[from].digitSet}.`}
         </p>
       ) : (
         <>

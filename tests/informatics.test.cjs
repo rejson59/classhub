@@ -171,9 +171,52 @@ test("circuits compute real adder arithmetic and the alarm truth table", () => {
   }
 });
 
+test("expressions with concrete values evaluate with logical precedence", () => {
+  assert.equal(logic.evaluateExpression("1 · (0 + 1)"), 1);
+  assert.equal(logic.evaluateExpression("1 ∧ 0"), 0);
+  assert.equal(logic.evaluateExpression("¬(1 · 1)"), 0);
+  assert.equal(logic.evaluateExpression("0 ∨ 1"), 1);
+  assert.throws(() => logic.evaluateExpression("A + 1"), /tylko 0, 1/);
+  assert.equal(logic.classifyExpression("a + ¬a"), "tautology");
+  assert.equal(logic.classifyExpression("a · ¬a"), "contradiction");
+  assert.equal(logic.classifyExpression("a · b"), "contingent");
+  for (const question of logic.TAUTOLOGY_QUESTIONS) {
+    const result = logic.classifyExpression(question.expression);
+    assert.equal(result === "tautology", question.isTautology, question.expression);
+  }
+});
+
+test("school gate names evaluate correctly for all six gates", () => {
+  const cases = {
+    "1 AND 0": 0,
+    "1 AND 1": 1,
+    "1 OR 0": 1,
+    "NOT 1": 0,
+    "1 XOR 1": 0,
+    "1 XOR 0": 1,
+    "NAND(1, 1)": 0,
+    "NAND(0, 1)": 1,
+    "NOR(0, 0)": 1,
+    "NOR(1, 0)": 0,
+    "XNOR(1, 1)": 1,
+    "XNOR(1, 0)": 0,
+    "NOT (1 AND 0)": 1,
+    "1 NAND 0": 1,
+  };
+  for (const [expression, expected] of Object.entries(cases)) {
+    assert.equal(logic.evaluateSchool(expression), expected, expression);
+  }
+  assert.throws(() => logic.evaluateSchool("A AND B"), /tylko 0, 1/);
+});
+
+test("logic and number lessons are numbered in display order", () => {
+  logicCourse.LOGIC_LESSONS.forEach((lesson, index) => assert.equal(lesson.num, index + 1, lesson.id));
+  course.NUMBER_LESSONS.forEach((lesson, index) => assert.equal(lesson.num, index + 1, lesson.id));
+});
+
 test("every logic lesson passes its own exercise and quiz", () => {
-  assert.equal(logicCourse.LOGIC_LESSONS.length, 6);
-  assert.equal(new Set(logicCourse.LOGIC_LESSONS.map((lesson) => lesson.id)).size, 6);
+  assert.equal(logicCourse.LOGIC_LESSONS.length, 7);
+  assert.equal(new Set(logicCourse.LOGIC_LESSONS.map((lesson) => lesson.id)).size, 7);
   for (const lesson of logicCourse.LOGIC_LESSONS) {
     assert.ok(lesson.goals.length >= 3 && lesson.sections.length >= 3);
     assert.ok(lesson.examples.length >= 2);
