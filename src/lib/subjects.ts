@@ -1,4 +1,4 @@
-import { Calculator, Code2, Languages, type LucideIcon } from "lucide-react";
+import { Binary, Calculator, Code2, Languages, type LucideIcon } from "lucide-react";
 
 export type Subject = {
   id: string;
@@ -32,6 +32,16 @@ export const SUBJECTS: Subject[] = [
     href: "/niemiecki",
     icon: Languages,
     color: "var(--subject-language)",
+  },
+  {
+    id: "podstawy-informatyki",
+    title: "Podstawy informatyki",
+    category: "Informatyka",
+    description: "Jak komputer liczy i jak podejmuje decyzje — systemy liczbowe i bramki logiczne.",
+    detail: "2 rozdziały · 12 lekcji · interaktywne narzędzia",
+    href: "/podstawy-informatyki",
+    icon: Binary,
+    color: "var(--subject-informatics)",
   },
   {
     id: "php",

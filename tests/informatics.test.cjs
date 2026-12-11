@@ -1,0 +1,193 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+
+function loadTs(path) {
+  const js = ts.transpileModule(fs.readFileSync(path, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  const loaded = { exports: {} };
+  new Function("exports", "module", js)(loaded.exports, loaded);
+  return loaded.exports;
+}
+
+const bases = loadTs("src/lib/number-systems.ts");
+const course = loadTs("src/lib/number-systems-course.ts");
+const logic = loadTs("src/lib/logic.ts");
+const logicCourse = loadTs("src/lib/logic-course.ts");
+
+test("every conversion round-trips in all base pairs and matches positional expansion", () => {
+  const values = [0, 1, 2, 7, 8, 9, 10, 15, 16, 44, 53, 100, 255, 256, 1024, 4095, 65535];
+  for (const value of values) {
+    for (const base of bases.BASE_ORDER) {
+      const text = bases.toBase(value, base);
+      assert.equal(bases.parseInBase(text, base), value, `${value} in base ${base}`);
+      for (const target of bases.BASE_ORDER) {
+        const converted = bases.convertBase(text, base, target);
+        assert.equal(bases.parseInBase(converted, target), value, `${text}(${base}) -> base ${target}`);
+      }
+      const places = bases.placeDigits(text, base);
+      assert.equal(
+        places.reduce((sum, place) => sum + place.product, 0),
+        value,
+      );
+    }
+  }
+});
+
+test("input parsing accepts prefixes, spaces, lowercase hex and rejects invalid digits", () => {
+  assert.equal(bases.parseInBase("0b1011", 2), 11);
+  assert.equal(bases.parseInBase("0xFF", 16), 255);
+  assert.equal(bases.parseInBase("0o17", 8), 15);
+  assert.equal(bases.parseInBase("1 011 011", 2), 91);
+  assert.equal(bases.parseInBase("2af", 16), 687);
+  assert.equal(bases.parseInBase("102", 2), null);
+  assert.equal(bases.parseInBase("89", 8), null);
+  assert.equal(bases.parseInBase("A1", 10), null);
+  assert.equal(bases.findInvalidDigit("102", 2), "2");
+  assert.equal(bases.isAnswerCorrect(" 0x2aF ", "2AF", 16), true);
+  assert.equal(bases.isAnswerCorrect("42", "2A", 16), false);
+});
+
+test("division and grouping helpers produce classroom-ready steps", () => {
+  assert.deepEqual(
+    bases.divisionSteps(13, 2).map((row) => row.digit),
+    ["1", "0", "1", "1"],
+  );
+  assert.equal(bases.convertBase("13", 10, 2), "1101");
+  assert.deepEqual(bases.groupDigits("11001", 4), {
+    padded: "00011001",
+    groups: ["0001", "1001"],
+  });
+  assert.deepEqual(bases.groupDigits("101101", 3), { padded: "101101", groups: ["101", "101"] });
+  assert.equal(bases.convertBase("11001", 2, 16), "19");
+  assert.equal(bases.convertBase("101101", 2, 8), "55");
+  assert.equal(bases.placeExpansion("1011", 2), "1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 11");
+  assert.ok(bases.conversionSteps("2AF", 16, 10).length >= 2);
+  assert.ok(bases.conversionSteps("101101", 2, 16)[0].includes("grupy po 4"));
+});
+
+test("every number lesson has a self-checking exercise and a valid quiz", () => {
+  assert.equal(course.NUMBER_LESSONS.length, 6);
+  assert.equal(new Set(course.NUMBER_LESSONS.map((lesson) => lesson.id)).size, 6);
+  for (const lesson of course.NUMBER_LESSONS) {
+    assert.ok(lesson.goals.length >= 3 && lesson.sections.length >= 3);
+    assert.ok(lesson.examples.length >= 3);
+    const { input, answer, from, to } = lesson.exercise;
+    assert.equal(bases.convertBase(input, from, to), answer, lesson.id);
+    assert.equal(bases.parseInBase(answer, to) !== null, true);
+    assert.ok(lesson.exercise.hint && lesson.exercise.prompt);
+    for (const example of lesson.examples) {
+      assert.equal(bases.parseInBase(example.binary, 2), example.decimal);
+      assert.equal(bases.parseInBase(example.octal, 8), example.decimal);
+      assert.equal(bases.parseInBase(example.hex, 16), example.decimal);
+    }
+    assert.ok(lesson.quiz.length >= 4);
+    for (const question of lesson.quiz) {
+      assert.ok(question.answer >= 0 && question.answer < question.options.length);
+      assert.equal(new Set(question.options).size, question.options.length);
+      assert.ok(question.explanation);
+    }
+  }
+  assert.equal(course.NUMBER_PROGRESS_KEY.includes("number"), true);
+});
+
+test("all logic gates follow their truth tables", () => {
+  const expected = {
+    AND: "0001",
+    OR: "0111",
+    NOT: "1100",
+    NAND: "1110",
+    NOR: "1000",
+    XOR: "0110",
+    XNOR: "1001",
+  };
+  for (const gate of logic.GATES) {
+    const bits = [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+    ]
+      .map(([a, b]) => logic.evalGate(gate.kind, a, b))
+      .join("");
+    assert.equal(bits, expected[gate.kind], gate.kind);
+    assert.ok(gate.name && gate.rule && gate.expression);
+  }
+});
+
+test("the expression parser respects precedence, brackets and de Morgan's laws", () => {
+  const hex = (input) => logic.maskToHex(logic.parseExpression(input));
+  assert.equal(hex("a+b·c"), hex("a + (b·c)"));
+  assert.equal(hex("(a+b)·c"), hex("(a + b) c"));
+  assert.equal(hex("¬(a·b)"), hex("¬a + ¬b"));
+  assert.equal(hex("¬(a+b)"), hex("¬a·¬b"));
+  assert.equal(hex("a+a·b"), hex("a"));
+  assert.equal(hex("¬¬(a+b)"), hex("a+b"));
+  assert.equal(hex("ab + a¬b"), hex("a"));
+  assert.equal(hex("a ∧ b"), hex("a·b"));
+  assert.equal(hex("~a | b"), hex("¬a + b"));
+  assert.equal(hex("a^b"), hex("a⊕b"));
+  assert.equal(hex("a + ¬a"), "0xFFFF");
+  assert.equal(hex("a · ¬a"), "0x0000");
+  assert.throws(() => logic.parseExpression("a +"), /operandu/);
+  assert.throws(() => logic.parseExpression("(a + b"), /nawiasu/);
+  assert.throws(() => logic.parseExpression("a + e"), /Nieznany znak/);
+  assert.equal(
+    logic.canonicalSop(logic.parseExpression("a·b")),
+    "a·b·¬c·¬d + a·b·¬c·d + a·b·c·¬d + a·b·c·d",
+  );
+  assert.equal(logic.canonicalSop(logic.FULL_MASK), "1");
+  assert.equal(logic.canonicalSop(0), "0");
+});
+
+test("truth rows shrink to the variables actually used", () => {
+  const mask = logic.parseExpression("a·c");
+  const rows = logic.truthRowsForMask(mask, ["a", "c"]);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.map((row) => row.value), [0, 0, 0, 1]);
+  assert.deepEqual(logic.variablesInExpression("¬b + d"), ["b", "d"]);
+  assert.equal(logic.isLogicAnswerCorrect("1", "1"), true);
+  assert.equal(logic.isLogicAnswerCorrect("0", "1"), false);
+  assert.equal(logic.isLogicAnswerCorrect("a", "A"), true);
+  assert.equal(logic.isLogicAnswerCorrect("a·(a+b)", "a"), true);
+});
+
+test("circuits compute real adder arithmetic and the alarm truth table", () => {
+  const adder = logic.CIRCUITS.find((circuit) => circuit.id === "sumator");
+  for (const a of [0, 1]) {
+    for (const b of [0, 1]) {
+      for (const cin of [0, 1]) {
+        const row = logic.simulateCircuit(adder, { a, b, cin });
+        assert.equal(row.outputs.cout * 2 + row.outputs.s, a + b + cin);
+      }
+    }
+  }
+  const alarm = logic.CIRCUITS.find((circuit) => circuit.id === "alarm");
+  for (const row of logic.circuitTruthTable(alarm)) {
+    const anyPair = (row.inputs.a && row.inputs.b) || (row.inputs.c && row.inputs.d);
+    assert.equal(row.outputs.y, anyPair ? 0 : 1);
+  }
+});
+
+test("every logic lesson passes its own exercise and quiz", () => {
+  assert.equal(logicCourse.LOGIC_LESSONS.length, 6);
+  assert.equal(new Set(logicCourse.LOGIC_LESSONS.map((lesson) => lesson.id)).size, 6);
+  for (const lesson of logicCourse.LOGIC_LESSONS) {
+    assert.ok(lesson.goals.length >= 3 && lesson.sections.length >= 3);
+    assert.ok(lesson.examples.length >= 2);
+    assert.equal(logic.isLogicAnswerCorrect(lesson.exercise.answer, lesson.exercise.answer), true);
+    assert.ok(lesson.quiz.length >= 4);
+    for (const question of lesson.quiz) {
+      assert.ok(question.answer >= 0 && question.answer < question.options.length);
+      assert.equal(new Set(question.options).size, question.options.length);
+      assert.ok(question.explanation);
+    }
+    if (lesson.gates) {
+      for (const gate of lesson.gates) assert.ok(logic.GATE_MAP[gate]);
+    }
+    if (lesson.circuit) assert.ok(logic.CIRCUITS.some((circuit) => circuit.id === lesson.circuit));
+  }
+  assert.ok(logicCourse.LOGIC_PROGRESS_KEY.includes("logic"));
+});
