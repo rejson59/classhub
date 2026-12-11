@@ -1,10 +1,23 @@
 # ClassHub
 
-Statyczna platforma do nauki PHP i niemieckiego (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
+Statyczna platforma do nauki matematyki, niemieckiego, podstaw informatyki i PHP (lekcje, fiszki, ćwiczenia, słabe punkty i podsumowanie postępów), zbudowana z Next.js i eksportowana do GitHub Pages.
 
 ## Przedmioty
 
-Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do własnej ścieżki: `/niemiecki/` zawiera tematy i statystyki niemieckiego, a `/php/` — kurs programowania. Dotychczasowe adresy lekcji, fiszek i quizów pozostają bez zmian. Listę można rozwijać, dodając gotową stronę i wpis w `src/lib/subjects.ts`.
+Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do własnej ścieżki: `/matematyka/` to powtórka przed sprawdzianem, `/niemiecki/` zawiera tematy i statystyki niemieckiego, `/podstawy-informatyki/` — dwa rozdziały informatyki, a `/php/` — kurs programowania. Dotychczasowe adresy lekcji, fiszek i quizów pozostają bez zmian. Listę można rozwijać, dodając gotową stronę i wpis w `src/lib/subjects.ts`.
+
+## Podstawy informatyki
+
+Przedmiot ma dokładnie dwa rozdziały, z których każdy prowadzi własną ścieżkę i ma osobny klucz postępu w przeglądarce:
+
+- **Rozdział 1 — Systemy liczbowe:** `/podstawy-informatyki/systemy-liczbowe/` — 6 lekcji (systemy pozycyjne, dwójkowy ↔ dziesiątkowy, ósemkowy i szesnastkowy, grupy bitów, potęgi i prefiksy KiB/MiB).
+- **Rozdział 2 — Bramki logiczne:** `/podstawy-informatyki/bramki-logiczne/` — 6 lekcji (bity i prawda, AND/OR/NOT, NAND/NOR/XOR/XNOR, tablice prawdy, prawa de Morgana, układy i sumator pełny).
+
+Treść i quizy rozdziałów znajdują się w `src/lib/number-systems-course.ts` oraz `src/lib/logic-course.ts`. Obliczenia są w `src/lib/number-systems.ts` (zamiany podstaw, dzielenie z resztą, grupowanie bitów) i `src/lib/logic.ts` (bramki, symulacja układów, parser wyrażeń na 16-wierszowe maski). Interaktywne narzędzia to `BaseConverter`, `PlaceValueTable`, `NibbleLookup`, `KeyNumbers` (`src/components/BasesTool.tsx`), `GateTable`, `CircuitSimulator`, `TruthTableExplorer` i `ExpressionCalculator` (`src/components/LogicTools.tsx`).
+
+Każda lekcja ma cele, wyjaśnienia, tabelę przykładów lub przykłady krok po kroku, zadanie sprawdzane lokalnie (akceptuje wielkość liter, przedrostki `0b`/`0o`/`0x` i spacje) oraz quiz wymagający kompletu punktów. Zaliczona lekcja zapisuje się w `classhub-pi-number-systems-v1` lub `classhub-pi-logic-gates-v1`. Postęp jest lokalny, niezależny od konta i Supabase. Wszystkie 12 lekcji jest prerenderowanych statycznie (`generateStaticParams`), a szerokość stron sprawdzają testy Playwright.
+
+Testy jednostkowe nowych modułów: `tests/informatics.test.cjs` — weryfikują pełne tablice prawdy bramek, dodawanie sumatora, prawa de Morgana, poprawność każdego przykładu liczbowego i każdego zadania oraz quizu.
 
 ## Konta i zapis postępów
 
