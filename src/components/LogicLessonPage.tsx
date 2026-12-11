@@ -2,7 +2,7 @@
 
 import { LOGIC_LESSONS, LOGIC_PROGRESS_KEY, type LogicLesson } from "@/lib/logic-course";
 import { useLessonProgress } from "@/lib/progress";
-import { CircuitSimulator, ExpressionCalculator, GateTable } from "./LogicTools";
+import { ExpressionCalculator, GateTable } from "./LogicTools";
 import { GateDetective, GreenhouseDesigner, NandBuilder, SequenceExercise, TautologyPractice, ValueCalculator } from "./LogicBasicsTools";
 import { LogicLessonView } from "./InformaticsLesson";
 
@@ -23,20 +23,21 @@ function LessonTools({ lessonId }: { lessonId: string }) {
         </div>
       );
     case "bramki-podstawowe":
+      // The three basic gates already have their tables in "Bramki z tej lekcji".
       return (
         <div className="pi-tools-grid">
-          <GateTable title="Tablice prawdy trzech bramek" />
           <SequenceExercise />
           <GateDetective />
           <ValueCalculator />
         </div>
       );
     case "bramki-pochodne":
+      // NAND, NOR, XOR and XNOR tables are already rendered above for this lesson.
       return (
         <div className="pi-tools-grid">
           <NandBuilder />
-          <GateTable title="Bramki NAND, NOR, XOR i XNOR" />
           <GateDetective />
+          <SequenceExercise />
         </div>
       );
     case "tablice-prawdy":
@@ -47,9 +48,9 @@ function LessonTools({ lessonId }: { lessonId: string }) {
         </div>
       );
     case "od-bramek-do-ukladow":
+      // The adder is already rendered from lesson.circuit above, so only add the mini-project.
       return (
         <div className="pi-tools-grid">
-          <CircuitSimulator circuitId="sumator" />
           <GreenhouseDesigner />
         </div>
       );
