@@ -130,10 +130,10 @@ test("tautology practice scores answers and explains the mask", async ({ page })
   const check = tool.getByRole("button", { name: "Sprawdź" });
   await expect(check).toBeDisabled();
 
-  const tautologies = new Set(["a + ¬a", "a + ¬(a · b) + ¬a", "¬(a+b) + a + b"]);
+  const tautologies = new Set(["a+¬a", "a+¬(a·b)+¬a", "¬(a+b)+a+b"]);
   const exprs = await tool.locator("fieldset legend").allInnerTexts();
   for (let i = 0; i < exprs.length; i++) {
-    const isTautology = tautologies.has(exprs[i].trim());
+    const isTautology = tautologies.has(exprs[i].replace(/\s+/g, "").trim());
     await tool.locator(`input[name="tautology-${i}"]`).nth(isTautology ? 0 : 1).check();
   }
   await expect(check).toBeEnabled();
