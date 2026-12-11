@@ -256,12 +256,15 @@ export function LogicLessonView({ lesson, meta }: { lesson: LogicLesson; meta: C
           <ExampleCards rows={lesson.examples} />
           {lesson.gates && (
             <div className="pi-block">
-              <GateTable gates={lesson.gates as GateKind[]} />
+              <GateTable
+                gates={lesson.gates as GateKind[]}
+                title={`Bramki z tej lekcji: ${lesson.gates.join(", ")}`}
+              />
               <div className="pi-gate-reminder">
                 <ListChecks size={16} aria-hidden="true" />
                 <span>
-                  Tabela pokazuje tylko bramki z tej lekcji. Wszystkie siedem bramek — razem z NAND, NOR, XOR i XNOR
-                  — znajdziesz w rozdziale i w narzędziach poniżej.
+                  To tylko bramki z tej lekcji. Pełna tablica wszystkich siedmiu bramek — razem z NAND, NOR, XOR
+                  i XNOR — jest na stronie rozdziału i w narzędziach poniżej.
                 </span>
               </div>
             </div>

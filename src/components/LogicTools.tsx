@@ -30,7 +30,7 @@ const COMBINATIONS = [
   [1, 1],
 ] as const;
 
-export function GateTable({ gates }: { gates?: GateKind[] }) {
+export function GateTable({ gates, title }: { gates?: GateKind[]; title?: string }) {
   const filtered = gates ? GATES.filter((gate) => gates.includes(gate.kind)) : GATES;
   // An unknown subset should never hide the tables the reader came for.
   const shown = filtered.length > 0 ? filtered : GATES;
@@ -39,7 +39,7 @@ export function GateTable({ gates }: { gates?: GateKind[] }) {
       <div className="pi-tool-head">
         <div>
           <p className="pi-eyebrow"><Cpu size={15} aria-hidden="true" /> Tablice prawdy</p>
-          <h3>Wszystkie bramki w jednym miejscu</h3>
+          <h3>{title ?? "Wszystkie bramki w jednym miejscu"}</h3>
           <p className="muted text-sm">
             Tablica dwuwejściowa ma 4 wiersze: 00, 01, 10, 11. Dla NOT liczy się tylko A.
           </p>
@@ -81,10 +81,10 @@ export function GateTable({ gates }: { gates?: GateKind[] }) {
           </article>
         ))}
       </div>
-      <details className="pi-details">
-        <summary>Skąd brać wartości? Oblicz pojedynczą bramkę</summary>
+      <div className="pi-gate-calculator-block">
+        <h4>Oblicz pojedynczą bramkę</h4>
         <SingleGateCalculator />
-      </details>
+      </div>
     </div>
   );
 }

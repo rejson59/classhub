@@ -971,6 +971,8 @@ main { min-width: 0; }
 .pi-gate-example { padding: .4rem .55rem; border-radius: 8px; background: var(--card); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .8rem; font-weight: 700; }
 .pi-note { color: var(--muted); font-size: .78rem; line-height: 1.5; }
 .pi-gate-calculator { display: grid; gap: .7rem; }
+.pi-gate-calculator-block { display: grid; gap: .6rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed color-mix(in srgb, var(--line) 40%, transparent); }
+.pi-gate-calculator-block > h4 { font-size: .95rem; font-weight: 800; }
 .pi-toggle-row { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
 .pi-toggle-row .pi-field { flex: 0 1 11rem; }
 .pi-bit-toggle {

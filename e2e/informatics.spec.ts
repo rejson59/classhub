@@ -28,8 +28,9 @@ test("the subject card links to two chapters", async ({ page }) => {
   const card = page.getByRole("link", { name: /Podstawy informatyki/ });
   await expect(card).toBeVisible();
   await card.click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Podstawy informatyki");
-  await expect(page.getByRole("link", { name: /Otwórz rozdział/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Podstawy/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Systemy liczbowe", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bramki logiczne", exact: true }).first()).toBeVisible();
 });
 
 test("number converter updates every base and reports invalid digits", async ({ page }) => {
@@ -37,7 +38,7 @@ test("number converter updates every base and reports invalid digits", async ({ 
   const converter = page.locator(".pi-tool").filter({ hasText: "Zamień liczbę między systemami" }).first();
   const input = converter.getByLabel("Liczba do zamiany");
   await input.fill("11001");
-  await expect(converter.locator(".pi-result").first()).toContainText("25");
+  await expect(converter.locator(".pi-result").nth(2)).toContainText("25");
   await expect(converter.locator(".pi-result").nth(3)).toContainText("19");
   await input.fill("102");
   await expect(converter.getByText(/Cyfra „2” nie istnieje/)).toBeVisible();
@@ -74,9 +75,10 @@ test("the adder simulator adds bits and explains why 1 + 1 gives a carry", async
   const panel = page.locator(".pi-tool").filter({ hasText: "Sumator pełny" }).first();
   await panel.getByRole("switch", { name: "Wejście A" }).click();
   await panel.getByRole("switch", { name: "Wejście B" }).click();
-  await expect(panel.getByText("Cout — przeniesienie")).toBeVisible();
-  await expect(panel.locator(".pi-output").nth(1)).toContainText("1");
-  await expect(panel.locator(".pi-output").first()).toContainText("0");
+  const outputs = panel.locator(".pi-output");
+  await expect(outputs.first()).toContainText("S — suma");
+  await expect(outputs.first().locator("strong")).toHaveText("0");
+  await expect(outputs.nth(1).locator("strong")).toHaveText("1");
 });
 
 test("expression calculator proves de Morgan's law and rejects broken syntax", async ({ page }) => {
@@ -97,9 +99,14 @@ test("expression calculator proves de Morgan's law and rejects broken syntax", a
 test("truth table explorer builds a DNF from clicked rows", async ({ page }) => {
   await page.goto(`${ROOT}bramki-logiczne/tablice-prawdy/`);
   const explorer = page.locator(".pi-tool").filter({ hasText: "Zbuduj własną tablicę prawdy" });
-  const first = explorer.getByRole("button", { name: /Wiersz 1:/ });
-  const last = explorer.getByRole("button", { name: /Wiersz 16:/ });
-  await first.click();
-  await last.click();
-  await expect(explorer.locator(".pi-explorer-summary")).toContainText("¬a·¬b·¬c·¬d + a·b·c·d");
+  const summary = explorer.locator(".pi-explorer-summary");
+  // a·b is on in the rows 0011, 0111, 1011 and 1111 — four of sixteen.
+  await expect(summary).toContainText("4 jedynki");
+  expect(await explorer.locator(".pi-truth-toggle.is-one").count()).toBe(4);
+  await explorer.getByRole("button", { name: /Wiersz 1:/ }).click();
+  expect(await explorer.locator(".pi-truth-toggle.is-one").count()).toBe(5);
+  await expect(summary).toContainText("¬a·¬b·¬c·¬d");
+  await explorer.getByRole("button", { name: "Reset" }).click();
+  expect(await explorer.locator(".pi-truth-toggle.is-one").count()).toBe(4);
+  await expect(summary).not.toContainText("¬a·¬b·¬c·¬d");
 });

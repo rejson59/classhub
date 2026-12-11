@@ -67,7 +67,8 @@ export default function InformaticsHome() {
           <div className="pi-hero-copy">
             <span className="pi-eyebrow"><Sparkles size={15} aria-hidden="true" /> Informatyka od środka</span>
             <h1 id="pi-title">
-              Podstawy<br />
+              Podstawy{" "}
+              <br />
               <span>informatyki</span>
             </h1>
             <p>
