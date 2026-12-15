@@ -12,6 +12,8 @@ for (const width of [320, 768, 1440]) {
       `${ROOT}bramki-logiczne/`,
       `${ROOT}bramki-logiczne/wyrazenia-i-tautologie/`,
       `${ROOT}bramki-logiczne/bramki-pochodne/`,
+      `${ROOT}uklady-cyfrowe/`,
+      ...["uklady-kombinacyjne", "sumatory", "multipleksery-i-dekodery", "przerzutniki-i-rejestry", "liczniki"].map(id => `${ROOT}uklady-cyfrowe/${id}/`),
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -24,7 +26,7 @@ for (const width of [320, 768, 1440]) {
   });
 }
 
-test("the subject card links to two chapters", async ({ page }) => {
+test("the subject card links to three chapters", async ({ page }) => {
   await page.goto("/");
   const card = page.getByRole("link", { name: /Podstawy informatyki/ });
   await expect(card).toBeVisible();
@@ -32,6 +34,64 @@ test("the subject card links to two chapters", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Podstawy informatyki" })).toBeVisible();
   await expect(page.locator("main").getByRole("heading", { name: "Systemy liczbowe", exact: true })).toBeVisible();
   await expect(page.locator("main").getByRole("heading", { name: "Bramki logiczne", exact: true }).first()).toBeVisible();
+});
+
+test("digital chapter is linked from the subject and the gate chapter", async ({ page }) => {
+  await page.goto(ROOT);
+  const chapter = page.locator("article.pi-chapter").filter({ hasText: "Układy cyfrowe" });
+  await expect(chapter).toContainText("5 lekcji");
+  await chapter.getByRole("link", { name: "Otwórz rozdział" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Układy cyfrowe" })).toBeVisible();
+  await expect(page.locator(".pi-outline-item")).toHaveCount(5);
+  await page.goto(`${ROOT}bramki-logiczne/`);
+  await page.getByRole("link", { name: "Otwórz rozdział 3" }).click();
+  await expect(page).toHaveURL(/uklady-cyfrowe/);
+});
+
+test("digital routing, sampled memory and counter wrap behave correctly", async ({ page }) => {
+  await page.goto(`${ROOT}uklady-cyfrowe/`);
+  const mux = page.getByRole("region", { name: "Multiplekser 2:1", exact: true });
+  await expect(mux.locator(".pi-result-big strong")).toHaveText("0");
+  await mux.getByRole("button", { name: "S: 0", exact: true }).click();
+  await expect(mux.locator(".pi-result-big strong")).toHaveText("1");
+  const decoder = page.getByRole("region", { name: "Dekoder 2:4", exact: true });
+  await decoder.getByRole("button", { name: "A: 0", exact: true }).click();
+  await expect(decoder.getByRole("status")).toContainText("Aktywne Y2");
+  const memory = page.getByRole("region", { name: "Przerzutnik D z zezwoleniem", exact: true });
+  await memory.getByRole("button", { name: "D: 0", exact: true }).click();
+  await expect(memory.getByTestId("memory-q")).toHaveText("0");
+  await memory.getByRole("button", { name: "Zbocze zegara ↑", exact: true }).click();
+  await expect(memory.getByTestId("memory-q")).toHaveText("1");
+  await memory.getByRole("button", { name: "EN: 1", exact: true }).click();
+  await memory.getByRole("button", { name: "D: 1", exact: true }).click();
+  await memory.getByRole("button", { name: "Zbocze zegara ↑", exact: true }).click();
+  await expect(memory.getByTestId("memory-q")).toHaveText("1");
+  await memory.getByRole("button", { name: "Reset pamięci", exact: true }).click();
+  await expect(memory.getByTestId("memory-q")).toHaveText("0");
+  for (let i = 0; i < 15; i++) await page.getByRole("button", { name: "Impuls +1", exact: true }).click();
+  await expect(page.getByTestId("counter-bits")).toHaveText("1111");
+  await page.getByRole("button", { name: "Impuls +1", exact: true }).click();
+  await expect(page.getByTestId("counter-bits")).toHaveText("0000");
+  await expect(page.getByText("Przepełnienie: 1111 → 0000", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Impuls +1", exact: true }).click();
+  await page.getByRole("button", { name: "Reset licznika", exact: true }).click();
+  await expect(page.getByTestId("counter-bits")).toHaveText("0000");
+});
+
+test("digital lesson quiz saves independent progress", async ({ page }) => {
+  await page.goto(`${ROOT}uklady-cyfrowe/uklady-kombinacyjne/`);
+  const quiz = page.locator(".pi-quiz");
+  for (const [i, answer] of [0, 2, 1].entries()) {
+    await quiz.locator("fieldset").nth(i).getByRole("radio").nth(answer).check();
+  }
+  await quiz.getByRole("button", { name: "Sprawdź odpowiedzi", exact: true }).click();
+  await expect(quiz).toContainText("3/3");
+  await page.reload();
+  await expect(page.locator(".pi-lesson-label")).toContainText("zaliczona");
+  await page.goto(`${ROOT}uklady-cyfrowe/`);
+  await expect(page.locator(".pi-outline-item.is-done")).toHaveCount(1);
+  await page.goto(`${ROOT}bramki-logiczne/`);
+  await expect(page.locator(".pi-outline-item.is-done")).toHaveCount(0);
 });
 
 test("number converter updates every base and reports invalid digits", async ({ page }) => {

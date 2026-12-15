@@ -562,4 +562,11 @@ export const NUMBER_CHAPTERS: NumberChapter[] = [
     description:
       "Wyrażenia logiczne i tautologie, bramki AND–XNOR, tablice prawdy oraz budowa i zastępowanie bramek w układach.",
   },
+  {
+    id: "uklady-cyfrowe",
+    href: "/podstawy-informatyki/uklady-cyfrowe",
+    label: "Rozdział 3",
+    title: "Układy cyfrowe",
+    description: "Układy kombinacyjne i sekwencyjne: sumatory, multipleksery, dekodery, przerzutniki, rejestry i liczniki.",
+  },
 ];

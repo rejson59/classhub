@@ -121,8 +121,8 @@ export default function LogicChapter() {
               <p className="pi-eyebrow"><PlayCircle size={15} aria-hidden="true" /> Materiały z lekcji</p>
               <h2 id="logic-films-title">Dwa filmy do tego rozdziału</h2>
               <p className="muted">
-                Najpierw obejrzyj wyjaśnienie wyrażeń logicznych, a potem budowę i zastępowanie bramek. Lekcje poniżej
-                rozwijają dokładnie te przykłady.
+                Najpierw obejrzyj wyjaśnienie wyrażeń logicznych, a potem budowę i zastępowanie bramek. Lekcje w tym rozdziale
+                rozwijają te zagadnienia.
               </p>
             </div>
           </div>
@@ -160,6 +160,11 @@ export default function LogicChapter() {
             <Binary size={17} aria-hidden="true" /> Zacznij od bitów i prawdy
           </Link>
         </section>
+
+        <nav className="pi-next-chapter card" aria-label="Następny rozdział">
+          <div><p className="pi-eyebrow">Dalej: od bramek do pamięci</p><h2>Układy cyfrowe</h2><p className="muted">Sumatory, multipleksery, dekodery, przerzutniki i liczniki.</p></div>
+          <Link href="/podstawy-informatyki/uklady-cyfrowe" className="pi-primary">Otwórz rozdział 3</Link>
+        </nav>
 
         <nav className="pi-next-chapter card" aria-label="Poprzedni rozdział">
           <div>

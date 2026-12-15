@@ -234,3 +234,55 @@ test("every logic lesson passes its own exercise and quiz", () => {
   }
   assert.ok(logicCourse.LOGIC_PROGRESS_KEY.includes("logic"));
 });
+
+const digital = loadTs("src/lib/digital.ts");
+const digitalCourse = loadTs("src/lib/digital-course.ts");
+
+test("digital routing covers every input and exactly one decoder output", () => {
+  for (const a of [0, 1]) for (const b of [0, 1]) {
+    for (const select of [0, 1]) {
+      assert.equal(digital.mux(a, b, select), select ? b : a);
+    }
+    const outputs = digital.decode(a, b);
+    assert.equal(outputs.length, 4);
+    assert.equal(outputs.reduce((sum, bit) => sum + bit, 0), 1);
+    assert.equal(outputs[2 * a + b], 1);
+  }
+});
+
+test("D memory samples only when enabled, across every state and input", () => {
+  for (const q of [0, 1]) for (const d of [0, 1]) {
+    assert.equal(digital.clockD(q, d, 0), q);
+    assert.equal(digital.clockD(q, d, 1), d);
+  }
+});
+
+test("counter visits all 16 states then wraps without losing a bit", () => {
+  let count = 0;
+  const seen = new Set();
+  for (let i = 0; i < 16; i++) {
+    assert.equal(count, i);
+    seen.add(count);
+    count = digital.nextCounter(count);
+  }
+  assert.equal(seen.size, 16);
+  assert.equal(count, 0);
+});
+
+test("digital chapter has unique lessons, complete content and checked answers", () => {
+  const lessons = digitalCourse.DIGITAL_LESSONS;
+  assert.equal(lessons.length, 5);
+  assert.equal(new Set(lessons.map(item => item.id)).size, 5);
+  assert.equal(course.NUMBER_CHAPTERS.length, 3);
+  assert.equal(digitalCourse.DIGITAL_QUESTION_COUNT, 15);
+  assert.notEqual(digitalCourse.DIGITAL_PROGRESS_KEY, logicCourse.LOGIC_PROGRESS_KEY);
+  lessons.forEach((lesson, i) => {
+    assert.equal(lesson.num, i + 1);
+    assert.ok(lesson.sections.length >= 3 && lesson.examples.length >= 2);
+    assert.equal(logic.isLogicAnswerCorrect(lesson.exercise.answer, lesson.exercise.answer), true);
+    assert.equal(logic.evaluateExpression(lesson.exercise.input), Number(lesson.exercise.answer));
+    for (const q of lesson.quiz) {
+      assert.ok(q.answer >= 0 && q.answer < q.options.length && q.explanation);
+    }
+  });
+});

@@ -14,6 +14,7 @@ import {
   Sparkles,
   Table2,
 } from "lucide-react";
+import { DIGITAL_LESSONS, DIGITAL_MINUTES, DIGITAL_QUESTION_COUNT, DIGITAL_PROGRESS_KEY } from "@/lib/digital-course";
 import { LOGIC_LESSONS, LOGIC_MINUTES, LOGIC_QUESTION_COUNT } from "@/lib/logic-course";
 import {
   NUMBER_CHAPTERS,
@@ -37,7 +38,7 @@ const CHAPTER_META = [
     key: NUMBER_PROGRESS_KEY,
     ids: NUMBER_LESSONS.map((lesson) => lesson.id),
     parts: NUMBER_CHAPTERS[0].description,
-    topics: ["Dwójkowy, ósmy, dziesiątkowy, szesnastkowy", "Zamiana w obie strony", "Grupy bitów i prefiksy"],
+    topics: ["Dwójkowy, ósemkowy, dziesiątkowy, szesnastkowy", "Zamiana w obie strony", "Grupy bitów i prefiksy"],
   },
   {
     icon: CircuitBoard,
@@ -51,13 +52,26 @@ const CHAPTER_META = [
     parts: NUMBER_CHAPTERS[1].description,
     topics: ["AND, OR, NOT, NAND, XOR…", "Tablice prawdy i upraszczanie", "Układy: sumator binarny"],
   },
+  {
+    icon: CircuitBoard,
+    accent: "var(--subject-code)",
+    cover: "CLK ↑ 0101",
+    lessons: DIGITAL_LESSONS.length,
+    minutes: DIGITAL_MINUTES,
+    questions: DIGITAL_QUESTION_COUNT,
+    key: DIGITAL_PROGRESS_KEY,
+    ids: DIGITAL_LESSONS.map((lesson) => lesson.id),
+    parts: NUMBER_CHAPTERS[2].description,
+    topics: ["Sumatory, multipleksery i dekodery", "Przerzutniki D i rejestry", "Zegar, liczniki i przepełnienie"],
+  },
 ];
 
 export default function InformaticsHome() {
   // Hooks cannot be called in a loop, so each chapter gets its own call site.
   const numbers = useLessonProgress(NUMBER_PROGRESS_KEY, CHAPTER_META[0].ids);
   const logic = useLessonProgress(LOGIC_PROGRESS_KEY, CHAPTER_META[1].ids);
-  const progress = [numbers, logic];
+  const digital = useLessonProgress(DIGITAL_PROGRESS_KEY, CHAPTER_META[2].ids);
+  const progress = [numbers, logic, digital];
 
   return (
     <>
@@ -71,8 +85,8 @@ export default function InformaticsHome() {
               <span className="pi-title-line is-accent">informatyki</span>
             </h1>
             <p>
-              Dwa rozdziały: jak komputer zapisuje liczby i jak podejmuje decyzje. Zrozumiale, na przykładach
-              i bez magii — od bitów po bramki logiczne.
+              Trzy rozdziały: jak komputer zapisuje liczby, podejmuje decyzje i zapamiętuje dane. Zrozumiale, na przykładach
+              i bez magii — od bitów po układy cyfrowe.
             </p>
             <div className="pi-hero-actions">
               <Link href={NUMBER_CHAPTERS[0].href} className="pi-primary">
@@ -81,9 +95,9 @@ export default function InformaticsHome() {
               <a href="#rozdzialy" className="pi-secondary">Zobacz rozdziały</a>
             </div>
             <div className="pi-hero-badges">
-              <span className="pi-badge"><GraduationCap size={15} aria-hidden="true" /> 2 rozdziały</span>
-              <span className="pi-badge"><BookOpenCheck size={15} aria-hidden="true" /> {NUMBER_LESSONS.length + LOGIC_LESSONS.length} lekcji</span>
-              <span className="pi-badge"><Clock3 size={15} aria-hidden="true" /> ok. {Math.round((NUMBER_MINUTES + LOGIC_MINUTES) / 60)} h nauki</span>
+              <span className="pi-badge"><GraduationCap size={15} aria-hidden="true" /> 3 rozdziały</span>
+              <span className="pi-badge"><BookOpenCheck size={15} aria-hidden="true" /> {NUMBER_LESSONS.length + LOGIC_LESSONS.length + DIGITAL_LESSONS.length} lekcji</span>
+              <span className="pi-badge"><Clock3 size={15} aria-hidden="true" /> ok. {Math.round((NUMBER_MINUTES + LOGIC_MINUTES + DIGITAL_MINUTES) / 60)} h nauki</span>
             </div>
           </div>
           <div className="pi-hero-art" aria-hidden="true">
@@ -97,17 +111,17 @@ export default function InformaticsHome() {
           <div className="pi-section-heading">
             <div>
               <p className="pi-eyebrow">Program kursu</p>
-              <h2 id="chapters-title">Dwa rozdziały</h2>
+              <h2 id="chapters-title">Trzy rozdziały</h2>
               <p className="muted">Zacznij od pierwszego albo przejdź do tematu, który potrzebny jest na jutro.</p>
             </div>
-            <span className="pi-badge"><Table2 size={15} aria-hidden="true" /> {CHAPTER_META[0].questions + CHAPTER_META[1].questions} pytań quizowych</span>
+            <span className="pi-badge"><Table2 size={15} aria-hidden="true" /> {CHAPTER_META.reduce((sum, chapter) => sum + chapter.questions, 0)} pytań quizowych</span>
           </div>
           <div className="pi-chapter-grid">
             {CHAPTER_META.map((meta, index) => {
               const chapter = NUMBER_CHAPTERS[index];
               const item = progress[index];
               const percent = item.ready ? Math.round((item.completed.length / meta.lessons) * 100) : 0;
-              const lessonList = index === 0 ? NUMBER_LESSONS : LOGIC_LESSONS;
+              const lessonList = index === 0 ? NUMBER_LESSONS : index === 1 ? LOGIC_LESSONS : DIGITAL_LESSONS;
               const next = lessonList.find((lesson) => !item.completed.includes(lesson.id)) ?? lessonList[0];
               return (
                 <article key={chapter.id} className={`card pi-chapter ${index === 1 ? "is-logic" : ""}`} style={{ "--chapter": meta.accent } as CSSProperties}>
