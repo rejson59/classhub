@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClassHub · PHP i niemiecki",
-  description: "ClassHub — kurs PHP od podstaw do pętli oraz lekcje, fiszki i ćwiczenia z niemieckiego.",
+  title: "ClassHub · nauka bez stresu",
+  description: "ClassHub — matematyka, język niemiecki, podstawy informatyki i kurs PHP w jednym miejscu.",
 };
 
 export const viewport: Viewport = {
