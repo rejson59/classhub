@@ -251,3 +251,13 @@ test("drawing practice checks choices without pretending to check the paper sket
   await expect(tool.locator(".pi-drawing-gate")).toHaveCount(3);
   await expect(tool.getByText(/nie analizuje rysunku na kartce/)).toBeVisible();
 });
+
+test("drawing page hydrates without browser errors on a direct visit", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(`${ROOT}bramki-logiczne/od-wzoru-do-schematu/`);
+  const tool = page.getByRole("region", { name: "Od wzoru do schematu — krok po kroku", exact: true });
+  await tool.getByRole("button", { name: "Narysuj pierwszą bramkę", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

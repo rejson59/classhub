@@ -15,7 +15,7 @@ function CircuitDrawing({ example, stage, values }: { example: DrawingExample; s
   const visible = (step?: number) => step === undefined || step < stage;
   return <div className="pi-drawing-scroll" tabIndex={0} role="region" aria-label="Schemat bramek — przewiń w poziomie na małym ekranie">
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={titleId} className="pi-drawing-svg">
-      <title id={titleId}>{example.expression}. {stage} z {example.steps.length} bramek. {example.steps.slice(0, stage).map(step => `${step.expression}, bramka ${step.gate}`).join("; ")}</title>
+      <title id={titleId}>{`${example.expression}. ${stage} z ${example.steps.length} bramek. ${example.steps.slice(0, stage).map(step => `${step.expression}, bramka ${step.gate}`).join("; ")}`}</title>
       {nodes.flatMap(node => node.children.map((child, index) => {
         const targetY = node.y + (node.children.length === 1 ? 0 : index === 0 ? -12 : 12);
         const gate = example.steps[node.step!].gate;
