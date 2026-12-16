@@ -306,8 +306,169 @@ export const LOGIC_LESSONS: LogicLesson[] = [
     ],
   },
   {
+    "id": "od-wzoru-do-schematu",
+    "num": 4,
+    "title": "Od wzoru do schematu bramek",
+    "short": "Jak zrealizować funkcję logiczną: czytanie wzoru, dobór bramek i rysowanie połączeń.",
+    "minutes": 22,
+    "goals": [
+      "Wyjaśnić, co znaczy „zrealizuj funkcję na bramkach”.",
+      "Zamienić iloczyn, sumę i negację na AND, OR i NOT.",
+      "Narysować wejścia, bramki, sygnały pośrednie oraz wyjście Y.",
+      "Odróżnić negację jednej zmiennej od negacji całego nawiasu."
+    ],
+    "sections": [
+      {
+        "heading": "O co chodzi w tym poleceniu?",
+        "paragraphs": [
+          "„Zrealizuj funkcję na bramkach logicznych” znaczy: zbuduj schemat, który dla dowolnych wartości wejść daje wynik opisany wzorem. Nie chodzi o obliczenie jednej liczby ani o przerysowanie liter. Każde działanie we wzorze zamieniasz na bramkę, a zależności między działaniami — na przewody.",
+          "We wzorze Y = A · B + C litery A, B, C to wejścia (każde może mieć 0 lub 1), a Y to wyjście. Na kartce wejścia umieszczamy zwykle po lewej, bramki w środku, wyjście po prawej. Nie podstawiaj od razu zer i jedynek: najpierw narysuj układ działający dla wszystkich kombinacji."
+        ]
+      },
+      {
+        "heading": "Słownik: wzór → bramka",
+        "paragraphs": [
+          "A · B, A ∧ B, A AND B albo krótko AB oznaczają AND — bramkę „i”. A + B, A ∨ B i A OR B oznaczają OR — bramkę „lub”. W tych wzorach + jest sumą logiczną, nie zwykłym dodawaniem: 1 + 1 = 1.",
+          "¬A, NOT A, A z kreską nad literą albo A' oznaczają NOT — odwrócenie sygnału. Zasięg kreski ma znaczenie: kreska nad całym A·B to ¬(A·B), a kreska tylko nad A daje ¬A·B. Jeśli piszesz mi przykład bez specjalnych znaków, używaj NOT(...) i nawiasów.",
+          "Na rysunkach w tej lekcji AND ma płaski lewy bok i zaokrąglony prawy, OR ma zakrzywiony lewy bok i spiczasty prawy, a NOT to trójkąt z małym kółkiem przy wyjściu. AND i OR w tych przykładach mają po dwa wejścia; NOT ma tylko jedno. Napisy w symbolach są dodatkową pomocą do nauki."
+        ]
+      },
+      {
+        "heading": "Przepis na każdy schemat",
+        "paragraphs": [
+          "1. Przepisz wzór i wypisz wejścia. 2. Ustal, co obejmuje każda negacja. 3. Rozbij wzór na proste działania: wnętrza nawiasów realizuj przed użyciem ich wyników; poza nawiasami NOT wiąże silniej niż AND, a AND silniej niż OR.",
+          "4. Każdemu wynikowi pośredniemu nadaj nazwę W1, W2… i narysuj dla niego bramkę. Nazwy W są tylko etykietami przewodów, nie nowymi zmiennymi wejściowymi. 5. Wyjście jednej bramki podłącz do wejścia tej, która korzysta z jej wyniku. 6. Ostatni przewód podpisz Y.",
+          "Pomocna metoda od końca: zapytaj „jakie działanie łączy dwie największe części wzoru?”. Dla Y = A·B + C jest to OR, więc OR stoi tuż przed Y. Dla Y = ¬A·(B+C) ostatni jest AND. To ostatnie wykonywane działanie, a nie ostatni znak zapisany na kartce."
+        ]
+      },
+      {
+        "heading": "Nie wszystko rysujemy w jednym szeregu",
+        "paragraphs": [
+          "W Y = ¬A · (B + C) są dwie niezależne gałęzie. Jedna odwraca A przez NOT, druga łączy B i C przez OR. Dopiero wyniki tych gałęzi trafiają do AND. Nie wolno podłączyć A, B i C kolejno przez NOT, OR i AND jednym przewodem.",
+          "Nawias sam nie jest bramką — tylko wskazuje grupę działań. Jeden sygnał można rozgałęzić do kilku wejść; połączone rozgałęzienie oznaczaj kropką. Samo skrzyżowanie przewodów bez kropki nie oznacza połączenia. Nigdy nie zwieraj dwóch wyjść bramek bezpośrednio ze sobą: dwa wyniki łączymy przez wejścia kolejnej bramki."
+        ]
+      },
+      {
+        "heading": "Najczęstsza pułapka: gdzie postawić NOT?",
+        "paragraphs": [
+          "Y = ¬A · B: najpierw NOT na A, potem AND z B. Y = ¬(A · B): najpierw AND z A i B, a dopiero potem NOT. To inne funkcje i inne schematy. Dla A=0, B=0 pierwszy układ daje 0, drugi daje 1.",
+          "AND zakończony negacją można zastąpić jedną bramką NAND, a OR zakończony negacją — NOR. Ale jeśli polecenie wymaga wyłącznie AND, OR i NOT, rysuj osobne bramki. Na początek nie upraszczaj wzoru: zrealizuj go wprost, żeby móc sprawdzić każdy przewód."
+        ]
+      },
+      {
+        "heading": "Jak sprawdzić rysunek i jak przesłać swój przykład?",
+        "paragraphs": [
+          "Przeczytaj schemat od wejść do wyjścia i zapisz wzory kolejnych W. Po podstawieniu ich do Y powinien wyjść zadany wzór. Następnie sprawdź kilka kombinacji wejść, a dla pełnej pewności całą tablicę prawdy: dla 2 wejść są 4 wiersze, dla 3 — 8, dla 4 — 16. Jedno poprawne podstawienie nie dowodzi poprawności układu.",
+          "Przykład możesz wpisać zwykłymi słowami: Y = (A AND B) OR C; Y = NOT(A AND B); Y = (NOT A) AND (B OR C). Jeśli na kartce jest długa kreska nad kilkoma literami, obejmij je nawiasem po NOT. Możesz też wysłać zdjęcie — wtedy nie musisz przepisywać symboli."
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "title": "Przykład 1: iloczyn i suma",
+        "expression": "Y = A · B + C",
+        "steps": [
+          "W1 = A · B → AND z wejściami A i B.",
+          "Y = W1 + C → OR z wejściami W1 i C.",
+          "Wyjście AND łączysz z OR. C idzie bezpośrednio do drugiego wejścia OR."
+        ],
+        "result": "2 bramki: AND → OR",
+        "note": "OR jest ostatnia, bo suma łączy cały iloczyn z C."
+      },
+      {
+        "title": "Przykład 2: dwie niezależne gałęzie",
+        "expression": "Y = ¬A · (B + C)",
+        "steps": [
+          "W1 = ¬A → NOT na A.",
+          "W2 = B + C → OR na B i C.",
+          "Y = W1 · W2 → AND łączący oba wyniki."
+        ],
+        "result": "3 bramki: NOT i OR → AND",
+        "note": "Poniżej możesz odsłonić każdą bramkę i jej przewody na prawdziwym schemacie."
+      },
+      {
+        "title": "Przykład 3: negacja całego wyniku",
+        "expression": "Y = ¬(A · B)",
+        "steps": [
+          "W1 = A · B → AND na A i B.",
+          "Y = ¬W1 → NOT za AND.",
+          "Jeśli wolno użyć NAND, zastępujesz tę parę jedną bramką NAND."
+        ],
+        "result": "AND → NOT (lub jeden NAND)"
+      }
+    ],
+    "exercise": {
+      "prompt": "Ilu osobnych bramek AND, OR i NOT potrzeba do bezpośredniego narysowania Y = ¬A · (B + C), bez upraszczania wzoru? Wpisz liczbę.",
+      "input": "3",
+      "answer": "3",
+      "hint": "Jedna bramka odwraca A, druga łączy B z C, trzecia łączy oba wyniki."
+    },
+    "quiz": [
+      {
+        "prompt": "Co znaczy „zrealizuj funkcję na bramkach”?",
+        "options": [
+          "Policz tylko dla A=1 i B=0",
+          "Narysuj układ dający wynik wzoru dla wszystkich wejść",
+          "Przepisz wzór bez nawiasów"
+        ],
+        "answer": 1,
+        "explanation": "Schemat ma realizować funkcję dla dowolnych kombinacji wejść, a nie tylko jednego podstawienia."
+      },
+      {
+        "prompt": "Jaka bramka jest ostatnia w Y = A · B + C?",
+        "options": [
+          "AND",
+          "OR",
+          "NOT"
+        ],
+        "answer": 1,
+        "explanation": "Najpierw AND oblicza A·B, a OR łączy jego wynik z C."
+      },
+      {
+        "prompt": "Gdzie wstawić NOT w Y = ¬(A + B)?",
+        "options": [
+          "Tylko na wejściu A",
+          "Tylko na wejściu B",
+          "Za bramką OR"
+        ],
+        "answer": 2,
+        "explanation": "Negacja obejmuje cały nawias: najpierw OR, potem NOT."
+      },
+      {
+        "prompt": "Do czego podłączamy końcowe AND w Y = ¬A · (B + C)?",
+        "options": [
+          "Do wyjścia NOT(A) i wyjścia OR(B,C)",
+          "Bezpośrednio do A i B",
+          "Do trzech wyjść zwartych razem"
+        ],
+        "answer": 0,
+        "explanation": "AND łączy dwie gałęzie: zanegowane A i sumę logiczną B+C."
+      },
+      {
+        "prompt": "Czym jest W1 na schemacie?",
+        "options": [
+          "Zawsze dodatkową bramką",
+          "Wynikiem pośrednim, czyli nazwą sygnału",
+          "Dodatkowym wejściem niezależnym od A, B, C"
+        ],
+        "answer": 1,
+        "explanation": "W1 to etykieta przewodu wychodzącego z wcześniejszej bramki."
+      },
+      {
+        "prompt": "Czy ¬A · B i ¬(A · B) to ten sam układ?",
+        "options": [
+          "Tak, nawias nie zmienia negacji",
+          "Nie: NOT jest w innym miejscu i wynik może być inny",
+          "Tak, bo oba zawierają NOT i AND"
+        ],
+        "answer": 1,
+        "explanation": "Dla A=0, B=0 pierwszy daje 0, a drugi 1. Zasięg negacji jest kluczowy."
+      }
+    ]
+  },
+  {
     id: "bramki-pochodne",
-    num: 4,
+    num: 5,
     title: "NAND, NOR, XOR, XNOR",
     short: "Bramki pochodne, ich tablice prawdy i zastosowania w elektronice.",
     minutes: 14,
@@ -401,7 +562,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "tablice-prawdy",
-    num: 5,
+    num: 6,
     title: "Tablice prawdy i wyrażenia",
     short: "Od wyrażenia do kompletnej tablicy prawdy i z powrotem — metodą kolumn pośrednich.",
     minutes: 15,
@@ -487,7 +648,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "prawa-logiki",
-    num: 6,
+    num: 7,
     title: "Prawa logiki i upraszczanie",
     short: "Prawa de Morgana, rozdzielność i praktyczne skracanie wyrażeń.",
     minutes: 15,
@@ -580,7 +741,7 @@ export const LOGIC_LESSONS: LogicLesson[] = [
   },
   {
     id: "od-bramek-do-ukladow",
-    num: 7,
+    num: 8,
     title: "Od bramek do układów",
     short: "Łączenie bramek, obwody kombinacyjne i pełny sumator jako przykład.",
     minutes: 15,

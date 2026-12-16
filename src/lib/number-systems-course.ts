@@ -560,7 +560,7 @@ export const NUMBER_CHAPTERS: NumberChapter[] = [
     label: "Rozdział 2",
     title: "Bramki logiczne",
     description:
-      "Wyrażenia logiczne i tautologie, bramki AND–XNOR, tablice prawdy oraz budowa i zastępowanie bramek w układach.",
+      "Wyrażenia logiczne i tautologie, bramki AND–XNOR, tablice prawdy, rysowanie schematów oraz budowa i zastępowanie bramek w układach.",
   },
   {
     id: "uklady-cyfrowe",

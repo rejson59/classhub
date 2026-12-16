@@ -1186,3 +1186,30 @@ main { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .pi-outline-item:hover, .pi-lesson-card:hover, .pi-primary:hover:not(:disabled), .pi-secondary:hover { transform: none; }
 }
+
+/* Guided realization of a Boolean function with actual gate symbols. */
+.pi-drawing-formula { margin: 1rem 0 .4rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(1.05rem, 3vw, 1.45rem); font-weight: 900; overflow-wrap: anywhere; }
+.pi-drawing-scroll { width: 100%; max-width: 100%; overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card2); }
+.pi-drawing-scroll:focus-visible { outline: 3px solid var(--pi-accent); outline-offset: 3px; }
+.pi-drawing-svg { display: block; max-width: none; color: var(--ink); }
+.pi-drawing-wire { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 5; opacity: .3; }
+.pi-drawing-wire.is-visible { stroke: var(--pi-accent); stroke-dasharray: none; opacity: 1; }
+.pi-drawing-gate path, .pi-drawing-gate circle { fill: var(--card); stroke: var(--pi-accent); stroke-width: 2.5; }
+.pi-drawing-gate-label { fill: var(--ink); font-size: 12px; font-weight: 900; }
+.pi-drawing-gate-label.is-not { transform: translateX(-10px); font-size: 10px; }
+.pi-drawing-input { fill: var(--ink); font-size: 18px; font-weight: 900; }
+.pi-drawing-step-label { fill: var(--muted); font-size: 13px; font-weight: 800; }
+.pi-drawing-value { fill: var(--pi-accent); font-size: 14px; font-weight: 900; }
+.pi-drawing-placeholder { fill: var(--muted); opacity: .4; }
+.pi-drawing-placeholder rect { fill: none; stroke: var(--muted); stroke-dasharray: 4 5; }
+.pi-drawing-instruction { margin-top: 1rem; padding: 1rem; border-left: 4px solid var(--pi-accent); border-radius: 8px; background: var(--card2); line-height: 1.65; }
+.pi-drawing-steps { list-style: decimal; padding-left: 1.4rem; margin-top: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.pi-drawing-check { display: grid; gap: .8rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+.pi-drawing-success { margin-top: 1rem; color: var(--good); font-weight: 800; }
+.pi-tool:has(.pi-drawing-scroll) .pi-field { margin-top: .8rem; }
+.pi-tool:has(.pi-drawing-scroll) .pi-select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.pi-tool:has(.pi-drawing-scroll) .pi-hero-actions { margin-top: 1rem; }
+.pi-tool:has(.pi-drawing-scroll) button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .pi-tool:has(.pi-drawing-scroll) .pi-hero-actions > button { width: 100%; justify-content: center; }
+}

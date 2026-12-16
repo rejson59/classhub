@@ -38,7 +38,7 @@ export const SUBJECTS: Subject[] = [
     title: "Podstawy informatyki",
     category: "Informatyka",
     description: "Jak komputer liczy i jak podejmuje decyzje — systemy liczbowe, bramki logiczne i układy cyfrowe.",
-    detail: "3 rozdziały · 18 lekcji · interaktywne narzędzia",
+    detail: "3 rozdziały · 19 lekcji · interaktywne narzędzia",
     href: "/podstawy-informatyki",
     icon: Binary,
     color: "var(--subject-informatics)",

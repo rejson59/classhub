@@ -11,6 +11,7 @@ for (const width of [320, 768, 1440]) {
       `${ROOT}systemy-liczbowe/binarny-na-dziesietny/`,
       `${ROOT}bramki-logiczne/`,
       `${ROOT}bramki-logiczne/wyrazenia-i-tautologie/`,
+      `${ROOT}bramki-logiczne/od-wzoru-do-schematu/`,
       `${ROOT}bramki-logiczne/bramki-pochodne/`,
       `${ROOT}uklady-cyfrowe/`,
       ...["uklady-kombinacyjne", "sumatory", "multipleksery-i-dekodery", "przerzutniki-i-rejestry", "liczniki"].map(id => `${ROOT}uklady-cyfrowe/${id}/`),
@@ -207,4 +208,46 @@ test("the new lesson is reachable from the chapter outline", async ({ page }) =>
   await page.getByRole("link", { name: /Wyrażenia logiczne i tautologie/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Wyrażenia logiczne i tautologie/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Zadanie do sprawdzenia" })).toBeVisible();
+});
+
+test("drawing walkthrough reveals real gates, resets examples and simulates the completed circuit", async ({ page }) => {
+  await page.goto(`${ROOT}bramki-logiczne/`);
+  await page.getByRole("link", { name: /Od wzoru do schematu bramek/ }).click();
+  const tool = page.getByRole("region", { name: "Od wzoru do schematu — krok po kroku", exact: true });
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(0);
+  await tool.getByRole("button", { name: "Narysuj pierwszą bramkę", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(1);
+  await expect(tool.locator(".pi-drawing-instruction")).toContainText("AND");
+  await tool.getByRole("button", { name: "Następny krok", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(2);
+  await expect(tool.locator(".pi-expression-readout strong")).toHaveText("1");
+  await tool.getByRole("button", { name: "Wejście C: 1", exact: true }).click();
+  await expect(tool.locator(".pi-expression-readout strong")).toHaveText("0");
+  await tool.getByRole("button", { name: "Cofnij krok", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(1);
+  await tool.getByLabel("Przykład do narysowania").selectOption("2");
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(0);
+  await tool.getByRole("button", { name: "Pokaż cały schemat", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(2);
+  await expect(tool.locator(".pi-drawing-gate circle")).toHaveCount(1);
+  await expect(tool.locator(".pi-drawing-steps li").last()).toContainText("NOT");
+  await tool.getByLabel("Przykład do narysowania").selectOption("4");
+  await tool.getByRole("button", { name: "Pokaż cały schemat", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(4);
+  await expect(tool.locator(".pi-drawing-instruction")).toContainText("Krok 4/4");
+});
+
+test("drawing practice checks choices without pretending to check the paper sketch", async ({ page }) => {
+  await page.goto(`${ROOT}bramki-logiczne/od-wzoru-do-schematu/`);
+  const tool = page.getByRole("region", { name: "Narysuj układ na kartce", exact: true });
+  await expect(tool.getByRole("button", { name: "Sprawdź bramki", exact: true })).toBeDisabled();
+  for (let i = 0; i < 3; i++) await tool.locator("select").nth(i).selectOption("AND");
+  await tool.getByRole("button", { name: "Sprawdź bramki", exact: true }).click();
+  await expect(tool.getByRole("status")).toContainText("Jeszcze nie");
+  for (const [i, gate] of ["OR", "NOT", "AND"].entries()) await tool.locator("select").nth(i).selectOption(gate);
+  await tool.getByRole("button", { name: "Sprawdź bramki", exact: true }).click();
+  await expect(tool.getByRole("status")).toContainText("Dobrze: OR → NOT → AND");
+  await tool.getByRole("button", { name: "Porównaj ze schematem rozwiązania", exact: true }).click();
+  await expect(tool.locator(".pi-drawing-gate")).toHaveCount(3);
+  await expect(tool.getByText(/nie analizuje rysunku na kartce/)).toBeVisible();
 });

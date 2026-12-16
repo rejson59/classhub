@@ -11,13 +11,13 @@ Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do wł
 Przedmiot ma trzy rozdziały, z których każdy prowadzi własną ścieżkę i ma osobny klucz postępu w przeglądarce:
 
 - **Rozdział 1 — Systemy liczbowe:** `/podstawy-informatyki/systemy-liczbowe/` — 6 lekcji (systemy pozycyjne, dwójkowy ↔ dziesiątkowy, ósemkowy i szesnastkowy, grupy bitów, potęgi i prefiksy KiB/MiB).
-- **Rozdział 2 — Bramki logiczne:** `/podstawy-informatyki/bramki-logiczne/` — 7 lekcji (bity i prawda, wyrażenia i tautologie, AND/OR/NOT, NAND/NOR/XOR/XNOR, tablice prawdy, prawa de Morgana, układy i sumator pełny).
+- **Rozdział 2 — Bramki logiczne:** `/podstawy-informatyki/bramki-logiczne/` — 8 lekcji (bity i prawda, wyrażenia i tautologie, AND/OR/NOT, NAND/NOR/XOR/XNOR, tablice prawdy, prawa de Morgana, układy i sumator pełny).
 
 - **Rozdział 3 — Układy cyfrowe:** `/podstawy-informatyki/uklady-cyfrowe/` — 5 lekcji (układy kombinacyjne, sumatory, multipleksery i dekodery, przerzutniki i rejestry, liczniki).
 
 Treść i quizy rozdziałów znajdują się w `src/lib/number-systems-course.ts` `src/lib/logic-course.ts` oraz `src/lib/digital-course.ts`. Obliczenia są w `src/lib/number-systems.ts` (zamiany podstaw, dzielenie z resztą, grupowanie bitów) i `src/lib/logic.ts` (bramki, symulacja układów, parser wyrażeń na 16-wierszowe maski). Interaktywne narzędzia to `BaseConverter`, `PlaceValueTable`, `NibbleLookup`, `KeyNumbers` (`src/components/BasesTool.tsx`), `GateTable`, `CircuitSimulator`, `TruthTableExplorer` i `ExpressionCalculator` (`src/components/LogicTools.tsx`).
 
-Każda lekcja ma cele, wyjaśnienia, tabelę przykładów lub przykłady krok po kroku, zadanie sprawdzane lokalnie (akceptuje wielkość liter, przedrostki `0b`/`0o`/`0x` i spacje) oraz quiz wymagający kompletu punktów. Zaliczona lekcja zapisuje się w `classhub-pi-number-systems-v1` lub `classhub-pi-logic-gates-v1`. Postęp jest lokalny, niezależny od konta i Supabase. Wszystkie 18 lekcji jest prerenderowanych statycznie (`generateStaticParams`), a szerokość stron sprawdzają testy Playwright.
+Każda lekcja ma cele, wyjaśnienia, tabelę przykładów lub przykłady krok po kroku, zadanie sprawdzane lokalnie (akceptuje wielkość liter, przedrostki `0b`/`0o`/`0x` i spacje) oraz quiz wymagający kompletu punktów. Zaliczona lekcja zapisuje się w `classhub-pi-number-systems-v1` lub `classhub-pi-logic-gates-v1`. Postęp jest lokalny, niezależny od konta i Supabase. Wszystkie 19 lekcji jest prerenderowanych statycznie (`generateStaticParams`), a szerokość stron sprawdzają testy Playwright.
 
 Testy jednostkowe nowych modułów: `tests/informatics.test.cjs` — weryfikują pełne tablice prawdy bramek, dodawanie sumatora, prawa de Morgana, poprawność każdego przykładu liczbowego i każdego zadania oraz quizu.
 
@@ -86,6 +86,10 @@ Autorskie zadania zastąpiły ćwiczenia odsyłające do numerów w dokumentach.
 
 ### Układy cyfrowe (rozdział 3)
 
-`/podstawy-informatyki/uklady-cyfrowe/` — 5 lekcji: układy kombinacyjne, sumatory, multipleksery i dekodery, przerzutniki i rejestry, liczniki. Modele multipleksera 2:1, dekodera 2:4, pamięci D z EN i licznika modulo 16 działają lokalnie. Osobny klucz postępu: `classhub-pi-digital-v1`. Rozdział bramek ma 7 lekcji, w tym wyrażenia i tautologie. Razem: 3 rozdziały, 18 lekcji.
+`/podstawy-informatyki/uklady-cyfrowe/` — 5 lekcji: układy kombinacyjne, sumatory, multipleksery i dekodery, przerzutniki i rejestry, liczniki. Modele multipleksera 2:1, dekodera 2:4, pamięci D z EN i licznika modulo 16 działają lokalnie. Osobny klucz postępu: `classhub-pi-digital-v1`. Rozdział bramek ma 8 lekcji, w tym wyrażenia i tautologie. Razem: 3 rozdziały, 19 lekcji.
 
 Publikacja: po zielonych testach połącz bieżący PR z `main`; workflow GitHub Pages automatycznie buduje i publikuje stronę. Sam push do gałęzi PR-a nie aktualizuje produkcji.
+
+### Od wzoru do schematu bramek
+
+`/podstawy-informatyki/bramki-logiczne/od-wzoru-do-schematu/` — lekcja realizacji funkcji na bramkach: symbole, kolejność działań, zasięg negacji, sygnały pośrednie i połączenia. Pięć schematów SVG z odsłanianiem kolejnych bramek i symulacją wejść, ćwiczenie rysowania na kartce ze schematem porównawczym oraz quiz. `src/lib/gate-drawing.ts` zawiera modele i układ rysunków; testy porównują wszystkie kombinacje wejść z parserem wyrażeń. Wybór bramek w ćwiczeniu jest sprawdzany automatycznie, ale rysunek na kartce wymaga samodzielnego porównania.
