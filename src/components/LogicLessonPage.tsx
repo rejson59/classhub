@@ -4,10 +4,13 @@ import { LOGIC_LESSONS, LOGIC_PROGRESS_KEY, type LogicLesson } from "@/lib/logic
 import { useLessonProgress } from "@/lib/progress";
 import { ExpressionCalculator, GateTable } from "./LogicTools";
 import { GateDetective, GreenhouseDesigner, NandBuilder, SequenceExercise, TautologyPractice, ValueCalculator } from "./LogicBasicsTools";
+import { GateDrawingWalkthrough, GateDrawingPractice } from "./GateDrawingLesson";
 import { LogicLessonView } from "./InformaticsLesson";
 
 function LessonTools({ lessonId }: { lessonId: string }) {
   switch (lessonId) {
+    case "od-wzoru-do-schematu":
+      return <div className="pi-tools-grid"><GateDrawingWalkthrough /><GateDrawingPractice /></div>;
     case "wyrazenia-i-tautologie":
       return (
         <div className="pi-tools-grid">

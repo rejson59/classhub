@@ -73,7 +73,7 @@ export default function LogicChapter() {
             <div>
               <p className="pi-eyebrow">Co znajdziesz w środku</p>
               <h2 id="logic-outline-title">Plan rozdziału</h2>
-              <p className="muted">Siedem lekcji: wyrażenia i tautologie, wszystkie bramki, budowa układów i zastępowanie bramek.</p>
+              <p className="muted">Osiem lekcji: wyrażenia i tautologie, wszystkie bramki, rysowanie schematów, budowa układów i zastępowanie bramek.</p>
             </div>
             {ready && (
               <span className="pi-path-count">{completed.length}/{LOGIC_LESSONS.length}</span>

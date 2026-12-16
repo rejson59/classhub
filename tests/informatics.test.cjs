@@ -215,8 +215,8 @@ test("logic and number lessons are numbered in display order", () => {
 });
 
 test("every logic lesson passes its own exercise and quiz", () => {
-  assert.equal(logicCourse.LOGIC_LESSONS.length, 7);
-  assert.equal(new Set(logicCourse.LOGIC_LESSONS.map((lesson) => lesson.id)).size, 7);
+  assert.equal(logicCourse.LOGIC_LESSONS.length, 8);
+  assert.equal(new Set(logicCourse.LOGIC_LESSONS.map((lesson) => lesson.id)).size, 8);
   for (const lesson of logicCourse.LOGIC_LESSONS) {
     assert.ok(lesson.goals.length >= 3 && lesson.sections.length >= 3);
     assert.ok(lesson.examples.length >= 2);
@@ -285,4 +285,39 @@ test("digital chapter has unique lessons, complete content and checked answers",
       assert.ok(q.answer >= 0 && q.answer < q.options.length && q.explanation);
     }
   });
+});
+
+const drawing = loadTs("src/lib/gate-drawing.ts");
+
+test("every drawn circuit matches its expression for every possible input", () => {
+  assert.equal(drawing.DRAWING_EXAMPLES.length, 5);
+  for (const example of drawing.DRAWING_EXAMPLES) {
+    assert.equal(example.steps.at(-1).id, "Y");
+    const known = new Set(example.variables);
+    for (const step of example.steps) {
+      assert.equal(step.inputs.length, step.gate === "NOT" ? 1 : 2);
+      assert.ok(step.inputs.every(id => known.has(id)), `${example.id}: unknown input`);
+      assert.ok(!known.has(step.id));
+      known.add(step.id);
+    }
+    for (let row = 0; row < 2 ** example.variables.length; row++) {
+      const inputs = Object.fromEntries(example.variables.map((id, i) => [id, (row >> (example.variables.length - 1 - i)) & 1]));
+      const concrete = example.expression.split("=")[1].replace(/[A-D]/g, id => inputs[id]);
+      assert.equal(drawing.drawingValues(example, inputs).Y, logic.evaluateExpression(concrete), `${example.id}, row ${row}`);
+    }
+    const layout = drawing.layoutDrawing(example);
+    assert.equal(layout.nodes.filter(node => node.step !== undefined).length, example.steps.length);
+    assert.equal(new Set(layout.nodes.map(node => node.key)).size, layout.nodes.length);
+    layout.nodes.forEach(node => {
+      assert.ok(node.x >= 0 && node.x < layout.width && node.y >= 0 && node.y < layout.height);
+      node.children.forEach(child => assert.ok(child.x < node.x, "wires flow left to right"));
+    });
+  }
+});
+
+test("drawing examples distinguish negating an input from negating an entire gate", () => {
+  const inputNot = drawing.DRAWING_EXAMPLES.find(item => item.id === "not-and");
+  const groupNot = drawing.DRAWING_EXAMPLES.find(item => item.id === "not-group");
+  assert.equal(drawing.drawingValues(inputNot, { A: 0, B: 0 }).Y, 0);
+  assert.equal(drawing.drawingValues(groupNot, { A: 0, B: 0 }).Y, 1);
 });
