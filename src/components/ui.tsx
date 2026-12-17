@@ -59,7 +59,7 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
   return (
     <>
     <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:flex-nowrap">
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {back ? (
           <Link href={back} className="icon-btn" aria-label="Wstecz">
             <ChevronLeft size={22} />
@@ -69,7 +69,7 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
             <span className="hand text-xl font-black">C</span>
           </Link>
         )}
-        {title ? <div className="text-lg font-bold">{title}</div> : <Link href="/" className="text-lg font-bold">ClassHub</Link>}
+        {title ? <div className="min-w-0 break-words text-lg font-bold">{title}</div> : <Link href="/" className="text-lg font-bold">ClassHub</Link>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {right}

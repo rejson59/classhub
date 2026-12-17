@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 for (const width of [320, 375, 768, 1440]) {
   test(`PHP course and lesson fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/php/", "/php/pierwszy-program/"]) {
+    for (const path of ["/php/", "/php/funkcje-podstawy/", "/php/funkcje-parametry-return/", "/php/funkcje-referencje/", "/php/funkcje-typy-projekt/", "/php/pierwszy-program/"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const sizes = await page.evaluate(() => ({
@@ -53,4 +53,49 @@ test("manual copy fallback exposes and selects the same multiline source", async
   await example.getByRole("button", { name: "Zaznacz cały kod" }).click();
   const selection = await field.evaluate((el: HTMLTextAreaElement) => ({ start: el.selectionStart, end: el.selectionEnd, length: el.value.length }));
   expect(selection).toEqual({ start: 0, end: selection.length, length: selection.length });
+});
+
+test("renamed subject has four ordered modules and retains legacy completions", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("classhub-php-completed-materials-v2", JSON.stringify(["pierwszy-program"]));
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: /Programowanie aplikacji internetowych/ }).click();
+  await expect(page).toHaveURL(/\/php\//);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programowanie aplikacji internetowych");
+  await expect(page.locator(".php-lesson-link")).toHaveCount(14);
+  await expect(page.locator("#funkcje .php-lesson-link")).toHaveCount(4);
+  await expect(page.getByRole("region", { name: "Postęp kursu" })).toContainText("1 z 14 lekcji zaliczonych");
+  await page.locator("#funkcje").getByRole("link", { name: /Parametry, argumenty i return/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Parametry, argumenty i return");
+  const task = page.locator("#zadanie");
+  await expect(task).toContainText("25 zł i 4 osoby → 100 zł");
+});
+
+test("function quiz, practical task and completion retain the same progress key", async ({ page }) => {
+  await page.goto("/php/funkcje-parametry-return/");
+  const completion = page.getByRole("region", { name: "Zaliczenie lekcji", exact: true });
+  await expect(completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" })).toBeDisabled();
+  const quiz = page.locator("#quiz");
+  for (const [i, answer] of [1, 2, 1].entries()) await quiz.locator("fieldset").nth(i).getByRole("radio").nth(answer).check();
+  await quiz.getByRole("button", { name: "Sprawdź odpowiedzi", exact: true }).click();
+  await expect(quiz).toContainText("Wynik: 3/3");
+  await expect(completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Wykonałem/am zadanie i rozumiem rozwiązanie." }).check();
+  await completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" }).click();
+  await expect(completion).toContainText("Lekcja zaliczona!");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Zaliczenie lekcji", exact: true })).toContainText("Lekcja zaliczona!");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("classhub-php-completed-materials-v2") || "[]"));
+  expect(saved).toContain("funkcje-parametry-return");
+});
+
+test("function lessons follow loops and precede the existing final project", async ({ page }) => {
+  await page.goto("/php/foreach/");
+  await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
+  await expect(page).toHaveURL(/funkcje-podstawy/);
+  await page.goto("/php/funkcje-typy-projekt/");
+  await expect(page.getByRole("heading", { name: "Kompletna strona: logika przed prezentacją", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
+  await expect(page).toHaveURL(/podsumowanie/);
 });

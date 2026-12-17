@@ -45,10 +45,10 @@ export const SUBJECTS: Subject[] = [
   },
   {
     id: "php",
-    title: "Programowanie w PHP",
+    title: "Programowanie aplikacji internetowych",
     category: "Informatyka",
-    description: "Od pierwszego skryptu po warunki, tablice i pętle.",
-    detail: "10 lekcji · przykłady i zadania",
+    description: "PHP od podstaw: warunki, tablice, pętle, własne funkcje i strony internetowe.",
+    detail: "14 lekcji · 4 części · przykłady i zadania",
     href: "/php",
     icon: Code2,
     color: "var(--subject-code)",

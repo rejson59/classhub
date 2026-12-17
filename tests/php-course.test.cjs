@@ -14,16 +14,16 @@ function loadTs(path) {
 const { PHP_LESSONS, PHP_MINUTES } = loadTs("src/lib/php-course.ts");
 const { buildTrace } = loadTs("src/lib/php-trace.ts");
 
-test("the full course has ten unique lessons, practical tasks and thirty valid questions", () => {
-  assert.equal(PHP_LESSONS.length, 10);
-  assert.equal(new Set(PHP_LESSONS.map((l) => l.id)).size, 10);
+test("the full course has fourteen unique lessons, practical tasks and forty-two valid questions", () => {
+  assert.equal(PHP_LESSONS.length, 14);
+  assert.equal(new Set(PHP_LESSONS.map((l) => l.id)).size, 14);
   assert.equal(
     PHP_MINUTES,
     PHP_LESSONS.reduce((sum, l) => sum + l.minutes, 0),
   );
   assert.equal(
     PHP_LESSONS.reduce((sum, l) => sum + l.questions.length, 0),
-    30,
+    42,
   );
   for (const lesson of PHP_LESSONS) {
     assert.match(lesson.id, /^[a-z-]+$/);
@@ -94,17 +94,15 @@ test("every material maps to a lesson and original workshops describe their focu
     PHP_QUESTION_COUNT,
     PHP_PROGRESS_KEY,
   } = loadTs("src/lib/php-course.ts");
-  assert.equal(PHP_MATERIALS.length, 9);
-  assert.equal(PHP_TASK_COUNT, 24);
-  assert.equal(PHP_QUESTION_COUNT, 30);
+  assert.equal(PHP_MATERIALS.length, 10);
+  assert.equal(PHP_TASK_COUNT, 28);
+  assert.equal(PHP_QUESTION_COUNT, 42);
   assert.equal(PHP_PROGRESS_KEY, "classhub-php-completed-materials-v2");
   const filenames = new Set(PHP_MATERIALS.map((m) => m.file));
-  assert.equal(filenames.size, 9);
+  assert.equal(filenames.size, 10);
   for (const material of PHP_MATERIALS) {
-    assert.ok(
-      fs.existsSync(material.file),
-      `Missing original: ${material.file}`,
-    );
+    if (!material.providedAsText) assert.ok(fs.existsSync(material.file), `Missing original: ${material.file}`);
+    else assert.equal(material.file, "Funkcje w PHP — materiał z lekcji");
     assert.ok(PHP_LESSONS.some((l) => l.sources.includes(material.file)));
   }
   for (const lesson of PHP_LESSONS) {
@@ -124,8 +122,8 @@ test("every material maps to a lesson and original workshops describe their focu
 
 test("loop sequence follows the classroom handout without breaking old URLs", () => {
   assert.deepEqual(
-    PHP_LESSONS.slice(5).map((l) => l.id),
-    ["petla-while", "do-while", "petla-for", "foreach", "podsumowanie"],
+    PHP_LESSONS.slice(5, 9).map((l) => l.id),
+    ["petla-while", "do-while", "petla-for", "foreach"],
   );
 });
 
@@ -159,7 +157,7 @@ test("the rewritten curriculum covers the previously missing classroom topics", 
   );
 });
 
-test("all 24 exercises are self-contained, titled and have ordered requirements", () => {
+test("all 28 exercises are self-contained, titled and have ordered requirements", () => {
   const titles = new Set();
   for (const lesson of PHP_LESSONS) {
     for (const exercise of [lesson.task, ...(lesson.workshops ?? [])]) {
@@ -181,5 +179,29 @@ test("all 24 exercises are self-contained, titled and have ordered requirements"
       titles.add(exercise.title);
     }
   }
-  assert.equal(titles.size, 24);
+  assert.equal(titles.size, 28);
+});
+
+test("subject modules cover all lessons once, preserve old IDs and end in the existing project", () => {
+  const { PHP_MODULES, WEB_SUBJECT_TITLE } = loadTs("src/lib/php-course.ts");
+  assert.equal(WEB_SUBJECT_TITLE, "Programowanie aplikacji internetowych");
+  assert.equal(PHP_MODULES.length, 4);
+  const ids = PHP_MODULES.flatMap(module => module.lessons);
+  assert.deepEqual(ids, PHP_LESSONS.map(lesson => lesson.id));
+  assert.equal(new Set(ids).size, 14);
+  for (const old of ["pierwszy-program", "zmienne", "tekst", "operatory", "warunki", "petla-while", "do-while", "petla-for", "foreach", "podsumowanie"]) assert.ok(ids.includes(old));
+  assert.equal(ids.at(-1), "podsumowanie");
+});
+
+test("function lessons cover the full supplied handout and its cinema test", () => {
+  const functions = PHP_LESSONS.filter(lesson => lesson.id.startsWith("funkcje-"));
+  assert.equal(functions.length, 4);
+  const data = JSON.stringify(functions);
+  for (const term of ["count(", "function ", "Parametr", "argument", "$koszt = 15", "return", "&$kwota", "...$ceny", "foreach", "strict_types=1", "TypeError", ": int", ": void", "htmlspecialchars", "<!DOCTYPE html>"]) assert.ok(data.includes(term), term);
+  const tickets = functions.find(lesson => lesson.id === "funkcje-parametry-return").task;
+  assert.ok(tickets.solution.includes("function obliczKosztBiletow($cenaBiletu, $liczbaOsob)"));
+  assert.ok(tickets.solution.includes("$cena = 25;") && tickets.solution.includes("$osoby = 4;"));
+  assert.match(tickets.output, /100 zł/);
+  const typed = functions.find(lesson => lesson.id === "funkcje-typy-projekt");
+  assert.match(typed.task.solution, /^<\?php\ndeclare\(strict_types=1\);/);
 });

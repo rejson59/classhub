@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ClassHub · nauka bez stresu",
-  description: "ClassHub — matematyka, język niemiecki, podstawy informatyki i kurs PHP w jednym miejscu.",
+  description: "ClassHub — matematyka, język niemiecki, podstawy informatyki i programowanie aplikacji internetowych w jednym miejscu.",
 };
 
 export const viewport: Viewport = {

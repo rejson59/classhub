@@ -36,6 +36,8 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
+      - name: Verify PHP examples and solutions
+        run: npm run test:php
       - name: Test mobile PHP experience
         run: |
           if ! npm run test:e2e > e2e-output.txt 2>&1; then
