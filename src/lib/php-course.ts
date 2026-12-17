@@ -999,6 +999,136 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
   },
   {
+    "id": "tablice",
+    "title": "Tablice (arrays) w PHP",
+    "short": "Listy, klucze tekstowe, zmiana elementów i tablice zagnieżdżone",
+    "minutes": 28,
+    "goals": [
+      "Tworzysz tablice przez [] oraz array() i odczytujesz element o indeksie 0",
+      "Odróżniasz listę od tablicy asocjacyjnej i korzystasz z operatora =>",
+      "Dodajesz, zmieniasz i usuwasz elementy bez mylenia count() z indeksem",
+      "Odczytujesz zagnieżdżone dane i zabezpieczasz brakujący klucz"
+    ],
+    "sources": [
+      "zad 3.docx",
+      "Zad 4 b.docx"
+    ],
+    "sections": [
+      {
+        "title": "Tablica to wiele wartości pod jedną nazwą",
+        "text": "Array, czyli tablica, przechowuje elementy w postaci klucz → wartość. Zamiast tworzyć $produkt1, $produkt2 i $produkt3, zapisujesz jedną tablicę $produkty. PHP zachowuje kolejność wstawiania elementów. Wartości mogą być różnych typów, a nawet kolejnymi tablicami. Na początek oddzielaj listę produktów od rekordu opisującego jeden produkt."
+      },
+      {
+        "title": "Tworzenie listy: [] albo array()",
+        "text": "Oba zapisy tworzą tablicę. Gdy nie podajesz kluczy, zwykła nowa lista otrzymuje indeksy 0, 1, 2… Pierwszy element ma indeks 0, nie 1. Pusta tablica to [].",
+        "code": "<?php\n$produkty = [\"Chleb\", \"Mleko\", \"Ser\"];\n$takSamo = array(\"Chleb\", \"Mleko\", \"Ser\");\necho $produkty[0] . \"<br>\";\necho $takSamo[2];",
+        "output": "Chleb\nSer",
+        "explanation": "W zapisie $produkty[2] nawias wskazuje klucz elementu, a nie liczbę elementów."
+      },
+      {
+        "title": "Odczyt, zmiana i dopisywanie",
+        "text": "Odczytujesz wartość przez $tablica[klucz]. Przypisanie do istniejącego klucza nadpisuje tę jedną wartość. Puste nawiasy po nazwie, np. $produkty[] = \"Jogurt\", dopisują nowy element z automatycznym kluczem całkowitym. Dla tej zwykłej listy jest to kolejny indeks.",
+        "code": "<?php\n$produkty = [\"Chleb\", \"Mleko\", \"Ser\"];\n$produkty[1] = \"Kefir\";\n$produkty[] = \"Jogurt\";\necho $produkty[1] . \"<br>\";\necho $produkty[3] . \"<br>\";\necho \"Elementów: \" . count($produkty);",
+        "output": "Kefir\nJogurt\nElementów: 4"
+      },
+      {
+        "title": "Tablica asocjacyjna: nazwane klucze",
+        "text": "Tablica asocjacyjna używa np. kluczy tekstowych. Operator => łączy klucz z wartością; nie jest porównaniem. Klucz tekstowy zapisuj w cudzysłowie. $produkt[\"cena\"] to jedna liczba, nie cała tablica. Ponowne przypisanie do tego samego klucza zastępuje wartość — nie tworzy drugiego pola o identycznym kluczu.",
+        "code": "<?php\n$produkt = [\"nazwa\" => \"Zeszyt\", \"cena\" => 8, \"sztuki\" => 3];\n$produkt[\"sztuki\"] = 4;\n$produkt[\"dostepny\"] = true;\n$koszt = $produkt[\"cena\"] * $produkt[\"sztuki\"];\necho $produkt[\"nazwa\"] . \"<br>\";\necho \"Koszt: $koszt zł<br>\";\necho \"Pól: \" . count($produkt);",
+        "output": "Zeszyt\nKoszt: 32 zł\nPól: 4"
+      },
+      {
+        "title": "Nieistniejący klucz i bezpieczny odczyt",
+        "text": "Odczyt nieistniejącego klucza bez zabezpieczenia powoduje ostrzeżenie w aktualnym PHP. Operator ?? daje wartość zastępczą, gdy klucz nie istnieje albo jego wartością jest null. isset() też zwraca false dla brakującego klucza i dla null. array_key_exists() odróżnia obecność klucza od wartości null. Dla ceny 0 operator ?? zachowuje zero.",
+        "code": "<?php\n$produkt = [\"nazwa\" => \"Notes\", \"cena\" => 0, \"opis\" => null];\necho ($produkt[\"kategoria\"] ?? \"Brak kategorii\") . \"<br>\";\necho ($produkt[\"cena\"] ?? 99) . \"<br>\";\necho (isset($produkt[\"opis\"]) ? \"isset: tak\" : \"isset: nie\") . \"<br>\";\necho (array_key_exists(\"opis\", $produkt) ? \"klucz: tak\" : \"klucz: nie\");",
+        "output": "Brak kategorii\n0\nisset: nie\nklucz: tak"
+      },
+      {
+        "title": "Usuwanie nie przesuwa indeksów",
+        "text": "unset($lista[1]) usuwa element o kluczu 1, ale nie numeruje pozostałych od nowa. count() liczy istniejące elementy, a nie największy indeks plus jeden. array_values() zwraca nową listę wartości z indeksami od 0 — przypisz ją, jeśli potrzebujesz ciągłej numeracji.",
+        "code": "<?php\n$lista = [\"A\", \"B\", \"C\"];\nunset($lista[1]);\necho \"Elementów: \" . count($lista) . \"<br>\";\necho \"Pod kluczem 2: \" . $lista[2] . \"<br>\";\necho \"Pod kluczem 1: \" . ($lista[1] ?? \"brak\") . \"<br>\";\n$lista = array_values($lista);\necho \"Po numeracji, klucz 1: \" . $lista[1];",
+        "output": "Elementów: 2\nPod kluczem 2: C\nPod kluczem 1: brak\nPo numeracji, klucz 1: C",
+        "explanation": "Po usunięciu elementu nie zakładaj, że ostatni element jest pod count($lista)-1. Po lukach wygodniejsze jest foreach, które poznasz w następnej lekcji."
+      },
+      {
+        "title": "Tablice zagnieżdżone: lista rekordów",
+        "text": "Tablica może przechowywać kolejne tablice. W $koszyk[1][\"cena\"] najpierw wybierasz drugi rekord z listy, a potem pole cena tego rekordu. count($koszyk) liczy tu produkty na zewnętrznym poziomie, nie wszystkie pola wewnętrznych tablic.",
+        "code": "<?php\n$koszyk = [\n    [\"nazwa\" => \"Zeszyt\", \"cena\" => 8, \"sztuki\" => 2],\n    [\"nazwa\" => \"Długopis\", \"cena\" => 5, \"sztuki\" => 3],\n];\necho $koszyk[1][\"nazwa\"] . \"<br>\";\n$koszt = $koszyk[1][\"cena\"] * $koszyk[1][\"sztuki\"];\necho \"Koszt drugiego produktu: $koszt zł<br>\";\necho \"Produktów: \" . count($koszyk);",
+        "output": "Długopis\nKoszt drugiego produktu: 15 zł\nProduktów: 2"
+      },
+      {
+        "title": "Jak wyświetlić całą tablicę i co dalej?",
+        "text": "Nie pisz echo $tablica — to nie wypisuje jej elementów i powoduje ostrzeżenie konwersji tablicy na tekst. Do sprawdzenia struktury użyj print_r($tablica) lub var_dump($tablica); <pre> zachowa układ w przeglądarce. Do prezentowania elementów użytkownikowi służy pętla foreach z następnej lekcji. Przy wyświetlaniu tekstu pochodzącego od użytkownika stosuj htmlspecialchars(). W tej lekcji używamy stałych, zaufanych danych przykładowych."
+      }
+    ],
+    "mistake": "Najczęstsze pomyłki: pierwszy element pod indeksem 1 zamiast 0, echo całej tablicy, klucz tekstowy bez cudzysłowu oraz założenie, że unset() automatycznie przesuwa indeksy. Klucz to adres elementu, wartość to jego zawartość, a count() to liczba elementów.",
+    "task": {
+      "title": "Lista zakupów i karta produktu",
+      "prompt": "Przygotuj listę [\"Notes\", \"Ołówek\", \"Gumka\"]. Zmień Ołówek na Długopis, dopisz Linijkę, usuń Gumkę i ponumeruj listę od nowa. Osobno utwórz rekord produktu Notes o cenie 12 zł i liczbie sztuk 3. Wyświetl wyniki bez pętli.",
+      "steps": [
+        "Utwórz listę, zmień element o indeksie 1 i dopisz Linijkę przez puste nawiasy [].",
+        "Usuń element o kluczu 2 za pomocą unset(), następnie przypisz wynik array_values() do tej samej listy.",
+        "Wyświetl liczbę elementów oraz pierwszy i trzeci element gotowej listy.",
+        "W tablicy asocjacyjnej zapisz nazwę, cenę i liczbę sztuk produktu; oblicz koszt z pól tablicy i wyświetl go."
+      ],
+      "hint": "Po usunięciu Gumki klucze to 0, 1, 3. Dopiero array_values() zmienia je na 0, 1, 2. Koszt Notesu to cena razy sztuki.",
+      "solution": "<?php\n$lista = [\"Notes\", \"Ołówek\", \"Gumka\"];\n$lista[1] = \"Długopis\";\n$lista[] = \"Linijka\";\nunset($lista[2]);\n$lista = array_values($lista);\necho \"Elementów: \" . count($lista) . \"<br>\";\necho \"Pierwszy: \" . $lista[0] . \"<br>\";\necho \"Trzeci: \" . $lista[2] . \"<br>\";\n$produkt = [\"nazwa\" => \"Notes\", \"cena\" => 12, \"sztuki\" => 3];\n$koszt = $produkt[\"cena\"] * $produkt[\"sztuki\"];\necho $produkt[\"nazwa\"] . \": \" . $koszt . \" zł\";",
+      "output": "Elementów: 3\nPierwszy: Notes\nTrzeci: Linijka\nNotes: 36 zł"
+    },
+    "questions": [
+      {
+        "prompt": "Co zwróci $kolory[0] dla [\"czerwony\", \"zielony\", \"niebieski\"]?",
+        "options": [
+          "czerwony",
+          "zielony",
+          "3"
+        ],
+        "answer": 0,
+        "explanation": "Zwykła lista bez jawnych kluczy zaczyna indeksowanie od 0."
+      },
+      {
+        "prompt": "Jak odczytać cenę z [\"nazwa\" => \"Notes\", \"cena\" => 12] zapisanej w $produkt?",
+        "options": [
+          "$produkt[0]",
+          "$produkt[\"cena\"]",
+          "$produkt->cena"
+        ],
+        "answer": 1,
+        "explanation": "To tablica z kluczami tekstowymi: wskazujemy pole przez [\"cena\"]. Zapis -> dotyczy obiektów."
+      },
+      {
+        "prompt": "Ile elementów ma [\"A\", \"B\", \"C\"] po unset($lista[1])?",
+        "options": [
+          "3",
+          "1",
+          "2"
+        ],
+        "answer": 2,
+        "explanation": "Usunięto jeden element. Pozostały klucze 0 i 2; count() zwraca 2, mimo luki."
+      },
+      {
+        "prompt": "Jak dopisać nowy element do listy bez ręcznego wybierania klucza?",
+        "options": [
+          "$lista[] = \"Nowy\";",
+          "$lista = \"Nowy\";",
+          "unset($lista[0]);"
+        ],
+        "answer": 0,
+        "explanation": "Puste nawiasy dopisują element. Samo $lista = \"Nowy\" zastąpiłoby całą tablicę tekstem."
+      },
+      {
+        "prompt": "Co oznacza $koszyk[1][\"cena\"] w liście rekordów?",
+        "options": [
+          "Cenę pierwszego produktu",
+          "Liczbę wszystkich produktów",
+          "Pole cena drugiego rekordu"
+        ],
+        "answer": 2,
+        "explanation": "Indeks 1 wybiera drugi rekord, a [\"cena\"] jego nazwane pole."
+      }
+    ]
+  },
+  {
     id: "foreach",
     title: "Tablice i foreach: klucz => wartość",
     short: "Pełne zamówienie z Zad 4 b",
@@ -1546,7 +1676,7 @@ export const WEB_SUBJECT_HREF = "/programowanie-aplikacji-internetowych";
 export const WEB_SUBJECT_TITLE = "Programowanie aplikacji internetowych";
 export const PHP_MODULES = [
   { id: "podstawy", title: "Podstawy PHP i warunki", description: "Wyświetlanie, dane, tekst, obliczenia i decyzje.", lessons: ["pierwszy-program", "zmienne", "tekst", "operatory", "warunki"] },
-  { id: "petle", title: "Pętle i kolekcje", description: "Powtarzanie instrukcji i przetwarzanie tablic.", lessons: ["petla-while", "do-while", "petla-for", "foreach"] },
+  { id: "petle", title: "Pętle i kolekcje", description: "Powtarzanie instrukcji i przetwarzanie tablic.", lessons: ["petla-while", "do-while", "petla-for", "tablice", "foreach"] },
   { id: "funkcje", title: "Funkcje w PHP", description: "Materiał z lekcji: od definicji po typowane funkcje na stronie.", lessons: ["funkcje-podstawy", "funkcje-parametry-return", "funkcje-referencje", "funkcje-typy-projekt"] },
   { id: "projekt", title: "Projekt podsumowujący", description: "Utrwal warunki, tablice i pętle. Rozbuduj projekt o własne funkcje.", lessons: ["podsumowanie"] },
 ];
