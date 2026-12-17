@@ -48,7 +48,7 @@ export const SUBJECTS: Subject[] = [
     title: "Programowanie aplikacji internetowych",
     category: "Informatyka",
     description: "PHP od podstaw: warunki, tablice, pętle, własne funkcje i strony internetowe.",
-    detail: "14 lekcji · 4 części · przykłady i zadania",
+    detail: "15 lekcji · 4 części · przykłady i zadania",
     href: "/programowanie-aplikacji-internetowych",
     icon: Code2,
     color: "var(--subject-code)",

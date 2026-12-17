@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 for (const width of [320, 375, 768, 1440]) {
   test(`PHP course and lesson fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/programowanie-aplikacji-internetowych/", "/programowanie-aplikacji-internetowych/funkcje-podstawy/", "/programowanie-aplikacji-internetowych/funkcje-parametry-return/", "/programowanie-aplikacji-internetowych/funkcje-referencje/", "/programowanie-aplikacji-internetowych/funkcje-typy-projekt/", "/programowanie-aplikacji-internetowych/pierwszy-program/"]) {
+    for (const path of ["/programowanie-aplikacji-internetowych/", "/programowanie-aplikacji-internetowych/tablice/", "/programowanie-aplikacji-internetowych/funkcje-podstawy/", "/programowanie-aplikacji-internetowych/funkcje-parametry-return/", "/programowanie-aplikacji-internetowych/funkcje-referencje/", "/programowanie-aplikacji-internetowych/funkcje-typy-projekt/", "/programowanie-aplikacji-internetowych/pierwszy-program/"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const sizes = await page.evaluate(() => ({
@@ -63,9 +63,9 @@ test("renamed subject has four ordered modules and retains legacy completions", 
   await page.getByRole("link", { name: /Programowanie aplikacji internetowych/ }).click();
   await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\//);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programowanie aplikacji internetowych");
-  await expect(page.locator(".php-lesson-link")).toHaveCount(14);
+  await expect(page.locator(".php-lesson-link")).toHaveCount(15);
   await expect(page.locator("#funkcje .php-lesson-link")).toHaveCount(4);
-  await expect(page.getByRole("region", { name: "Postęp kursu" })).toContainText("1 z 14 lekcji zaliczonych");
+  await expect(page.getByRole("region", { name: "Postęp kursu" })).toContainText("1 z 15 lekcji zaliczonych");
   await page.locator("#funkcje").getByRole("link", { name: /Parametry, argumenty i return/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Parametry, argumenty i return");
   const task = page.locator("#zadanie");
@@ -120,7 +120,7 @@ test("old lesson bookmark retains completion and all visible lesson links use th
   await expect(page.locator('a[href^="/php"]')).toHaveCount(0);
   await page.getByRole("link", { name: "Wszystkie lekcje", exact: true }).click();
   await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/$/);
-  await expect(page.locator(".php-lesson-link")).toHaveCount(14);
+  await expect(page.locator(".php-lesson-link")).toHaveCount(15);
   for (const href of await page.locator(".php-lesson-link").evaluateAll(links => links.map(link => link.getAttribute("href")))) {
     expect(href).toMatch(/^\/programowanie-aplikacji-internetowych\/[a-z-]+\/?$/);
   }
@@ -133,4 +133,27 @@ test("static compatibility redirect also works without JavaScript", async ({ bro
   await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/funkcje-podstawy\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Funkcje: definicja i wywołanie");
   await context.close();
+});
+
+test("arrays lesson is reachable before foreach and its task and quiz unlock completion", async ({ page }) => {
+  await page.goto("/programowanie-aplikacji-internetowych/");
+  await page.getByRole("link", { name: /Tablice \(arrays\) w PHP/ }).click();
+  await expect(page).toHaveURL(/\/tablice\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tablice (arrays) w PHP");
+  const task = page.locator("#zadanie");
+  await expect(task).toContainText("Lista zakupów i karta produktu");
+  await task.getByText("Pokaż rozwiązanie i porównaj", { exact: true }).click();
+  await expect(task).toContainText("Notes: 36 zł");
+  const completion = page.getByRole("region", { name: "Zaliczenie lekcji", exact: true });
+  await expect(completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" })).toBeDisabled();
+  const quiz = page.locator("#quiz");
+  for (const [i, answer] of [0, 1, 2, 0, 2].entries()) await quiz.locator("fieldset").nth(i).getByRole("radio").nth(answer).check();
+  await quiz.getByRole("button", { name: "Sprawdź odpowiedzi", exact: true }).click();
+  await expect(quiz).toContainText("Wynik: 5/5");
+  await page.getByRole("checkbox", { name: "Wykonałem/am zadanie i rozumiem rozwiązanie." }).check();
+  await completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" }).click();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Zaliczenie lekcji", exact: true })).toContainText("Lekcja zaliczona!");
+  await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
+  await expect(page).toHaveURL(/\/foreach\/$/);
 });

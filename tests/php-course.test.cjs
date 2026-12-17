@@ -14,16 +14,16 @@ function loadTs(path) {
 const { PHP_LESSONS, PHP_MINUTES } = loadTs("src/lib/php-course.ts");
 const { buildTrace } = loadTs("src/lib/php-trace.ts");
 
-test("the full course has fourteen unique lessons, practical tasks and forty-two valid questions", () => {
-  assert.equal(PHP_LESSONS.length, 14);
-  assert.equal(new Set(PHP_LESSONS.map((l) => l.id)).size, 14);
+test("the full course has fifteen unique lessons, practical tasks and forty-seven valid questions", () => {
+  assert.equal(PHP_LESSONS.length, 15);
+  assert.equal(new Set(PHP_LESSONS.map((l) => l.id)).size, 15);
   assert.equal(
     PHP_MINUTES,
     PHP_LESSONS.reduce((sum, l) => sum + l.minutes, 0),
   );
   assert.equal(
     PHP_LESSONS.reduce((sum, l) => sum + l.questions.length, 0),
-    42,
+    47,
   );
   for (const lesson of PHP_LESSONS) {
     assert.match(lesson.id, /^[a-z-]+$/);
@@ -95,8 +95,8 @@ test("every material maps to a lesson and original workshops describe their focu
     PHP_PROGRESS_KEY,
   } = loadTs("src/lib/php-course.ts");
   assert.equal(PHP_MATERIALS.length, 10);
-  assert.equal(PHP_TASK_COUNT, 28);
-  assert.equal(PHP_QUESTION_COUNT, 42);
+  assert.equal(PHP_TASK_COUNT, 29);
+  assert.equal(PHP_QUESTION_COUNT, 47);
   assert.equal(PHP_PROGRESS_KEY, "classhub-php-completed-materials-v2");
   const filenames = new Set(PHP_MATERIALS.map((m) => m.file));
   assert.equal(filenames.size, 10);
@@ -122,8 +122,8 @@ test("every material maps to a lesson and original workshops describe their focu
 
 test("loop sequence follows the classroom handout without breaking old URLs", () => {
   assert.deepEqual(
-    PHP_LESSONS.slice(5, 9).map((l) => l.id),
-    ["petla-while", "do-while", "petla-for", "foreach"],
+    PHP_LESSONS.slice(5, 10).map((l) => l.id),
+    ["petla-while", "do-while", "petla-for", "tablice", "foreach"],
   );
 });
 
@@ -157,7 +157,7 @@ test("the rewritten curriculum covers the previously missing classroom topics", 
   );
 });
 
-test("all 28 exercises are self-contained, titled and have ordered requirements", () => {
+test("all 29 exercises are self-contained, titled and have ordered requirements", () => {
   const titles = new Set();
   for (const lesson of PHP_LESSONS) {
     for (const exercise of [lesson.task, ...(lesson.workshops ?? [])]) {
@@ -179,7 +179,7 @@ test("all 28 exercises are self-contained, titled and have ordered requirements"
       titles.add(exercise.title);
     }
   }
-  assert.equal(titles.size, 28);
+  assert.equal(titles.size, 29);
 });
 
 test("subject modules cover all lessons once, preserve old IDs and end in the existing project", () => {
@@ -188,7 +188,7 @@ test("subject modules cover all lessons once, preserve old IDs and end in the ex
   assert.equal(PHP_MODULES.length, 4);
   const ids = PHP_MODULES.flatMap(module => module.lessons);
   assert.deepEqual(ids, PHP_LESSONS.map(lesson => lesson.id));
-  assert.equal(new Set(ids).size, 14);
+  assert.equal(new Set(ids).size, 15);
   for (const old of ["pierwszy-program", "zmienne", "tekst", "operatory", "warunki", "petla-while", "do-while", "petla-for", "foreach", "podsumowanie"]) assert.ok(ids.includes(old));
   assert.equal(ids.at(-1), "podsumowanie");
 });
@@ -215,4 +215,15 @@ test("subject URL changes without replacing lesson IDs or cloud progress key", (
   assert.ok(fs.existsSync("src/app/php/[lesson]/page.tsx"));
   const view = fs.readFileSync("src/components/PhpCourse.tsx", "utf8");
   assert.ok(!view.includes('href="/php"') && !view.includes('href={`/php/'));
+});
+
+test("arrays lesson precedes foreach and covers list mutation, keys and nesting", () => {
+  const index = PHP_LESSONS.findIndex(lesson => lesson.id === "tablice");
+  assert.equal(PHP_LESSONS[index + 1].id, "foreach");
+  const lesson = PHP_LESSONS[index];
+  assert.equal(lesson.title, "Tablice (arrays) w PHP");
+  assert.equal(lesson.questions.length, 5);
+  const content = JSON.stringify(lesson);
+  for (const topic of ["array(", "count(", "unset(", "array_values(", "array_key_exists(", "isset(", "??", "print_r(", "var_dump(", "$koszyk[1]", "=>"]) assert.ok(content.includes(topic), topic);
+  assert.match(lesson.task.output, /Notes: 36 zł/);
 });
