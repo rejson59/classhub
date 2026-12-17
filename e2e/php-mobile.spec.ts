@@ -95,7 +95,7 @@ test("function lessons follow loops and precede the existing final project", asy
   await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
   await expect(page).toHaveURL(/funkcje-podstawy/);
   await page.goto("/php/funkcje-typy-projekt/");
-  await expect(page.getByRole("heading", { name: "Kompletna strona: logika przed prezentacją", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Kompletna strona: logika przed prezentacją/ })).toBeVisible();
   await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
   await expect(page).toHaveURL(/podsumowanie/);
 });

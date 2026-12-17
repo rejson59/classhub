@@ -78,7 +78,7 @@ export function PhpCourseHome() {
           <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
             <div>
               <h1 className="hand break-words text-3xl font-black sm:text-5xl">
-                Programowanie aplikacji
+                Programowanie aplikacji{" "}
                 <br />
                 <span style={{ color: "var(--accent)" }}>internetowych</span>
               </h1>
