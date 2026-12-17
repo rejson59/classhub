@@ -175,7 +175,9 @@ for (const width of [375, 1024, 1440]) {
     await expect(topics.getByLabel("Zaliczona")).toHaveCount(1);
     const search = sidebar.getByRole("searchbox", { name: "Szukaj tematu" });
     await search.fill("tablice");
-    await expect(topics.getByRole("link")).toHaveCount(1);
+    // Also finds foreach: its description mentions arrays (tablice).
+    await expect(topics.getByRole("link")).toHaveCount(2);
+    await expect(topics.locator('[aria-current="page"]')).toHaveText(/Tablice/);
     await search.fill("xyz-brak-tematu");
     await expect(sidebar.getByRole("status")).toHaveText(/Brak tematów/);
     await sidebar.getByRole("button", { name: "Wyczyść wyszukiwanie" }).click();
