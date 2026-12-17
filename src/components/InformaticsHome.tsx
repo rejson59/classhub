@@ -174,8 +174,8 @@ export default function InformaticsHome() {
         </section>
 
         <p className="pi-privacy pi-footer-note">
-          <ListChecks size={14} aria-hidden="true" /> Postęp zapisuje się tylko w tej przeglądarce, osobno dla każdego rozdziału.
-          Nie jest wysyłany na serwer ani połączony z kontem.
+          <ListChecks size={14} aria-hidden="true" /> Po zalogowaniu zaliczenia synchronizują się z kontem między urządzeniami.
+          Bez logowania postęp pozostaje w tej przeglądarce.
         </p>
       </main>
     </>

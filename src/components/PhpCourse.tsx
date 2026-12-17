@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +23,7 @@ import {
   PHP_TASK_COUNT,
   type PhpLesson,
 } from "@/lib/php-course";
+import { useLessonProgress } from "@/lib/progress";
 import { buildTrace } from "@/lib/php-trace";
 import { Bar, Header } from "./ui";
 import {
@@ -31,52 +32,8 @@ import {
   PhpOnlineGuide,
 } from "./PhpOnlineEditor";
 
-const STORAGE_KEY = PHP_PROGRESS_KEY;
 function usePhpProgress() {
-  const [completed, setCompleted] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
-  const [storageError, setStorageError] = useState(false);
-  useEffect(() => {
-    const read = () => {
-      try {
-        const data: unknown = JSON.parse(
-          localStorage.getItem(STORAGE_KEY) || "[]",
-        );
-        setCompleted(
-          Array.isArray(data)
-            ? [
-                ...new Set(
-                  data.filter(
-                    (id): id is string =>
-                      typeof id === "string" &&
-                      PHP_LESSONS.some((l) => l.id === id),
-                  ),
-                ),
-              ]
-            : [],
-        );
-      } catch {
-        setStorageError(true);
-      }
-      setReady(true);
-    };
-    const frame = requestAnimationFrame(read);
-    window.addEventListener("storage", read);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("storage", read);
-    };
-  }, []);
-  function complete(id: string) {
-    const next = [...new Set([...completed, id])];
-    setCompleted(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      setStorageError(true);
-    }
-  }
-  return { completed, ready, complete, storageError };
+  return useLessonProgress(PHP_PROGRESS_KEY, PHP_LESSONS.map(lesson => lesson.id));
 }
 
 function Output({ text }: { text: string }) {
@@ -99,7 +56,7 @@ function StorageNotice({ error }: { error: boolean }) {
     <p className="muted text-sm leading-relaxed">
       {error
         ? "Przeglądarka blokuje zapis. Postęp jest dostępny tylko do odświeżenia tej strony."
-        : "Postęp PHP zapisuje się w tej przeglądarce, niezależnie od konta. Nie jest synchronizowany między urządzeniami."}
+        : "Po zalogowaniu zaliczone lekcje synchronizują się z kontem. Bez logowania postęp zostaje na tym urządzeniu."}
     </p>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Brain, ChevronLeft, Home, Volume2 } from "lucide-react";
 import AccountControl from "@/components/AccountControl";
+import LessonSyncNotice from "@/components/LessonSyncNotice";
 import SaveNotice from "@/components/SaveNotice";
 import { speak } from "@/lib/client";
 
@@ -85,6 +86,7 @@ export function Header({ back, title, right }: { back?: string; title?: ReactNod
       </div>
     </header>
     <SaveNotice />
+    <LessonSyncNotice />
     </>
   );
 }
