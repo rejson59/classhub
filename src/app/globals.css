@@ -1213,3 +1213,53 @@ main { min-width: 0; }
 @media (max-width: 640px) {
   .pi-tool:has(.pi-drawing-scroll) .pi-hero-actions > button { width: 100%; justify-content: center; }
 }
+
+/* Tutorial layout: a permanent topic directory, a quiet reading column and local outline. */
+.course-layout { display: grid; grid-template-columns: 250px minmax(0, 820px); gap: 2rem; max-width: 1440px; margin: 1.75rem auto 0; padding: 0 1.25rem 4rem; align-items: start; }
+.course-article { min-width: 0; }
+.course-article h1 { font-family: inherit; letter-spacing: -.035em; line-height: 1.15; }
+.course-sidebar { position: sticky; top: 1rem; border: 1px solid var(--grid); border-radius: 12px; background: var(--card2); overflow: hidden; }
+.course-menu { max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1rem .75rem; scrollbar-width: thin; }
+.course-sidebar-title { display: block; font-size: 1.15rem; font-weight: 900; margin-bottom: .35rem; }
+.course-search { display: flex; align-items: center; gap: .5rem; padding: .6rem; border: 1px solid var(--grid); border-radius: 6px; background: var(--card); }
+.course-search input { width: 100%; min-width: 0; font: inherit; font-size: 16px; background: transparent; outline: none; }
+.course-search:focus-within { outline: 2px solid var(--accent); }
+.course-nav-group { margin-top: 1.25rem; }
+.course-nav-group h2 { margin: 0 .5rem .4rem; font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+.course-nav-group .php-sidebar-link { display: flex; align-items: baseline; gap: .5rem; padding: .6rem .5rem; font-size: .85rem; line-height: 1.45; border-radius: 5px; border-left: 3px solid transparent; }
+.course-nav-group .is-current { border-left-color: var(--accent); }
+.course-nav-number { flex: 0 0 1.25rem; font-size: .75rem; opacity: .8; }
+.course-menu-toggle { display: none; }
+.course-clear { margin-top: 1rem; font-size: .85rem; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.course-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin: 1.25rem 0; }
+.course-article .card { border-width: 1px; border-color: var(--grid); border-radius: 10px; box-shadow: none; }
+.course-article .course-teaching-section { border: 0; border-bottom: 1px solid var(--grid); border-radius: 0; background: transparent; padding-top: 1.5rem; padding-bottom: 2rem; }
+.course-article section[id] { scroll-margin-top: 1.5rem; }
+.course-article .php-code { border-radius: 8px; }
+.course-sources { margin-top: 2rem; font-size: .85rem; }
+.course-on-this-page { display: none; }
+.course-on-this-page h2 { font-size: .8rem; font-weight: 900; margin-bottom: .75rem; }
+.course-on-this-page a { display: block; padding: .5rem 0 .5rem .75rem; border-left: 2px solid var(--grid); font-size: .8rem; line-height: 1.5; }
+.course-on-this-page a:hover { border-color: var(--accent); color: var(--accent); }
+.course-skip { position: fixed; top: .5rem; left: 1rem; z-index: 50; padding: 1rem; background: var(--card); transform: translateY(-200%); }
+.course-skip:focus { transform: translateY(0); }
+.course-learning-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; padding: 1.5rem 0; border-block: 1px solid var(--grid); }
+.course-learning-steps span { color: var(--accent); font-size: .8rem; font-weight: 900; }
+.course-learning-steps h2 { margin: .4rem 0; font-weight: 900; }
+.course-learning-steps p { font-size: .9rem; color: var(--muted); }
+@media (min-width: 1280px) {
+  .course-layout { grid-template-columns: 245px minmax(0, 1fr) 180px; }
+  .course-on-this-page { display: block; position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; }
+}
+@media (max-width: 899px) {
+  .course-layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .course-sidebar { position: static; }
+  .course-menu-toggle { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 48px; padding: .75rem 1rem; font-weight: 800; cursor: pointer; }
+  .course-menu-toggle span { margin-left: auto; font-size: .8rem; }
+  .course-menu { display: none; max-height: 65dvh; }
+  .course-menu.is-open { display: block; }
+}
+@media (max-width: 639px) {
+  .course-learning-steps { grid-template-columns: 1fr; gap: 1rem; }
+  .course-pager .btn { padding: .65rem .75rem; font-size: .8rem; }
+}
