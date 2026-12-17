@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import {
   PHP_LESSONS,
+  PHP_MODULES,
+  WEB_SUBJECT_TITLE,
   PHP_MATERIALS,
   PHP_MINUTES,
   PHP_PROGRESS_KEY,
@@ -67,7 +69,7 @@ export function PhpCourseHome() {
     PHP_LESSONS.find((l) => !completed.includes(l.id)) ?? PHP_LESSONS[0];
   return (
     <>
-      <Header back="/" title="Kurs PHP" />
+      <Header back="/" title={WEB_SUBJECT_TITLE} />
       <main className="php-course-page mx-auto max-w-5xl px-4 pb-16 pt-8">
         <section className="card php-course-hero overflow-hidden p-6 md:p-9">
           <div className="chip mb-4">
@@ -75,17 +77,15 @@ export function PhpCourseHome() {
           </div>
           <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
             <div>
-              <h1 className="hand text-4xl font-black sm:text-5xl">
-                PHP od zera.
+              <h1 className="hand break-words text-3xl font-black sm:text-5xl">
+                Programowanie aplikacji{" "}
                 <br />
-                <span style={{ color: "var(--accent)" }}>
-                  Krok po kroku do pętli.
-                </span>
+                <span style={{ color: "var(--accent)" }}>internetowych</span>
               </h1>
               <p className="muted mt-4 max-w-xl text-lg leading-relaxed">
-                Zakres zgodny z Twoimi lekcjami, a ćwiczenia autorskie i w
-                całości na stronie. Od echo, print i var_dump() po rabaty, pętle
-                i własne małe projekty.
+                Od pierwszego skryptu PHP przez warunki i pętle po własne funkcje
+                oraz stronę z podsumowaniem zakupów. Wyjaśnienia, kod i zadania
+                masz w całości na stronie.
               </p>
             </div>
             <div
@@ -124,9 +124,8 @@ export function PhpCourseHome() {
           </div>
           <Bar value={(completed.length / PHP_LESSONS.length) * 100} />
           <p className="muted mt-3 text-sm leading-7">
-            To nowa wersja kursu zgodna z materiałami. Poprzednie zaliczenia nie
-            oznaczają zaliczenia zmienionych lekcji — ta wersja ma osobny zapis
-            postępu.
+            Przedmiot ma nową nazwę i uporządkowany plan. Twoje dotychczasowe
+            zaliczenia pozostają zachowane; nowe lekcje o funkcjach zaliczasz osobno.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <div className="max-w-xl">
@@ -152,8 +151,15 @@ export function PhpCourseHome() {
             dostępne od razu.
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {PHP_LESSONS.map((l, i) => (
+        <nav className="mb-6 flex flex-wrap gap-2" aria-label="Części przedmiotu">
+          {PHP_MODULES.map((module, index) => <a key={module.id} href={`#${module.id}`} className="btn btn-ghost">{index + 1}. {module.title}</a>)}
+        </nav>
+        {PHP_MODULES.map((module, index) => <section key={module.id} id={module.id} className="mb-8 scroll-mt-6" aria-labelledby={`${module.id}-title`}>
+          <p className="muted text-xs font-bold uppercase">Część {index + 1}</p>
+          <h2 id={`${module.id}-title`} className="mt-1 text-2xl font-black">{module.title}</h2>
+          <p className="muted mb-4 mt-2">{module.description}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+          {PHP_LESSONS.filter(l => module.lessons.includes(l.id)).map((l) => (
             <Link
               key={l.id}
               href={`/php/${l.id}`}
@@ -173,7 +179,7 @@ export function PhpCourseHome() {
                 {completed.includes(l.id) ? (
                   <Check size={22} aria-label="Zaliczona" />
                 ) : (
-                  String(i + 1).padStart(2, "0")
+                  String(PHP_LESSONS.findIndex(item => item.id === l.id) + 1).padStart(2, "0")
                 )}
               </span>
               <div className="min-w-0 flex-1">
@@ -189,23 +195,26 @@ export function PhpCourseHome() {
               <ArrowRight size={18} className="mt-3 shrink-0" />
             </Link>
           ))}
-        </div>
+          </div>
+        </section>)}
         <section className="card mt-6 p-5" aria-labelledby="materials-title">
           <h2 id="materials-title" className="text-xl font-black">
-            Na podstawie Twoich materiałów
+            Materiały i zakres lekcji
           </h2>
           <p className="muted mt-2 leading-7">
-            Materiały szkolne wyznaczają zakres tematów. Wszystkie 24 zadania w
-            kursie są autorskie: mają własne dane i pełne wymagania na stronie.
+            Materiały szkolne wyznaczają zakres tematów. Wszystkie {PHP_TASK_COUNT} zadań mają
+            pełne wymagania na stronie. Zadanie „Koszt biletów do kina” zachowuje
+            test z materiału o funkcjach; pozostałe ćwiczenia są autorskie.
             Nie musisz otwierać żadnego dokumentu. Rozwiązania odsłaniasz na
             żądanie; quizy są pomocą do nauki, a nie szkolną oceną.
           </p>
           <details className="php-details mt-4">
-            <summary>Zakres wszystkich {PHP_MATERIALS.length} plików</summary>
+            <summary>Zakres materiałów ({PHP_MATERIALS.length})</summary>
             <ul className="mt-3 space-y-3">
               {PHP_MATERIALS.map((material) => (
                 <li key={material.file}>
                   <p className="break-words font-bold">{material.file}</p>
+                  {material.providedAsText && <p className="muted text-xs">Pełna treść przekazana przez ucznia; bez publikowania zapisu Classroom ani danych konta.</p>}
                   <p className="muted text-sm leading-7">{material.scope}</p>
                 </li>
               ))}
@@ -244,7 +253,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
   const done = completed.includes(lesson.id);
   return (
     <>
-      <Header back="/php" title="PHP od zera" />
+      <Header back="/php" title={WEB_SUBJECT_TITLE} />
       <main className="php-lesson-page mx-auto max-w-5xl px-4 pb-16 pt-7">
         <Link
           href="/php"
@@ -260,7 +269,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
             Lekcja {index + 1} / {PHP_LESSONS.length} · {lesson.minutes} min
             {done ? " · Zaliczona ✓" : ""}
           </p>
-          <h1 className="hand text-4xl font-black sm:text-5xl">
+          <h1 className="hand break-words text-3xl font-black sm:text-5xl">
             {lesson.title}
           </h1>
           <p className="muted mt-3 text-lg">{lesson.short}</p>
@@ -274,7 +283,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
           <aside className="card p-4 lg:sticky lg:top-5">
             <details>
               <summary className="cursor-pointer text-sm font-black uppercase tracking-wide">Plan kursu · wybierz lekcję</summary>
-              <nav aria-label="Spis lekcji PHP" className="mt-3">
+              <nav aria-label="Spis lekcji przedmiotu" className="mt-3">
               <ol className="grid gap-1">
                 {PHP_LESSONS.map((l, i) => (
                   <li key={l.id}>

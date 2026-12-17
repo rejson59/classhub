@@ -36,6 +36,20 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+      - name: Verify PHP examples and solutions
+        run: |
+          if ! npm run test:php > php-output.txt 2>&1; then
+            cat php-output.txt
+            node -e 'const fs = require("fs"); const text = fs.readFileSync("php-output.txt", "utf8").slice(-20000).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A"); console.log("::error::" + text)'
+            exit 1
+          fi
+          cat php-output.txt
       - name: Test mobile PHP experience
         run: |
           if ! npm run test:e2e > e2e-output.txt 2>&1; then

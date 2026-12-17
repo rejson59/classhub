@@ -61,9 +61,9 @@ Wynik statyczny powstaje w `out/`.
 
 Workflow `.github/workflows/pages.yml` sprawdza typy, lint i testy oraz buduje stronę dla pull requestów i skonfigurowanych gałęzi; publikuje `out/` do GitHub Pages wyłącznie z `main`. Ustawiony base path `/classhub` odpowiada adresowi repozytorium: `https://rejson59.github.io/classhub/`.
 
-## Kurs PHP
+## Programowanie aplikacji internetowych
 
-- `/php/` — ścieżka 10 lekcji od podstaw do pętli, 30 pytań quizowych, 24 autorskie zadania z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
+- `/php/` — ścieżka 14 lekcji w 4 częściach: podstawy i warunki, pętle, funkcje oraz projekt. 42 pytania quizowe i 28 zadań z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
 - `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
 - Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
 - Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Osadzenie w iframe jest blokowane przez politykę frame-ancestors W3Schools, dlatego edytor otwiera się osobno. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). Kopiowany jest oryginalny tekst ze znakami nowych wierszy i wcięciami; w razie problemów ze schowkiem dostępne jest pole tekstowe do ręcznego zaznaczenia i skopiowania. XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
@@ -82,7 +82,7 @@ Kurs opracowano z 9 oryginalnych plików dodanych do katalogu głównego repozyt
 
 `npm test` sprawdza m.in. kompletność mapowania materiałów, kolejność lekcji, liczby pytań/zadań i symulator. Opcjonalne `npm run test:php` wykonuje przykłady i rozwiązania w interpreterze PHP, porównując wynik z kursem. Domyślnie używa `php` z PATH; inny plik wykonywalny można wskazać przez `PHP_BIN`. Interpreter jest narzędziem deweloperskim — uczniowie nadal korzystają z W3Schools, bez instalacji. Pełny zapis float może zależeć od ustawień precyzji interpretera (wzorzec z arkusza C zakłada domyślny zapis PHP 8.3).
 
-Autorskie zadania zastąpiły ćwiczenia odsyłające do numerów w dokumentach. Zachowano klucz postępu, adresy lekcji i zakres umiejętności — ta zmiana nie kasuje zaliczeń. `npm test` dodatkowo pilnuje samodzielności wszystkich 24 poleceń i obecności list wymagań; `npm run test:php` sprawdza nowe rozwiązania oraz przypadki regresji (w tym niepoprawne dane i pustą partię).
+Autorskie zadania zastąpiły ćwiczenia odsyłające do numerów w dokumentach. Zachowano klucz postępu, adresy lekcji i zakres umiejętności — ta zmiana nie kasuje zaliczeń. `npm test` dodatkowo pilnuje samodzielności wszystkich 28 poleceń i obecności list wymagań; `npm run test:php` sprawdza nowe rozwiązania oraz przypadki regresji (w tym niepoprawne dane i pustą partię).
 
 ### Układy cyfrowe (rozdział 3)
 
@@ -101,3 +101,11 @@ Zaliczenia PHP i wszystkich trzech rozdziałów informatyki są zapisywane w `pu
 Goście zachowują dawne klucze lokalne. Konta mają oddzielny cache według nazwy konta, bez tokenów w kluczach. Ponowienie przy logowaniu, powrocie do okna, odzyskaniu internetu i co minutę na widocznej stronie. Nagłówek pokazuje stan i ręczne ponowienie. Starszy postęp lokalny nie ma właściciela: zalogowany użytkownik na dawnym urządzeniu wybiera „Brakuje dawnych zaliczeń…” → „Dodaj lokalne zaliczenia do mojego konta” i potwierdza. Oryginalny zapis pozostaje jako kopia. Wyniki niemieckiego nadal korzystają z osobnego mechanizmu `classhub_attempts`.
 
 Testy `tests/lesson-sync.test.cjs` obejmują dwa urządzenia, izolację kont i gościa, import, offline, opóźnione odpowiedzi, zapis w trakcie synchronizacji i błąd pamięci. Playwright `e2e/lesson-sync.spec.ts` sprawdza integrację z UI przy mockowanym RPC — bez tworzenia prawdziwych kont testowych w produkcji.
+
+### Funkcje w PHP i uporządkowanie przedmiotu
+
+Przedmiot nazywa się **Programowanie aplikacji internetowych**; `/php/`, dotychczasowe adresy lekcji i klucz `classhub-php-completed-materials-v2` pozostają bez zmian (również w synchronizacji konta). Plan `PHP_MODULES` grupuje 14 lekcji w podstawy i warunki, pętle, funkcje oraz dotychczasowy projekt podsumowujący.
+
+Nowe lekcje: `funkcje-podstawy`, `funkcje-parametry-return`, `funkcje-referencje`, `funkcje-typy-projekt`. Zakres oparto na **pełnej treści materiału przekazanej przez użytkownika**, nie na samym eksporcie Classroom: wbudowane/własne funkcje, definicja/wywołanie, nazewnictwo, parametry/argumenty, wartości domyślne, return/echo, wartość/referencja `&`, `...` i foreach, typy, `strict_types`, TypeError i kompletna strona HTML. Praktyczne zadanie „Koszt biletów do kina” zachowuje test 25 zł × 4 osoby = 100 zł. Pozostałe nowe zadania są autorskie. Nie publikujemy eksportu Classroom, prywatnego linku ani danych konta.
+
+`npm run test:php` uruchamia każdy przykład w osobnym procesie PHP, co izoluje definicje funkcji i pozwala poprawnie sprawdzać `declare(strict_types=1)` na początku pliku. Porównuje widoczną treść body, pomijając head. CI sprawdza wykonanie kodu, a Playwright — nawigację, nową nazwę, cztery nowe strony na 320/375/768/1440 px i zapisywanie zaliczeń.

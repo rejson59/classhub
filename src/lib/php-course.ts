@@ -39,7 +39,7 @@ export type PhpLesson = {
 // carry over completions from the previous, substantially different curriculum.
 export const PHP_PROGRESS_KEY = "classhub-php-completed-materials-v2";
 
-export const PHP_MATERIALS = [
+export const PHP_MATERIALS: { file: string; scope: string; providedAsText?: boolean }[] = [
   {
     file: "Zadanie 1.docx",
     scope:
@@ -84,6 +84,7 @@ export const PHP_MATERIALS = [
     scope:
       "Tablica zamówienia, niedostępny produkt, etykiety i wpłaty po 100 zł.",
   },
+  {"file": "Funkcje w PHP — materiał z lekcji", "scope": "Pełna treść materiału: definicje, parametry, wartości domyślne, return, referencje, ... oraz typy i strict_types. Zadanie: koszt biletów do kina.", "providedAsText": true},
 ];
 
 // Original exercises aligned with classroom skills; every prompt is self-contained.
@@ -1082,6 +1083,354 @@ export const PHP_LESSONS: PhpLesson[] = [
     ],
   },
   {
+    "id": "funkcje-podstawy",
+    "title": "Funkcje: definicja i wywołanie",
+    "short": "Nazwany fragment kodu, funkcje wbudowane i własne",
+    "minutes": 18,
+    "goals": [
+      "Odróżniasz funkcję wbudowaną od własnej",
+      "Definiujesz funkcję słowem function",
+      "Wywołujesz tę samą funkcję wielokrotnie i przewidujesz wynik"
+    ],
+    "sources": [
+      "Funkcje w PHP — materiał z lekcji"
+    ],
+    "sections": [
+      {
+        "title": "Po co funkcje?",
+        "text": "Funkcja to nazwany fragment kodu wykonujący określone zadanie. Definiujesz go raz, a uruchamiasz wielokrotnie. Jak program pralki: wybierasz zadanie, ewentualnie podajesz dane i otrzymujesz efekt. W aplikacji funkcja może wyświetlać powitanie, obliczać koszt lub sprawdzać warunek."
+      },
+      {
+        "title": "Wbudowane a własne",
+        "text": "count() jest gotową funkcją PHP. Funkcję obliczKoszt() piszesz samodzielnie według zasad aplikacji. Nawiasy wskazują wywołanie, a wartość przekazana w nawiasach jest argumentem. Wcześniej używałeś już strlen(), round() i number_format().",
+        "code": "<?php\n$produkty = array(\"Chleb\", \"Mleko\", \"Ser\");\necho count($produkty);",
+        "output": "3"
+      },
+      {
+        "title": "Definicja nie uruchamia kodu",
+        "text": "function rozpoczyna definicję. Nawiasy () zawierają parametry lub pozostają puste, a klamry { } wyznaczają ciało funkcji. Samo zapisanie definicji nie wyświetli powitania. W przykładzie efekt pojawi się dopiero przy dwóch wywołaniach.",
+        "code": "<?php\nfunction wyswietlPowitanie() {\n    echo \"<p>Witaj na stronie!</p>\";\n}\n\nwyswietlPowitanie();\nwyswietlPowitanie();",
+        "output": "Witaj na stronie!\nWitaj na stronie!",
+        "explanation": "Definicję zapisaliśmy raz. Dwa wywołania dają dwa akapity. Średnik kończy wywołanie, nie zastępuje klamer definicji."
+      },
+      {
+        "title": "Nazwy, nawiasy i kolejność",
+        "text": "Nazwa powinna opisywać zadanie: wyswietlListe(), obliczCene(), sprawdzBilet(). W szkolnych przykładach zaczynaj od litery lub _, nigdy od cyfry. PHP nie rozróżnia wielkości liter w nazwach funkcji, ale zapisuj nazwę konsekwentnie. Funkcje bez parametrów też wywołujesz z (). Dla czytelności najpierw zapisuj definicje, potem wywołania. Funkcję definiuj raz, nie w każdej iteracji pętli."
+      }
+    ],
+    "mistake": "Sama definicja to instrukcja obsługi, a nie wykonanie. Gdy nic się nie wyświetla, sprawdź wywołanie z () i średnikiem.",
+    "task": {
+      "title": "Dwa komunikaty na stronie",
+      "prompt": "Utwórz funkcję pokazKomunikat(), która wyświetla akapit „Zapisy są otwarte.”. Wywołaj ją dwa razy.",
+      "steps": [
+        "Zapisz pełny skrypt PHP i jedną definicję pokazKomunikat().",
+        "W ciele funkcji wyświetl podany komunikat jako akapit HTML.",
+        "Po definicji wywołaj funkcję dwukrotnie z pustymi nawiasami."
+      ],
+      "hint": "Oddziel definicję od wywołań. W funkcji użyj echo, po klamrze zamykającej dodaj dwa wywołania.",
+      "solution": "<?php\nfunction pokazKomunikat() {\n    echo \"<p>Zapisy są otwarte.</p>\";\n}\n\npokazKomunikat();\npokazKomunikat();",
+      "output": "Zapisy są otwarte.\nZapisy są otwarte."
+    },
+    "questions": [
+      {
+        "prompt": "Co wyświetli sama definicja funkcji z echo, bez żadnego wywołania?",
+        "options": [
+          "Nic",
+          "Jeden komunikat",
+          "Komunikat przy każdym odświeżeniu dwa razy"
+        ],
+        "answer": 0,
+        "explanation": "Ciało funkcji jest wykonywane dopiero po jej wywołaniu."
+      },
+      {
+        "prompt": "Który zapis jest wywołaniem funkcji bez parametrów?",
+        "options": [
+          "function pokaz() { }",
+          "pokaz();",
+          "$pokaz;"
+        ],
+        "answer": 1,
+        "explanation": "Nazwa z () i średnikiem uruchamia funkcję."
+      },
+      {
+        "prompt": "Która funkcja jest wbudowana w PHP?",
+        "options": [
+          "obliczMojRabat()",
+          "pokazMojeMenu()",
+          "count()"
+        ],
+        "answer": 2,
+        "explanation": "count() jest częścią PHP i liczy elementy tablicy."
+      }
+    ]
+  },
+  {
+    "id": "funkcje-parametry-return",
+    "title": "Parametry, argumenty i return",
+    "short": "Dane wejściowe, wartości domyślne i wynik funkcji",
+    "minutes": 25,
+    "goals": [
+      "Odróżniasz parametr od argumentu i zachowujesz kolejność",
+      "Stosujesz parametr domyślny po wymaganych",
+      "Rozdzielasz obliczenia przez return od wyświetlania przez echo"
+    ],
+    "sources": [
+      "Funkcje w PHP — materiał z lekcji"
+    ],
+    "sections": [
+      {
+        "title": "Parametr to miejsce, argument to wartość",
+        "text": "W definicji przywitaj($imie) zmienna $imie jest parametrem. W wywołaniu przywitaj(\"Ola\") napis \"Ola\" jest argumentem. Przy każdym wywołaniu parametr otrzymuje nową przekazaną wartość.",
+        "code": "<?php\nfunction przywitaj($imie) {\n    echo \"<p>Cześć, $imie!</p>\";\n}\nprzywitaj(\"Ola\");\nprzywitaj(\"Kamil\");",
+        "output": "Cześć, Ola!\nCześć, Kamil!"
+      },
+      {
+        "title": "Kilka parametrów: kolejność ma znaczenie",
+        "text": "Parametry i argumenty rozdzielasz przecinkami. W tych wywołaniach argumenty są pozycyjne: najpierw nazwa produktu, potem cena. Zamiana kolejności zmieni ich znaczenie.",
+        "code": "<?php\nfunction pokazZakup($produkt, $cena) {\n    echo \"<p>Produkt: $produkt. Cena: $cena zł.</p>\";\n}\npokazZakup(\"Plecak\", 120);\npokazZakup(\"Zeszyt\", 8);",
+        "output": "Produkt: Plecak. Cena: 120 zł.\nProdukt: Zeszyt. Cena: 8 zł."
+      },
+      {
+        "title": "Domyślna wartość parametru",
+        "text": "Wartość domyślna działa, gdy pominiemy argument. Jawne 0 nie oznacza braku argumentu. Parametry opcjonalne zapisuj po wymaganych, np. pokazZamowienie($produkt, $dostawa = 15).",
+        "code": "<?php\nfunction pokazDostawe($koszt = 15) {\n    echo \"<p>Koszt dostawy: $koszt zł.</p>\";\n}\npokazDostawe(8);\npokazDostawe();\npokazDostawe(0);",
+        "output": "Koszt dostawy: 8 zł.\nKoszt dostawy: 15 zł.\nKoszt dostawy: 0 zł."
+      },
+      {
+        "title": "return oddaje wynik i kończy wykonanie",
+        "text": "echo wyświetla dane, ale samo nie kończy funkcji. return przekazuje wartość do miejsca wywołania i kończy bieżące wykonanie funkcji. Dzięki temu wynik można zapisać w zmiennej lub użyć w dalszym działaniu. Funkcja bez return nie daje użytecznej liczby do obliczeń — zwraca null.",
+        "code": "<?php\nfunction obliczKoszt($cena, $liczbaSztuk) {\n    return $cena * $liczbaSztuk;\n}\n$koszt = obliczKoszt(12, 3);\necho \"<p>Do zapłaty: $koszt zł.</p>\";\n$razem = obliczKoszt(12, 3) + 15;\necho \"<p>Zakupy z dostawą: $razem zł.</p>\";",
+        "output": "Do zapłaty: 36 zł.\nZakupy z dostawą: 51 zł.",
+        "explanation": "Wywołanie → parametry 12 i 3 → mnożenie → return 36 → przypisanie do $koszt → echo. Kod po wykonanym return wewnątrz funkcji nie zostanie wykonany."
+      },
+      {
+        "title": "Zakres lokalny: podawaj potrzebne dane",
+        "text": "Zmienna zdefiniowana poza funkcją nie staje się automatycznie lokalną zmienną w jej ciele. Przekazuj dane jako parametry i oddawaj wynik przez return. Nie potrzebujesz global do kalkulatora ceny. Nazwy parametrów nie muszą być identyczne z nazwami zmiennych w miejscu wywołania."
+      }
+    ],
+    "mistake": "Nie zastępuj return przez echo w funkcji obliczeniowej. Wyświetlenie 36 to nie to samo co zwrócenie liczby 36.",
+    "task": {
+      "title": "Koszt biletów do kina",
+      "prompt": "Utwórz stronę „Koszt biletów do kina”. Funkcja obliczKosztBiletow($cenaBiletu, $liczbaOsob) ma zwracać koszt, a strona ma wyświetlać cenę, liczbę osób i wynik. Test: 25 zł i 4 osoby → 100 zł.",
+      "steps": [
+        "Zdefiniuj funkcję z dwoma parametrami i instrukcją return zwracającą ich iloczyn.",
+        "Ustaw cenę biletu na 25 i liczbę osób na 4, a wynik zapisz w zmiennej.",
+        "Poza funkcją wyświetl nagłówek strony, cenę, liczbę osób oraz koszt w akapitach."
+      ],
+      "hint": "W funkcji wykonaj tylko obliczenie. echo umieść poza funkcją, po przypisaniu wyniku.",
+      "solution": "<?php\nfunction obliczKosztBiletow($cenaBiletu, $liczbaOsob) {\n    return $cenaBiletu * $liczbaOsob;\n}\n$cena = 25;\n$osoby = 4;\n$koszt = obliczKosztBiletow($cena, $osoby);\necho \"<h1>Koszt biletów do kina</h1>\";\necho \"<p>Cena biletu: $cena zł</p>\";\necho \"<p>Liczba osób: $osoby</p>\";\necho \"<p>Do zapłaty: $koszt zł</p>\";",
+      "output": "Koszt biletów do kina\nCena biletu: 25 zł\nLiczba osób: 4\nDo zapłaty: 100 zł"
+    },
+    "questions": [
+      {
+        "prompt": "W definicji przywitaj($imie) i wywołaniu przywitaj(\"Ola\") parametrem jest…",
+        "options": [
+          "\"Ola\"",
+          "$imie",
+          "przywitaj"
+        ],
+        "answer": 1,
+        "explanation": "Parametr to zmienna w definicji, argument to konkretna przekazana wartość."
+      },
+      {
+        "prompt": "Funkcja pokazDostawe($koszt = 15) została wywołana jako pokazDostawe(). Jaki koszt wykorzysta?",
+        "options": [
+          "0",
+          "Błąd braku argumentu",
+          "15"
+        ],
+        "answer": 2,
+        "explanation": "Pominięcie argumentu uruchamia wartość domyślną."
+      },
+      {
+        "prompt": "Ile wynosi $razem, jeśli obliczKoszt(12, 3) zwraca iloczyn?",
+        "options": [
+          "36",
+          "51",
+          "15"
+        ],
+        "answer": 1,
+        "explanation": "return oddaje 36, a poza funkcją dodajemy 15.",
+        "code": "<?php\n$razem = obliczKoszt(12, 3) + 15;"
+      }
+    ]
+  },
+  {
+    "id": "funkcje-referencje",
+    "title": "Wartość, referencja i wiele argumentów",
+    "short": "Kiedy funkcja zmienia zmienną oraz jak działa ...",
+    "minutes": 23,
+    "goals": [
+      "Przewidujesz zmianę liczby przekazanej przez wartość i referencję",
+      "Rozpoznajesz & przy parametrze i przekazujesz do niego zmienną",
+      "Zbierasz argumenty przez ... do tablicy i przetwarzasz je foreach"
+    ],
+    "sources": [
+      "Funkcje w PHP — materiał z lekcji"
+    ],
+    "sections": [
+      {
+        "title": "Przekazanie przez wartość",
+        "text": "Dla zwykłych wartości, takich jak liczby, funkcja pracuje na własnej wartości parametru. Zmiana $kwota w funkcji nie zmieni $pieniadze poza nią. Przykład dotyczy liczb — nie jest ogólną zasadą kopiowania obiektów PHP.",
+        "code": "<?php\nfunction dodajPiecWartosc($kwota) {\n    $kwota = $kwota + 5;\n}\n$pieniadze = 20;\ndodajPiecWartosc($pieniadze);\necho $pieniadze;",
+        "output": "20"
+      },
+      {
+        "title": "Przekazanie przez referencję: &",
+        "text": "Znak & przed parametrem w definicji pozwala funkcji zmienić przekazaną zmienną. Wywołanie wygląda zwyczajnie: bez &. Podaj zmienną, np. $pieniadze, nie literał 20 ani wynik działania. Zmiana jest skutkiem ubocznym — stosuj ją świadomie.",
+        "code": "<?php\nfunction dodajPiecReferencja(&$kwota) {\n    $kwota = $kwota + 5;\n}\n$pieniadze = 20;\ndodajPiecReferencja($pieniadze);\necho $pieniadze;",
+        "output": "25"
+      },
+      {
+        "title": "Czytelna alternatywa: return i przypisanie",
+        "text": "Na początku zwykle prościej oddać nową wartość i jawnie przypisać ją do zmiennej. Od razu widzisz w miejscu wywołania, która zmienna się zmienia.",
+        "code": "<?php\nfunction kwotaPoDodaniu($kwota) {\n    return $kwota + 5;\n}\n$pieniadze = 20;\n$pieniadze = kwotaPoDodaniu($pieniadze);\necho $pieniadze;",
+        "output": "25"
+      },
+      {
+        "title": "... zbiera argumenty do tablicy",
+        "text": "Parametr ...$ceny jest wariadyczny: zbiera pozostałe argumenty do tablicy. foreach przechodzi po jej elementach. Taki parametr może być tylko jeden i musi być ostatni. Gdy nie podasz żadnych cen, tablica będzie pusta i suma pozostanie zerem.",
+        "code": "<?php\nfunction sumaZakupow(...$ceny) {\n    $suma = 0;\n    foreach ($ceny as $cena) {\n        $suma = $suma + $cena;\n    }\n    return $suma;\n}\necho sumaZakupow(10, 20, 5) . \"<br>\";\necho sumaZakupow(8, 12) . \"<br>\";\necho sumaZakupow();",
+        "output": "35\n20\n0"
+      },
+      {
+        "title": "Parametr wymagany przed wariadycznym",
+        "text": "Możesz najpierw odebrać kategorię, a potem dowolną liczbę produktów. Pierwszy argument trafia do $kategoria, pozostałe do tablicy $produkty. Nie stawiaj kolejnego parametru po ...$produkty.",
+        "code": "<?php\nfunction pokazProdukty($kategoria, ...$produkty) {\n    echo \"<h2>$kategoria</h2>\";\n    foreach ($produkty as $produkt) {\n        echo \"<p>$produkt</p>\";\n    }\n}\npokazProdukty(\"Papiernicze\", \"Zeszyt\", \"Długopis\");",
+        "output": "Papiernicze\nZeszyt\nDługopis"
+      }
+    ],
+    "mistake": "& zapisujemy przy parametrze w definicji, nie w wywołaniu. ... to zbieranie argumentów do tablicy, a nie referencja.",
+    "task": {
+      "title": "Suma cen bez ograniczenia liczby produktów",
+      "prompt": "Napisz funkcję sumaCen(...$ceny), która przez foreach oblicza i zwraca sumę. Przetestuj trzy ceny: 12, 8 i 5 oraz wywołanie bez argumentów.",
+      "steps": [
+        "Zdefiniuj jeden parametr wariadyczny jako ostatni parametr funkcji.",
+        "Przed pętlą ustaw sumę na zero, w pętli dodawaj ceny i po pętli zwróć wynik.",
+        "Poza funkcją wyświetl wynik dla trzech cen oraz osobno dla pustej listy."
+      ],
+      "hint": "return umieść za foreach. return wewnątrz pętli zakończyłby funkcję po pierwszej cenie.",
+      "solution": "<?php\nfunction sumaCen(...$ceny) {\n    $suma = 0;\n    foreach ($ceny as $cena) {\n        $suma += $cena;\n    }\n    return $suma;\n}\necho \"<p>Suma: \" . sumaCen(12, 8, 5) . \" zł</p>\";\necho \"<p>Pusta lista: \" . sumaCen() . \" zł</p>\";",
+      "output": "Suma: 25 zł\nPusta lista: 0 zł"
+    },
+    "questions": [
+      {
+        "prompt": "Funkcja zmienia parametr liczbowy bez & i nie zwraca wyniku. Czy zmienia pierwotną zmienną?",
+        "options": [
+          "Tak, zawsze",
+          "Nie, w tym przypadku pracuje na przekazanej wartości",
+          "Tylko gdy wywołano ją dwa razy"
+        ],
+        "answer": 1,
+        "explanation": "Dla liczby przekazanej przez wartość lokalne przypisanie nie zmieni zmiennej wywołującego."
+      },
+      {
+        "prompt": "Gdzie zapisujemy & dla parametru przekazywanego przez referencję?",
+        "options": [
+          "Przed parametrem w definicji",
+          "Przed argumentem przy każdym wywołaniu",
+          "Po nazwie funkcji"
+        ],
+        "answer": 0,
+        "explanation": "Przykład: function dodajPiec(&$kwota). Wywołujesz dodajPiec($pieniadze)."
+      },
+      {
+        "prompt": "Która lista parametrów jest poprawna?",
+        "options": [
+          "(...$ceny, $kategoria)",
+          "(...$a, ...$b)",
+          "($kategoria, ...$ceny)"
+        ],
+        "answer": 2,
+        "explanation": "Wariadyczny parametr występuje tylko raz i na końcu."
+      }
+    ]
+  },
+  {
+    "id": "funkcje-typy-projekt",
+    "title": "Typy funkcji i strona z podsumowaniem",
+    "short": "strict_types, kontrakt funkcji i oddzielenie obliczeń od HTML",
+    "minutes": 28,
+    "goals": [
+      "Czytasz typy parametrów oraz typ wyniku po dwukropku",
+      "Umieszczasz declare(strict_types=1) jako pierwszą instrukcję",
+      "Budujesz stronę HTML korzystającą z własnych funkcji"
+    ],
+    "sources": [
+      "Funkcje w PHP — materiał z lekcji"
+    ],
+    "sections": [
+      {
+        "title": "Typ jako umowa",
+        "text": "Zapis int $cena oznacza oczekiwaną liczbę całkowitą, a : int po nawiasie oznacza typ zwracanego wyniku. Podstawowe typy: int — liczba całkowita, float — zmiennoprzecinkowa, string — tekst, bool — true/false, array — tablica. W przykładzie ceny są w pełnych złotych; do cen z groszami w rzeczywistej aplikacji warto używać całkowitych groszy zamiast niedokładnych obliczeń float.",
+        "code": "<?php\nfunction kosztCalkowity(int $cena, int $liczbaSztuk): int {\n    return $cena * $liczbaSztuk;\n}\necho kosztCalkowity(8, 3);",
+        "output": "24"
+      },
+      {
+        "title": "strict_types i TypeError",
+        "text": "Domyślnie PHP może przekształcić np. napis \"3\" na liczbę. declare(strict_types=1); umieść jako pierwszą instrukcję pliku — przed HTML i innym kodem. Przy wywołaniach w tym pliku argument \"3\" nie spełni parametru int, więc dostaniesz TypeError. Ścisłość dotyczy m.in. typów skalarnych; int nadal może zostać przyjęty jako float. Nie jest to walidacja wszystkich reguł biznesowych.",
+        "code": "<?php\ndeclare(strict_types=1);\n\nfunction dodaj(int $a, int $b): int {\n    return $a + $b;\n}\necho dodaj(5, 3);\n// echo dodaj(5, \"3\"); // Po odkomentowaniu: TypeError.",
+        "output": "8"
+      },
+      {
+        "title": "Typy nie sprawdzają sensu danych",
+        "text": "Typ int nie zabrania wartości ujemnych. Typy opisują rodzaj danych, ale aplikacja musi osobno sprawdzić cenę i liczbę sztuk. Nie traktuj strict_types jako zabezpieczenia HTML ani kompletnej walidacji formularza. Funkcja, która tylko wyświetla dane, może deklarować : void i nie zwracać wartości do obliczeń."
+      },
+      {
+        "title": "Kompletna strona: logika przed prezentacją",
+        "text": "Najpierw zdefiniuj funkcje i oblicz kwotę. Potem generuj HTML. obliczKoszt() zwraca liczbę, pokazPowitanie() wyświetla komunikat, a kod strony prezentuje dane. htmlspecialchars chroni tekst w HTML; nie zastępuje walidacji liczb.",
+        "code": "<?php\ndeclare(strict_types=1);\n\nfunction obliczKoszt(int $cena, int $liczbaSztuk): int {\n    return $cena * $liczbaSztuk;\n}\nfunction pokazPowitanie(string $imie = \"Gościu\"): void {\n    $bezpieczneImie = htmlspecialchars($imie, ENT_QUOTES, \"UTF-8\");\n    echo \"<p>Witaj, $bezpieczneImie!</p>\";\n}\n$produkt = \"Zeszyt\";\n$cena = 8;\n$liczbaSztuk = 3;\n$koszt = obliczKoszt($cena, $liczbaSztuk);\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Podsumowanie zakupów</title>\n</head>\n<body>\n<h1>Podsumowanie zakupów</h1>\n<?php\npokazPowitanie(\"Ola\");\n$bezpiecznyProdukt = htmlspecialchars($produkt, ENT_QUOTES, \"UTF-8\");\necho \"<p>Produkt: $bezpiecznyProdukt</p>\";\necho \"<p>Cena za sztukę: $cena zł</p>\";\necho \"<p>Liczba sztuk: $liczbaSztuk</p>\";\necho \"<p>Do zapłaty: $koszt zł</p>\";\n?>\n</body>\n</html>",
+        "output": "Podsumowanie zakupów\nWitaj, Ola!\nProdukt: Zeszyt\nCena za sztukę: 8 zł\nLiczba sztuk: 3\nDo zapłaty: 24 zł",
+        "explanation": "To kompletna strona HTML. Tytuł karty przeglądarki to „Podsumowanie zakupów”; powyżej pokazujemy widoczną treść body, a nie kod HTML."
+      }
+    ],
+    "mistake": "Nie wstawiaj declare(strict_types=1) po nagłówku HTML. Nie oczekuj też, że typ int sam odrzuci ujemną cenę.",
+    "task": {
+      "title": "Podsumowanie rezerwacji z typami",
+      "prompt": "Utwórz stronę „Rezerwacja sali”. Funkcja kosztRezerwacji(int $cenaGodziny, int $godziny): int ma zwracać koszt. Funkcja pokazStatus(string $status = \"Oczekuje\"): void ma go wyświetlać. Dla ceny 40 i 3 godzin otrzymaj 120 zł.",
+      "steps": [
+        "Na początku skryptu włącz strict_types i zdefiniuj obie funkcje z podanymi typami.",
+        "Oblicz koszt dla trzech godzin po 40 zł, używając return i przypisania.",
+        "Wyświetl nagłówek, domyślny status oraz obliczony koszt poza funkcją obliczeniową."
+      ],
+      "hint": "W funkcji kosztRezerwacji nie używaj echo. Wywołaj pokazStatus() bez argumentu, żeby przećwiczyć wartość domyślną.",
+      "solution": "<?php\ndeclare(strict_types=1);\n\nfunction kosztRezerwacji(int $cenaGodziny, int $godziny): int {\n    return $cenaGodziny * $godziny;\n}\nfunction pokazStatus(string $status = \"Oczekuje\"): void {\n    echo \"<p>Status: \" . htmlspecialchars($status, ENT_QUOTES, \"UTF-8\") . \"</p>\";\n}\n$koszt = kosztRezerwacji(40, 3);\necho \"<h1>Rezerwacja sali</h1>\";\npokazStatus();\necho \"<p>Koszt: $koszt zł</p>\";",
+      "output": "Rezerwacja sali\nStatus: Oczekuje\nKoszt: 120 zł"
+    },
+    "questions": [
+      {
+        "prompt": "Co oznacza : int po liście parametrów funkcji?",
+        "options": [
+          "Liczbę parametrów",
+          "Typ zwracanego wyniku",
+          "Automatyczne wyświetlenie liczby"
+        ],
+        "answer": 1,
+        "explanation": "Typ po dwukropku opisuje wartość, którą zwraca funkcja."
+      },
+      {
+        "prompt": "Co się stanie przy dodaj(5, \"3\") w pliku z strict_types=1, jeśli oba parametry mają typ int?",
+        "options": [
+          "Wynik 8 w każdym przypadku",
+          "TypeError",
+          "Wynik 53"
+        ],
+        "answer": 1,
+        "explanation": "Napis nie jest liczbą int. Dla tego wywołania strict_types blokuje konwersję."
+      },
+      {
+        "prompt": "Gdzie umieścić declare(strict_types=1)?",
+        "options": [
+          "Po zamykającym </html>",
+          "W dowolnym miejscu funkcji",
+          "Jako pierwszą instrukcję PHP, przed HTML"
+        ],
+        "answer": 2,
+        "explanation": "Deklaracja musi być na początku pliku; wcześniej nie wysyłaj HTML."
+      }
+    ]
+  },
+  {
     id: "podsumowanie",
     title: "Projekt: kontrola i pakowanie",
     short: "Zad 4 a — od danych do działającego skryptu",
@@ -1191,3 +1540,12 @@ export const PHP_TASK_COUNT = PHP_LESSONS.reduce(
   (sum, lesson) => sum + 1 + (lesson.workshops?.length ?? 0),
   0,
 );
+
+/** Subject name changes do not change URLs or the existing cloud progress key. */
+export const WEB_SUBJECT_TITLE = "Programowanie aplikacji internetowych";
+export const PHP_MODULES = [
+  { id: "podstawy", title: "Podstawy PHP i warunki", description: "Wyświetlanie, dane, tekst, obliczenia i decyzje.", lessons: ["pierwszy-program", "zmienne", "tekst", "operatory", "warunki"] },
+  { id: "petle", title: "Pętle i kolekcje", description: "Powtarzanie instrukcji i przetwarzanie tablic.", lessons: ["petla-while", "do-while", "petla-for", "foreach"] },
+  { id: "funkcje", title: "Funkcje w PHP", description: "Materiał z lekcji: od definicji po typowane funkcje na stronie.", lessons: ["funkcje-podstawy", "funkcje-parametry-return", "funkcje-referencje", "funkcje-typy-projekt"] },
+  { id: "projekt", title: "Projekt podsumowujący", description: "Utrwal warunki, tablice i pętle. Rozbuduj projekt o własne funkcje.", lessons: ["podsumowanie"] },
+];

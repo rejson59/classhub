@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { PhpCourseHome } from "@/components/PhpCourse";
 
 export const metadata: Metadata = {
-  title: "PHP od zera do pętli · ClassHub",
+  title: "Programowanie aplikacji internetowych · ClassHub",
   description:
-    "Kurs PHP dopasowany do materiałów z lekcji: echo, print, typy danych, kalkulatory zamówień i wszystkie cztery pętle.",
+    "Programowanie aplikacji internetowych: podstawy PHP, warunki, pętle, funkcje, parametry, return, referencje i strict_types.",
 };
 export default function PhpPage() {
   return <PhpCourseHome />;

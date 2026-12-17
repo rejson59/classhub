@@ -16,8 +16,8 @@ export async function generateMetadata({
   const lesson = PHP_LESSONS.find((item) => item.id === id);
   return {
     title: lesson
-      ? `${lesson.title} · PHP · ClassHub`
-      : "Lekcja PHP · ClassHub",
+      ? `${lesson.title} · Programowanie aplikacji internetowych · ClassHub`
+      : "Programowanie aplikacji internetowych · ClassHub",
     description: lesson?.short,
   };
 }

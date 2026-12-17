@@ -118,41 +118,42 @@ samples.push({
   ),
   expected: "Reszta: 0 zł",
 });
+// Function regressions use complete, independent files.
+const tickets = loaded.exports.PHP_LESSONS.find(l => l.id === "funkcje-parametry-return").task;
+samples.push({
+  id: "cinema: zero people",
+  code: replaceRequired(tickets.solution, "$osoby = 4;", "$osoby = 0;"),
+  expected: "Koszt biletów do kina\nCena biletu: 25 zł\nLiczba osób: 0\nDo zapłaty: 0 zł",
+});
+samples.push({
+  id: "strict scalar types reject a numeric string",
+  code: '<?php\ndeclare(strict_types=1);\nfunction sumaScisla(int $a, int $b): int { return $a + $b; }\ntry { echo sumaScisla(5, "3"); } catch (TypeError $error) { echo "TypeError"; }',
+  expected: "TypeError",
+});
 const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "classhub-php-"));
 try {
-  // Each example has its own variable scope, like a separate file in Tryit.
-  // Use base64 to avoid PHP interpolation and escape-sequence differences.
-  const safeScript =
-    "<?php\n" +
-    samples
-      .map(
-        (sample, i) =>
-          `echo "\\nCLASSHUB_START_${i}\\n";\n(function () { eval(base64_decode('${Buffer.from("?>" + sample.code).toString("base64")}')); })();\necho "\\nCLASSHUB_END_${i}\\n";`,
-      )
-      .join("\n");
-  const filename = path.join(workdir, "examples.php");
-  fs.writeFileSync(filename, safeScript);
-  const result = spawnSync(
-    process.env.PHP_BIN || "php",
-    ["-d", "display_errors=1", filename],
-    { encoding: "utf8", timeout: 90000, maxBuffer: 4 * 1024 * 1024 },
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0 || result.stderr.trim())
-    throw new Error(result.stderr || result.stdout);
+  // Separate PHP processes isolate function declarations and keep strict_types
+  // as the first statement of each real file (not code nested inside eval).
   const normalize = (text) =>
     text
+      .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, "")
       .replace(/\r?\n(?=<br\s*\/?\s*>)/gi, "")
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(?:h[1-6]|p)>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .replaceAll("\r", "")
+      .split("\n").map(line => line.trim()).filter(Boolean).join("\n")
       .trim();
   let failed = 0;
   for (const [i, sample] of samples.entries()) {
-    const start = `CLASSHUB_START_${i}\n`;
-    const end = `\nCLASSHUB_END_${i}`;
-    const actual = result.stdout.split(start)[1]?.split(end)[0];
+    const filename = path.join(workdir, `example-${i}.php`);
+    fs.writeFileSync(filename, sample.code);
+    const result = spawnSync(process.env.PHP_BIN || "php", ["-d", "display_errors=1", filename], {
+      encoding: "utf8", timeout: 90000, maxBuffer: 4 * 1024 * 1024,
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0 || result.stderr.trim()) throw new Error(`${sample.id}: ${result.stderr || result.stdout}`);
+    const actual = result.stdout;
     if (
       actual === undefined ||
       normalize(actual) !== normalize(sample.expected)
