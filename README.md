@@ -117,3 +117,13 @@ Bieżące strony: `/programowanie-aplikacji-internetowych/` i `/programowanie-ap
 ### Tablice (arrays) w PHP
 
 `/programowanie-aplikacji-internetowych/tablice/` to osobna lekcja przed `foreach`: listy indeksowane od 0, tablice asocjacyjne, `[]` i `array()`, odczyt i zmiana, dopisywanie, `count`, `unset` bez automatycznej renumeracji, `array_values`, bezpieczny odczyt przez `??`, `isset` vs `array_key_exists`, zagnieżdżone rekordy oraz diagnozowanie przez `print_r`/`var_dump`. Zadanie ma pełne rozwiązanie i wynik; quiz ma 5 pytań. Dotychczasowe identyfikatory lekcji i klucz synchronizacji pozostają bez zmian. Łącznie: 15 lekcji, 47 pytań i 29 zadań.
+
+### Układ samouczka
+
+Lekcje przedmiotu mają boczny plan pogrupowany na cztery części, wyszukiwarkę
+nazw/opisów tematów, oznaczenie bieżącej i zaliczonych lekcji oraz przyciski
+poprzednia/następna u góry i na dole. Na szerokim ekranie dodatkowy spis
+„Na tej stronie” prowadzi do poszczególnych wyjaśnień, zadania i quizu.
+Na telefonie plan jest rozwijany przyciskiem; bez JavaScript pozostaje dostępny.
+Źródła i wskazówki techniczne są zwinięte pod materiałem, a identyfikatory lekcji,
+adresy i klucz zapisu postępu nie zmieniły się.

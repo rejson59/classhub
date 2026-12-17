@@ -157,3 +157,41 @@ test("arrays lesson is reachable before foreach and its task and quiz unlock com
   await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
   await expect(page).toHaveURL(/\/foreach\/$/);
 });
+
+for (const width of [375, 1024, 1440]) {
+  test(`tutorial directory, search and current lesson work at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("classhub-php-completed-materials-v2", JSON.stringify(["pierwszy-program"])));
+    await page.goto("/programowanie-aplikacji-internetowych/tablice/");
+    const sidebar = page.getByRole("complementary", { name: "Plan kursu" });
+    if (width < 900) {
+      await expect(sidebar.getByRole("navigation")).toBeHidden();
+      await sidebar.getByRole("button", { name: /Spis tematów/ }).click();
+    }
+    const topics = sidebar.getByRole("navigation", { name: "Spis lekcji przedmiotu" });
+    await expect(topics.getByRole("heading")).toHaveCount(4);
+    await expect(topics.locator('[aria-current="page"]')).toHaveText(/Tablice/);
+    await expect(topics.getByRole("link").first()).toContainText("Pierwszy");
+    await expect(topics.getByLabel("Zaliczona")).toHaveCount(1);
+    const search = sidebar.getByRole("searchbox", { name: "Szukaj tematu" });
+    await search.fill("tablice");
+    await expect(topics.getByRole("link")).toHaveCount(1);
+    await search.fill("xyz-brak-tematu");
+    await expect(sidebar.getByRole("status")).toHaveText(/Brak tematów/);
+    await sidebar.getByRole("button", { name: "Wyczyść wyszukiwanie" }).click();
+    await expect(topics.getByRole("link")).toHaveCount(15);
+    if (width < 900) {
+      await sidebar.getByRole("button", { name: /Spis tematów/ }).click();
+      await expect(topics).toBeHidden();
+    }
+    if (width === 1440) {
+      const outline = page.getByRole("navigation", { name: "Na tej stronie" });
+      await expect(outline).toBeVisible();
+      await outline.getByRole("link", { name: "Zadanie praktyczne" }).click();
+      await expect(page).toHaveURL(/#zadanie$/);
+      await expect(page.locator("#zadanie")).toBeVisible();
+    }
+    await page.getByRole("navigation", { name: "Szybka nawigacja lekcji" }).getByRole("link", { name: /Następna/ }).click();
+    await expect(page).toHaveURL(/\/foreach\/$/);
+  });
+}

@@ -29,6 +29,7 @@ import {
 import { useLessonProgress } from "@/lib/progress";
 import { buildTrace } from "@/lib/php-trace";
 import { Bar, Header } from "./ui";
+import { CoursePager, CourseSidebar } from "./PhpCourseNav";
 import {
   PhpCodeExample as CodeBlock,
   PhpEditorLink,
@@ -125,8 +126,8 @@ export function PhpCourseHome() {
           </div>
           <Bar value={(completed.length / PHP_LESSONS.length) * 100} />
           <p className="muted mt-3 text-sm leading-7">
-            Przedmiot ma nową nazwę i uporządkowany plan. Twoje dotychczasowe
-            zaliczenia pozostają zachowane; nowe lekcje o funkcjach zaliczasz osobno.
+            Ucz się we własnym tempie. Wróć do ostatniego tematu lub wybierz
+            dowolną lekcję z planu poniżej — bez blokad i bez utraty postępu.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <div className="max-w-xl">
@@ -142,9 +143,11 @@ export function PhpCourseHome() {
             </Link>
           </div>
         </section>
-        <div className="mt-6">
-          <PhpOnlineGuide />
-        </div>
+        <section className="course-learning-steps" aria-label="Jak się uczyć">
+          <div><span>01</span><h2>Poznaj temat</h2><p>Krótka teoria i przykłady z wynikiem.</p></div>
+          <div><span>02</span><h2>Wypróbuj kod</h2><p>Skopiuj przykład, uruchom i zmień dane.</p></div>
+          <div><span>03</span><h2>Sprawdź się</h2><p>Wykonaj zadanie, rozwiąż quiz i zapisz postęp.</p></div>
+        </section>
         <div className="mb-5 mt-9">
           <h2 className="text-2xl font-black">Twoja ścieżka nauki</h2>
           <p className="muted mt-2">
@@ -246,7 +249,6 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
   const [taskDone, setTaskDone] = useState(false);
   const index = PHP_LESSONS.findIndex((l) => l.id === lesson.id);
   const next = PHP_LESSONS[index + 1];
-  const prev = PHP_LESSONS[index - 1];
   const score = lesson.questions.filter(
     (q, i) => answers[i] === q.answer,
   ).length;
@@ -255,13 +257,17 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
   return (
     <>
       <Header back={WEB_SUBJECT_HREF} title={WEB_SUBJECT_TITLE} />
-      <main className="php-lesson-page mx-auto max-w-5xl px-4 pb-16 pt-7">
+      <main className="php-lesson-page course-layout">
+        <a href="#lesson-content" className="course-skip">Przejdź do treści lekcji</a>
+        <CourseSidebar key={lesson.id} current={lesson.id} completed={completed} />
+        <article id="lesson-content" className="course-article">
         <Link
           href={WEB_SUBJECT_HREF}
           className="muted inline-flex items-center gap-2 text-sm font-bold"
         >
           <ArrowLeft size={16} /> Wszystkie lekcje
         </Link>
+        <CoursePager index={index} top />
         <div className="mb-7 mt-5">
           <p
             className="mb-2 text-sm font-black uppercase tracking-wider"
@@ -280,47 +286,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
           <a href="#zadanie">Zadanie</a>
           <a href="#quiz">Quiz</a>
         </nav>
-        <div className="grid items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="card p-4 lg:sticky lg:top-5">
-            <details>
-              <summary className="cursor-pointer text-sm font-black uppercase tracking-wide">Plan kursu · wybierz lekcję</summary>
-              <nav aria-label="Spis lekcji przedmiotu" className="mt-3">
-              <ol className="grid gap-1">
-                {PHP_LESSONS.map((l, i) => (
-                  <li key={l.id}>
-                    <Link
-                      href={`${WEB_SUBJECT_HREF}/${l.id}`}
-                      aria-current={l.id === lesson.id ? "page" : undefined}
-                      className={`php-sidebar-link flex items-start gap-2 rounded-xl px-2 py-2 text-sm font-semibold ${l.id === lesson.id ? "is-current" : ""}`}
-                    >
-                      <span className="shrink-0">
-                        {completed.includes(l.id) ? "✓" : `${i + 1}.`}
-                      </span>
-                      {l.title}
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              </nav>
-            </details>
-          </aside>
           <div className="min-w-0 space-y-5">
-            <section className="card p-5" aria-label="Materiały do tej lekcji">
-              <h2 className="font-black">Z Twoich materiałów</h2>
-              <ul className="muted mt-2 list-disc space-y-1 pl-5 text-sm leading-7">
-                {lesson.sources.map((source) => (
-                  <li className="break-words" key={source}>
-                    {source}
-                  </li>
-                ))}
-              </ul>
-              <p className="muted mt-3 text-sm leading-7">
-                Przykłady są objaśnione i ułożone do nauki. Pokazujemy wynik w
-                przeglądarce, nie surowy HTML; układ diagnostyki zachowujemy
-                przez &lt;pre&gt;.
-              </p>
-            </section>
-            <PhpOnlineGuide />
             <section className="card p-5 sm:p-6">
               <h2 className="mb-3 text-lg font-black">
                 Po tej lekcji potrafisz
@@ -339,7 +305,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               </ul>
             </section>
             {lesson.sections.map((section, i) => (
-              <section key={section.title} id={i === 0 ? "nauka" : undefined} className="card p-4 sm:p-6">
+              <section key={section.title} id={i === 0 ? "nauka" : `temat-${i + 1}`} className="card course-teaching-section p-4 sm:p-6">
                 <h2 className="text-xl font-black">
                   <span className="mr-2" style={{ color: "var(--accent)" }}>
                     {i + 1}.
@@ -606,33 +572,34 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                 </p>
               )}
             </section>
-            <nav
-              className="flex flex-wrap justify-between gap-3 pt-3"
-              aria-label="Nawigacja pomiędzy lekcjami"
-            >
-              {prev ? (
-                <Link href={`${WEB_SUBJECT_HREF}/${prev.id}`} className="btn">
-                  <ArrowLeft size={17} /> Poprzednia
-                </Link>
-              ) : (
-                <Link href={WEB_SUBJECT_HREF} className="btn">
-                  Spis lekcji
-                </Link>
-              )}
-              {next ? (
-                <Link href={`${WEB_SUBJECT_HREF}/${next.id}`} className="btn btn-primary">
-                  Następna lekcja
-                  <ArrowRight size={17} />
-                </Link>
-              ) : (
-                <Link href={WEB_SUBJECT_HREF} className="btn btn-primary">
-                  Podsumowanie kursu
-                  <ArrowRight size={17} />
-                </Link>
-              )}
-            </nav>
+            <CoursePager index={index} />
+            <details className="php-details course-sources">
+              <summary>Źródła i wskazówki do pracy z kodem</summary>
+              <h2 className="font-black">Z Twoich materiałów</h2>
+              <ul className="muted mt-2 list-disc space-y-1 pl-5 text-sm leading-7">
+                {lesson.sources.map((source) => (
+                  <li className="break-words" key={source}>
+                    {source}
+                  </li>
+                ))}
+              </ul>
+              <p className="muted mt-3 text-sm leading-7">
+                Przykłady są objaśnione i ułożone do nauki. Pokazujemy wynik w
+                przeglądarce, nie surowy HTML; układ diagnostyki zachowujemy
+                przez &lt;pre&gt;.
+              </p>
+            <PhpOnlineGuide />
+            </details>
           </div>
-        </div>
+        </article>
+        <aside className="course-on-this-page">
+          <nav aria-label="Na tej stronie">
+            <h2>Na tej stronie</h2>
+            {lesson.sections.map((section, i) => <a key={section.title} href={i === 0 ? "#nauka" : `#temat-${i + 1}`}>{section.title}</a>)}
+            <a href="#zadanie">Zadanie praktyczne</a>
+            <a href="#quiz">Sprawdź wiedzę</a>
+          </nav>
+        </aside>
       </main>
     </>
   );
