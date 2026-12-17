@@ -18,6 +18,7 @@ import {
   PHP_LESSONS,
   PHP_MODULES,
   WEB_SUBJECT_TITLE,
+  WEB_SUBJECT_HREF,
   PHP_MATERIALS,
   PHP_MINUTES,
   PHP_PROGRESS_KEY,
@@ -131,7 +132,7 @@ export function PhpCourseHome() {
             <div className="max-w-xl">
               <StorageNotice error={storageError} />
             </div>
-            <Link href={`/php/${next.id}`} className="btn btn-primary">
+            <Link href={`${WEB_SUBJECT_HREF}/${next.id}`} className="btn btn-primary">
               {completed.length === PHP_LESSONS.length
                 ? "Powtórz kurs"
                 : completed.length
@@ -162,7 +163,7 @@ export function PhpCourseHome() {
           {PHP_LESSONS.filter(l => module.lessons.includes(l.id)).map((l) => (
             <Link
               key={l.id}
-              href={`/php/${l.id}`}
+              href={`${WEB_SUBJECT_HREF}/${l.id}`}
               className="card php-lesson-link flex items-start gap-4 p-5"
             >
               <span
@@ -253,10 +254,10 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
   const done = completed.includes(lesson.id);
   return (
     <>
-      <Header back="/php" title={WEB_SUBJECT_TITLE} />
+      <Header back={WEB_SUBJECT_HREF} title={WEB_SUBJECT_TITLE} />
       <main className="php-lesson-page mx-auto max-w-5xl px-4 pb-16 pt-7">
         <Link
-          href="/php"
+          href={WEB_SUBJECT_HREF}
           className="muted inline-flex items-center gap-2 text-sm font-bold"
         >
           <ArrowLeft size={16} /> Wszystkie lekcje
@@ -288,7 +289,7 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
                 {PHP_LESSONS.map((l, i) => (
                   <li key={l.id}>
                     <Link
-                      href={`/php/${l.id}`}
+                      href={`${WEB_SUBJECT_HREF}/${l.id}`}
                       aria-current={l.id === lesson.id ? "page" : undefined}
                       className={`php-sidebar-link flex items-start gap-2 rounded-xl px-2 py-2 text-sm font-semibold ${l.id === lesson.id ? "is-current" : ""}`}
                     >
@@ -610,21 +611,21 @@ export function PhpLessonView({ lesson }: { lesson: PhpLesson }) {
               aria-label="Nawigacja pomiędzy lekcjami"
             >
               {prev ? (
-                <Link href={`/php/${prev.id}`} className="btn">
+                <Link href={`${WEB_SUBJECT_HREF}/${prev.id}`} className="btn">
                   <ArrowLeft size={17} /> Poprzednia
                 </Link>
               ) : (
-                <Link href="/php" className="btn">
+                <Link href={WEB_SUBJECT_HREF} className="btn">
                   Spis lekcji
                 </Link>
               )}
               {next ? (
-                <Link href={`/php/${next.id}`} className="btn btn-primary">
+                <Link href={`${WEB_SUBJECT_HREF}/${next.id}`} className="btn btn-primary">
                   Następna lekcja
                   <ArrowRight size={17} />
                 </Link>
               ) : (
-                <Link href="/php" className="btn btn-primary">
+                <Link href={WEB_SUBJECT_HREF} className="btn btn-primary">
                   Podsumowanie kursu
                   <ArrowRight size={17} />
                 </Link>

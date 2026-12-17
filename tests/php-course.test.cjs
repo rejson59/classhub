@@ -205,3 +205,14 @@ test("function lessons cover the full supplied handout and its cinema test", () 
   const typed = functions.find(lesson => lesson.id === "funkcje-typy-projekt");
   assert.match(typed.task.solution, /^<\?php\ndeclare\(strict_types=1\);/);
 });
+
+test("subject URL changes without replacing lesson IDs or cloud progress key", () => {
+  const { WEB_SUBJECT_HREF, PHP_PROGRESS_KEY } = loadTs("src/lib/php-course.ts");
+  assert.equal(WEB_SUBJECT_HREF, "/programowanie-aplikacji-internetowych");
+  assert.equal(PHP_PROGRESS_KEY, "classhub-php-completed-materials-v2");
+  assert.ok(fs.existsSync(`src/app${WEB_SUBJECT_HREF}/page.tsx`));
+  assert.ok(fs.existsSync(`src/app${WEB_SUBJECT_HREF}/[lesson]/page.tsx`));
+  assert.ok(fs.existsSync("src/app/php/[lesson]/page.tsx"));
+  const view = fs.readFileSync("src/components/PhpCourse.tsx", "utf8");
+  assert.ok(!view.includes('href="/php"') && !view.includes('href={`/php/'));
+});

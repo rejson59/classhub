@@ -1,33 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PhpLessonView } from "@/components/PhpCourse";
-import { PHP_LESSONS } from "@/lib/php-course";
+import LegacyPhpRedirect from "@/components/LegacyPhpRedirect";
+import { PHP_LESSONS, WEB_SUBJECT_HREF } from "@/lib/php-course";
 
-export function generateStaticParams() {
-  return PHP_LESSONS.map((lesson) => ({ lesson: lesson.id }));
-}
+export const metadata: Metadata = {
+  title: "Nowy adres lekcji · Programowanie aplikacji internetowych · ClassHub",
+  robots: { index: false, follow: true },
+};
 export const dynamicParams = false;
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lesson: string }>;
-}): Promise<Metadata> {
-  const { lesson: id } = await params;
-  const lesson = PHP_LESSONS.find((item) => item.id === id);
-  return {
-    title: lesson
-      ? `${lesson.title} · Programowanie aplikacji internetowych · ClassHub`
-      : "Programowanie aplikacji internetowych · ClassHub",
-    description: lesson?.short,
-  };
+export function generateStaticParams() {
+  return PHP_LESSONS.map(lesson => ({ lesson: lesson.id }));
 }
-export default async function PhpLessonPage({
-  params,
-}: {
-  params: Promise<{ lesson: string }>;
-}) {
+export default async function LegacyPhpLesson({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson: id } = await params;
-  const lesson = PHP_LESSONS.find((item) => item.id === id);
-  if (!lesson) notFound();
-  return <PhpLessonView key={lesson.id} lesson={lesson} />;
+  if (!PHP_LESSONS.some(lesson => lesson.id === id)) notFound();
+  return <LegacyPhpRedirect href={`${WEB_SUBJECT_HREF}/${id}`} />;
 }
