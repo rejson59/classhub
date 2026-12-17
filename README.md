@@ -4,7 +4,7 @@ Statyczna platforma do nauki matematyki, niemieckiego, podstaw informatyki i PHP
 
 ## Przedmioty
 
-Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do własnej ścieżki: `/matematyka/` to powtórka przed sprawdzianem, `/niemiecki/` zawiera tematy i statystyki niemieckiego, `/podstawy-informatyki/` — trzy rozdziały informatyki, a `/php/` — kurs programowania. Dotychczasowe adresy lekcji, fiszek i quizów pozostają bez zmian. Listę można rozwijać, dodając gotową stronę i wpis w `src/lib/subjects.ts`.
+Strona główna pokazuje listę dostępnych przedmiotów. Każdy prowadzi do własnej ścieżki: `/matematyka/` to powtórka przed sprawdzianem, `/niemiecki/` zawiera tematy i statystyki niemieckiego, `/podstawy-informatyki/` — trzy rozdziały informatyki, a `/programowanie-aplikacji-internetowych/` — kurs programowania. Dotychczasowe adresy lekcji, fiszek i quizów pozostają bez zmian. Listę można rozwijać, dodając gotową stronę i wpis w `src/lib/subjects.ts`.
 
 ## Podstawy informatyki
 
@@ -63,8 +63,8 @@ Workflow `.github/workflows/pages.yml` sprawdza typy, lint i testy oraz buduje s
 
 ## Programowanie aplikacji internetowych
 
-- `/php/` — ścieżka 14 lekcji w 4 częściach: podstawy i warunki, pętle, funkcje oraz projekt. 42 pytania quizowe i 28 zadań z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
-- `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
+- `/programowanie-aplikacji-internetowych/` — ścieżka 14 lekcji w 4 częściach: podstawy i warunki, pętle, funkcje oraz projekt. 42 pytania quizowe i 28 zadań z pełnymi poleceniami, listami wymagań, podpowiedziami i rozwiązaniami.
+- `/programowanie-aplikacji-internetowych/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
 - Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
 - Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Osadzenie w iframe jest blokowane przez politykę frame-ancestors W3Schools, dlatego edytor otwiera się osobno. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). Kopiowany jest oryginalny tekst ze znakami nowych wierszy i wcięciami; w razie problemów ze schowkiem dostępne jest pole tekstowe do ręcznego zaznaczenia i skopiowania. XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
 - Gość zapisuje zaliczenia PHP lokalnie (`classhub-php-completed-materials-v2`), a konto synchronizuje je przez `classhub_lessons_sync`, niezależnie od prób quizów niemieckiego.
@@ -104,8 +104,12 @@ Testy `tests/lesson-sync.test.cjs` obejmują dwa urządzenia, izolację kont i g
 
 ### Funkcje w PHP i uporządkowanie przedmiotu
 
-Przedmiot nazywa się **Programowanie aplikacji internetowych**; `/php/`, dotychczasowe adresy lekcji i klucz `classhub-php-completed-materials-v2` pozostają bez zmian (również w synchronizacji konta). Plan `PHP_MODULES` grupuje 14 lekcji w podstawy i warunki, pętle, funkcje oraz dotychczasowy projekt podsumowujący.
+Przedmiot nazywa się **Programowanie aplikacji internetowych**; `/programowanie-aplikacji-internetowych/`, identyfikatory lekcji i klucz `classhub-php-completed-materials-v2` pozostają bez zmian (również w synchronizacji konta). Plan `PHP_MODULES` grupuje 14 lekcji w podstawy i warunki, pętle, funkcje oraz dotychczasowy projekt podsumowujący.
 
 Nowe lekcje: `funkcje-podstawy`, `funkcje-parametry-return`, `funkcje-referencje`, `funkcje-typy-projekt`. Zakres oparto na **pełnej treści materiału przekazanej przez użytkownika**, nie na samym eksporcie Classroom: wbudowane/własne funkcje, definicja/wywołanie, nazewnictwo, parametry/argumenty, wartości domyślne, return/echo, wartość/referencja `&`, `...` i foreach, typy, `strict_types`, TypeError i kompletna strona HTML. Praktyczne zadanie „Koszt biletów do kina” zachowuje test 25 zł × 4 osoby = 100 zł. Pozostałe nowe zadania są autorskie. Nie publikujemy eksportu Classroom, prywatnego linku ani danych konta.
 
 `npm run test:php` uruchamia każdy przykład w osobnym procesie PHP, co izoluje definicje funkcji i pozwala poprawnie sprawdzać `declare(strict_types=1)` na początku pliku. Porównuje widoczną treść body, pomijając head. CI sprawdza wykonanie kodu, a Playwright — nawigację, nową nazwę, cztery nowe strony na 320/375/768/1440 px i zapisywanie zaliczeń.
+
+### Adres przedmiotu
+
+Bieżące strony: `/programowanie-aplikacji-internetowych/` i `/programowanie-aplikacji-internetowych/[lesson]/`. Karta przedmiotu, kontynuacja nauki, spis, poprzednia i następna lekcja prowadzą do nowego adresu. Stare `/php/` i `/php/[lesson]/` są stronami zgodności: automatycznie przenoszą na właściwy nowy URL (z zachowaniem query/hash przy włączonym JS), mają fallback link i `noscript` meta refresh. Jest to przekierowanie po stronie przeglądarki, ponieważ GitHub Pages obsługuje eksport statyczny, nie reguły Next.js redirects. Strony zgodności mają noindex; identyfikatory i lokalny/chmurowy zapis zaliczeń nie zostały zmienione.

@@ -1541,7 +1541,8 @@ export const PHP_TASK_COUNT = PHP_LESSONS.reduce(
   0,
 );
 
-/** Subject name changes do not change URLs or the existing cloud progress key. */
+/** Lesson ids and the existing cloud progress key remain stable across URL changes. */
+export const WEB_SUBJECT_HREF = "/programowanie-aplikacji-internetowych";
 export const WEB_SUBJECT_TITLE = "Programowanie aplikacji internetowych";
 export const PHP_MODULES = [
   { id: "podstawy", title: "Podstawy PHP i warunki", description: "Wyświetlanie, dane, tekst, obliczenia i decyzje.", lessons: ["pierwszy-program", "zmienne", "tekst", "operatory", "warunki"] },

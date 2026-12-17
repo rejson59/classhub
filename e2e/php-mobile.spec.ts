@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 for (const width of [320, 375, 768, 1440]) {
   test(`PHP course and lesson fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/php/", "/php/funkcje-podstawy/", "/php/funkcje-parametry-return/", "/php/funkcje-referencje/", "/php/funkcje-typy-projekt/", "/php/pierwszy-program/"]) {
+    for (const path of ["/programowanie-aplikacji-internetowych/", "/programowanie-aplikacji-internetowych/funkcje-podstawy/", "/programowanie-aplikacji-internetowych/funkcje-parametry-return/", "/programowanie-aplikacji-internetowych/funkcje-referencje/", "/programowanie-aplikacji-internetowych/funkcje-typy-projekt/", "/programowanie-aplikacji-internetowych/pierwszy-program/"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const sizes = await page.evaluate(() => ({
@@ -27,7 +27,7 @@ test("copy passes exact source with line breaks and indentation to the clipboard
       writeText: async (value: string) => { (window as unknown as { copiedCode: string }).copiedCode = value; },
     } });
   });
-  await page.goto("/php/warunki/");
+  await page.goto("/programowanie-aplikacji-internetowych/warunki/");
   const example = page.locator("figure.php-code").first();
   const source = await example.locator("pre code").textContent();
   expect(source).toContain("\n    ");
@@ -43,7 +43,7 @@ test("manual copy fallback exposes and selects the same multiline source", async
       writeText: async () => { throw new Error("clipboard denied"); },
     } });
   });
-  await page.goto("/php/warunki/");
+  await page.goto("/programowanie-aplikacji-internetowych/warunki/");
   const example = page.locator("figure.php-code").first();
   const source = await example.locator("pre code").textContent();
   expect(source).toContain("\n    ");
@@ -61,7 +61,7 @@ test("renamed subject has four ordered modules and retains legacy completions", 
   });
   await page.goto("/");
   await page.getByRole("link", { name: /Programowanie aplikacji internetowych/ }).click();
-  await expect(page).toHaveURL(/\/php\//);
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\//);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programowanie aplikacji internetowych");
   await expect(page.locator(".php-lesson-link")).toHaveCount(14);
   await expect(page.locator("#funkcje .php-lesson-link")).toHaveCount(4);
@@ -73,7 +73,7 @@ test("renamed subject has four ordered modules and retains legacy completions", 
 });
 
 test("function quiz, practical task and completion retain the same progress key", async ({ page }) => {
-  await page.goto("/php/funkcje-parametry-return/");
+  await page.goto("/programowanie-aplikacji-internetowych/funkcje-parametry-return/");
   const completion = page.getByRole("region", { name: "Zaliczenie lekcji", exact: true });
   await expect(completion.getByRole("button", { name: "Zapisz zaliczenie lekcji" })).toBeDisabled();
   const quiz = page.locator("#quiz");
@@ -91,11 +91,46 @@ test("function quiz, practical task and completion retain the same progress key"
 });
 
 test("function lessons follow loops and precede the existing final project", async ({ page }) => {
-  await page.goto("/php/foreach/");
+  await page.goto("/programowanie-aplikacji-internetowych/foreach/");
   await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
   await expect(page).toHaveURL(/funkcje-podstawy/);
-  await page.goto("/php/funkcje-typy-projekt/");
+  await page.goto("/programowanie-aplikacji-internetowych/funkcje-typy-projekt/");
   await expect(page.getByRole("heading", { name: /Kompletna strona: logika przed prezentacją/ })).toBeVisible();
   await page.getByRole("navigation", { name: "Nawigacja pomiędzy lekcjami" }).getByRole("link", { name: /Następna/ }).click();
   await expect(page).toHaveURL(/podsumowanie/);
+});
+
+test("old PHP URLs redirect to the named subject without losing query or lesson anchor", async ({ page }) => {
+  await page.goto("/php/?from=bookmark#funkcje");
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/\?from=bookmark#funkcje$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Programowanie aplikacji internetowych");
+  await page.goto("/php/funkcje-parametry-return/?from=bookmark#zadanie");
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/funkcje-parametry-return\/\?from=bookmark#zadanie$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Parametry, argumenty i return");
+  await expect(page.locator("#zadanie")).toBeVisible();
+});
+
+test("old lesson bookmark retains completion and all visible lesson links use the new path", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("classhub-php-completed-materials-v2", JSON.stringify(["pierwszy-program"]));
+  });
+  await page.goto("/php/pierwszy-program/");
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/pierwszy-program\/$/);
+  await expect(page.getByRole("region", { name: "Zaliczenie lekcji", exact: true })).toContainText("Lekcja zaliczona!");
+  await expect(page.locator('a[href^="/php"]')).toHaveCount(0);
+  await page.getByRole("link", { name: "Wszystkie lekcje", exact: true }).click();
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/$/);
+  await expect(page.locator(".php-lesson-link")).toHaveCount(14);
+  for (const href of await page.locator(".php-lesson-link").evaluateAll(links => links.map(link => link.getAttribute("href")))) {
+    expect(href).toMatch(/^\/programowanie-aplikacji-internetowych\/[a-z-]+\/?$/);
+  }
+});
+
+test("static compatibility redirect also works without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/php/funkcje-podstawy/");
+  await expect(page).toHaveURL(/\/programowanie-aplikacji-internetowych\/funkcje-podstawy\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Funkcje: definicja i wywołanie");
+  await context.close();
 });
