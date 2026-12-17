@@ -17,7 +17,7 @@ Przedmiot ma trzy rozdziały, z których każdy prowadzi własną ścieżkę i m
 
 Treść i quizy rozdziałów znajdują się w `src/lib/number-systems-course.ts` `src/lib/logic-course.ts` oraz `src/lib/digital-course.ts`. Obliczenia są w `src/lib/number-systems.ts` (zamiany podstaw, dzielenie z resztą, grupowanie bitów) i `src/lib/logic.ts` (bramki, symulacja układów, parser wyrażeń na 16-wierszowe maski). Interaktywne narzędzia to `BaseConverter`, `PlaceValueTable`, `NibbleLookup`, `KeyNumbers` (`src/components/BasesTool.tsx`), `GateTable`, `CircuitSimulator`, `TruthTableExplorer` i `ExpressionCalculator` (`src/components/LogicTools.tsx`).
 
-Każda lekcja ma cele, wyjaśnienia, tabelę przykładów lub przykłady krok po kroku, zadanie sprawdzane lokalnie (akceptuje wielkość liter, przedrostki `0b`/`0o`/`0x` i spacje) oraz quiz wymagający kompletu punktów. Zaliczona lekcja zapisuje się w `classhub-pi-number-systems-v1` lub `classhub-pi-logic-gates-v1`. Postęp jest lokalny, niezależny od konta i Supabase. Wszystkie 19 lekcji jest prerenderowanych statycznie (`generateStaticParams`), a szerokość stron sprawdzają testy Playwright.
+Każda lekcja ma cele, wyjaśnienia, tabelę przykładów lub przykłady krok po kroku, zadanie sprawdzane lokalnie (akceptuje wielkość liter, przedrostki `0b`/`0o`/`0x` i spacje) oraz quiz wymagający kompletu punktów. Zaliczona lekcja zapisuje się w `classhub-pi-number-systems-v1` lub `classhub-pi-logic-gates-v1`. Gość zapisuje postęp lokalnie. Po zalogowaniu zaliczenia PHP i informatyki synchronizuje `classhub_lessons_sync` w Supabase. Wszystkie 19 lekcji jest prerenderowanych statycznie (`generateStaticParams`), a szerokość stron sprawdzają testy Playwright.
 
 Testy jednostkowe nowych modułów: `tests/informatics.test.cjs` — weryfikują pełne tablice prawdy bramek, dodawanie sumatora, prawa de Morgana, poprawność każdego przykładu liczbowego i każdego zadania oraz quizu.
 
@@ -31,9 +31,9 @@ Testy jednostkowe nowych modułów: `tests/informatics.test.cjs` — weryfikują
 
 Odpowiedzi quizu są zapisywane pojedynczo. Gdy konto jest zalogowane, wynik najpierw trafia do lokalnej kolejki przypisanej do nazwy konta, a następnie jest wysyłany do Supabase. Przy problemie z siecią interfejs pokazuje oczekujące wyniki i pozwala ponowić zapis; ponowienie następuje też po powrocie połączenia lub zalogowaniu. Nie czyść danych przeglądarki, dopóki kolejka nie zostanie wysłana. Jeśli pamięć jest niedostępna, strona ostrzega o możliwej utracie wyniku. Kolejka nie przenosi automatycznie wyników gościa na konto.
 
-Obecny RPC nie wspiera idempotentnych zapisów: jeśli serwer zapisał wynik, ale odpowiedź sieciowa zaginęła, ponowienie może utworzyć duplikat. Czas zapisu oczekującego wyniku jest czasem synchronizacji. Pełne rozwiązanie wymaga migracji RPC i identyfikatorów prób po stronie bazy; ta aktualizacja nie zmienia bazy produkcyjnej. W przeglądarkach z Web Locks wysyłka jest dodatkowo serializowana między kartami; bez tego API równoczesne ponowienie w wielu kartach może utworzyć duplikaty.
+RPC prób niemieckiego nie wspiera idempotentnych zapisów: jeśli serwer zapisał wynik, ale odpowiedź sieciowa zaginęła, ponowienie może utworzyć duplikat. Czas zapisu oczekującego wyniku jest czasem synchronizacji. Pełne rozwiązanie wymaga migracji RPC i identyfikatorów prób po stronie bazy; Nie dotyczy to nowego, idempotentnego RPC zaliczeń lekcji. W przeglądarkach z Web Locks wysyłka jest dodatkowo serializowana między kartami; bez tego API równoczesne ponowienie w wielu kartach może utworzyć duplikaty.
 
-Statystyki niemieckiego dotyczą maksymalnie 600 ostatnich odpowiedzi, a nie pełnej historii (także seria może być ucięta). Dni są liczone według lokalnej strefy czasowej urządzenia. Postępy gościa i zalogowanego konta są osobne, a postęp PHP pozostaje lokalny.
+Statystyki niemieckiego dotyczą maksymalnie 600 ostatnich odpowiedzi, a nie pełnej historii (także seria może być ucięta). Dni są liczone według lokalnej strefy czasowej urządzenia. Postępy gościa i zalogowanego konta są osobne, a zaliczenia PHP i informatyki korzystają z osobnej synchronizacji lekcji.
 
 Uwaga: przeglądarka trzyma token sesji w magazynie lokalnym domeny. Przy pierwszej wizycie na GitHub Pages zaloguj się raz tym samym kontem; dane konta i wyniki są wspólne, ale samo zalogowanie na dwóch domenach nie jest współdzielone automatycznie.
 
@@ -67,7 +67,7 @@ Workflow `.github/workflows/pages.yml` sprawdza typy, lint i testy oraz buduje s
 - `/php/[lesson]/` — wyjaśnienia, przykłady z wynikami, typowe błędy i quiz. Zaliczenie wymaga kompletu poprawnych odpowiedzi oraz samodzielnego potwierdzenia zadania.
 - Treść i pytania: `src/lib/php-course.ts`. Interfejs: `src/components/PhpCourse.tsx`.
 - Przykłady uruchamia się przede wszystkim w edytorze online W3Schools Tryit, bez instalacji. Osadzenie w iframe jest blokowane przez politykę frame-ancestors W3Schools, dlatego edytor otwiera się osobno. Przy kodzie dostępne są osobne przyciski kopiowania i otwierania edytora (kod trzeba samodzielnie wkleić w miejsce całej zawartości edytora). Kopiowany jest oryginalny tekst ze znakami nowych wierszy i wcięciami; w razie problemów ze schowkiem dostępne jest pole tekstowe do ręcznego zaznaczenia i skopiowania. XAMPP pozostaje opcją. Strona nie wykonuje PHP; interaktywny podgląd pętli symuluje tylko pokazane fragmenty.
-- Postęp PHP zapisuje się lokalnie (`classhub-php-completed-materials-v2`), niezależnie od konta i dotychczasowych wyników niemieckiego. Nie wymaga zmian Supabase ani synchronizacji konta.
+- Gość zapisuje zaliczenia PHP lokalnie (`classhub-php-completed-materials-v2`), a konto synchronizuje je przez `classhub_lessons_sync`, niezależnie od prób quizów niemieckiego.
 - Wszystkie podstrony kursu są generowane statycznie i obsługują `NEXT_PUBLIC_BASE_PATH`.
 
 ### Dopasowanie do materiałów z lekcji
@@ -93,3 +93,11 @@ Publikacja: po zielonych testach połącz bieżący PR z `main`; workflow GitHub
 ### Od wzoru do schematu bramek
 
 `/podstawy-informatyki/bramki-logiczne/od-wzoru-do-schematu/` — lekcja realizacji funkcji na bramkach: symbole, kolejność działań, zasięg negacji, sygnały pośrednie i połączenia. Pięć schematów SVG z odsłanianiem kolejnych bramek i symulacją wejść, ćwiczenie rysowania na kartce ze schematem porównawczym oraz quiz. `src/lib/gate-drawing.ts` zawiera modele i układ rysunków; testy porównują wszystkie kombinacje wejść z parserem wyrażeń. Wybór bramek w ćwiczeniu jest sprawdzany automatycznie, ale rysunek na kartce wymaga samodzielnego porównania.
+
+## Synchronizacja zaliczeń lekcji
+
+Zaliczenia PHP i wszystkich trzech rozdziałów informatyki są zapisywane w `public.classhub_lesson_progress` i synchronizowane przez RPC `classhub_lessons_sync`. Migracja: `supabase/migrations/202612110001_classhub_lesson_progress.sql`. Bezpośredni dostęp do tabeli jest odebrany, RLS włączone, RPC weryfikuje istniejący token sesji RejHub i sam ustala `user_id`. Synchronizacja jest addytywna i idempotentna — starsze urządzenie nie usuwa nowych zaliczeń.
+
+Goście zachowują dawne klucze lokalne. Konta mają oddzielny cache według nazwy konta, bez tokenów w kluczach. Ponowienie przy logowaniu, powrocie do okna, odzyskaniu internetu i co minutę na widocznej stronie. Nagłówek pokazuje stan i ręczne ponowienie. Starszy postęp lokalny nie ma właściciela: zalogowany użytkownik na dawnym urządzeniu wybiera „Brakuje dawnych zaliczeń…” → „Dodaj lokalne zaliczenia do mojego konta” i potwierdza. Oryginalny zapis pozostaje jako kopia. Wyniki niemieckiego nadal korzystają z osobnego mechanizmu `classhub_attempts`.
+
+Testy `tests/lesson-sync.test.cjs` obejmują dwa urządzenia, izolację kont i gościa, import, offline, opóźnione odpowiedzi, zapis w trakcie synchronizacji i błąd pamięci. Playwright `e2e/lesson-sync.spec.ts` sprawdza integrację z UI przy mockowanym RPC — bez tworzenia prawdziwych kont testowych w produkcji.

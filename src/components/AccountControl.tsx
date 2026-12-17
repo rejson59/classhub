@@ -163,7 +163,7 @@ export default function AccountControl() {
               <div>
                 <div className="chip mb-2"><UserRound size={14} /> konto RejHub</div>
                 <h2 id="account-title" className="hand text-3xl font-black">Twoje postępy, wszędzie.</h2>
-                <p className="muted mt-2 text-sm font-semibold">Użyj tej samej nazwy i hasła co na rejhub.vercel.app. Wyniki gościa pozostają w tej przeglądarce i nie są automatycznie przenoszone na konto. Postęp PHP jest zapisywany osobno.</p>
+                <p className="muted mt-2 text-sm font-semibold">Użyj tej samej nazwy i hasła co na rejhub.vercel.app. Wyniki gościa pozostają w tej przeglądarce i nie są automatycznie przenoszone na konto. Zaliczenia PHP i podstaw informatyki synchronizują się z kontem. Starsze lokalne zaliczenia możesz dodać do konta po zalogowaniu.</p>
               </div>
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Zamknij">×</button>
             </div>
